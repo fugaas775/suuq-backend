@@ -1,6 +1,8 @@
 /**
  * Pure helpers for parents' logins — no I/O, all spec'd.
  */
+import { canonicalAssessment } from '../school/school-marks.service';
+import { sameSubjectSpelling } from '../school/school-marks.policy';
 
 const text = (v: unknown) => String(v ?? '').trim();
 
@@ -325,7 +327,17 @@ export function guardianReceiptView(co: Record<string, any>) {
 
 /* ── class position, computed the way the office's result sheet computes it ── */
 
-type ReportSubject = { subject: string; total: number | null; outOf: number };
+type ReportSubject = {
+  subject: string;
+  total: number | null;
+  outOf: number;
+  /** The subject carries a Mid-exam 1 paper — see `classYearSubjects`. */
+  midExam1?: boolean;
+  /** The subject carries any exam paper (Mid-exam, Final-exam, Exam). */
+  exam?: boolean;
+  /** Its Mid-exam 1 carries a written out-of: saved from the mark sheet. */
+  bySheet?: boolean;
+};
 type Report = { term: string; position: string; subjects: ReportSubject[] };
 
 const parseScore = (v: unknown): number | null => {
@@ -368,10 +380,31 @@ export function readReports(row: {
       const name = text(s?.subject);
       if (!name) continue;
       const outOf = parseScore(s?.outOf);
+      const papers: unknown[] = Array.isArray(s?.assessments)
+        ? s.assessments
+        : [];
       subjects.push({
         subject: name,
         total: parseScore(s?.total),
         outOf: outOf && outOf > 0 ? outOf : 100,
+        midExam1: papers.some(
+          (a) =>
+            text(
+              canonicalAssessment((a as { name?: unknown })?.name),
+            ).toLowerCase() === 'mid-exam 1',
+        ),
+        bySheet: papers.some(
+          (a) =>
+            text(
+              canonicalAssessment((a as { name?: unknown })?.name),
+            ).toLowerCase() === 'mid-exam 1' &&
+            (parseScore((a as { outOf?: unknown })?.outOf) ?? 0) > 0,
+        ),
+        exam: papers.some((a) =>
+          /exam/i.test(
+            text(canonicalAssessment((a as { name?: unknown })?.name)),
+          ),
+        ),
       });
     }
     out.push({ term, position: text(report?.position), subjects });
@@ -384,15 +417,76 @@ const roundPercent = (n: number) => Math.round(n * 10) / 10;
 const foldSubject = (name: string) =>
   text(name).replace(/\s+/g, ' ').toLowerCase();
 
-/** One term's average as the report card prints it, or null with nothing marked. */
-export function reportPercent(report: Report): number | null {
+/** The class's subjects in `classSubjects` this report has no mark in. */
+export function missingSubjects(
+  report: Report,
+  classSubjects: string[] = [],
+): string[] {
+  const marked = report.subjects.filter((s) => s.total !== null);
+  return classSubjects.filter(
+    (name) =>
+      text(name) && !marked.some((s) => sameSubjectSpelling(s.subject, name)),
+  );
+}
+
+/**
+ * One term's average as the report card prints it, or null with nothing
+ * marked. Given the class's subjects, one with no mark counts as 0 — the
+ * office's result sheet's rule (owner 2026-11-28), so the family's place is
+ * the one the office prints.
+ */
+export function reportPercent(
+  report: Report,
+  classSubjects: string[] = [],
+): number | null {
   const marked = report.subjects.filter((s) => s.total !== null);
   if (!marked.length) return null;
   const sum = marked.reduce(
     (acc, s) => acc + (s.total / (s.outOf || 100)) * 100,
     0,
   );
-  return roundPercent(sum / marked.length);
+  return roundPercent(
+    sum / (marked.length + missingSubjects(report, classSubjects).length),
+  );
+}
+
+/** The school year a term belongs to: "2019-S1" and "2019" are 2019. */
+export function termYear(term: unknown): string {
+  return text(term).split('-')[0];
+}
+
+/**
+ * The subjects a class sat an exam in, one school year, each once — a port
+ * of the FE's `classYearSubjects` (schoolMarksEntry.js): its Mid-exam 1
+ * subjects first, then any other subject with an exam paper that year, then
+ * `extra`. A subject with no exam (Grade 8's Reading) is not one, and the
+ * timetable's list is not handed in (owner 2026-11-28). `counted` is the list
+ * only when the year has a Mid-exam 1 — a year entered sheet by sheet; an
+ * imported year is read as the school gave it, and gets [].
+ */
+export function classYearSubjects(
+  rows: Array<{ cartSnapshot?: Record<string, unknown> | null }>,
+  year: string,
+  extra: string[] = [],
+): { subjects: string[]; counted: string[] } {
+  const want = text(year);
+  const out: string[] = [];
+  const add = (name: string) => {
+    const n = text(name);
+    if (n && !out.some((s) => sameSubjectSpelling(s, n))) out.push(n);
+  };
+  const reports = rows.flatMap((row) =>
+    readReports(row).filter((r) => termYear(r.term) === want),
+  );
+  for (const r of reports)
+    for (const s of r.subjects) if (s.midExam1) add(s.subject);
+  // Entered sheet by sheet — a Mid-exam 1 with its out-of written on it; an
+  // import's components carry none.
+  const bySheet = reports.some((r) => r.subjects.some((s) => s.bySheet));
+  for (const r of reports)
+    for (const s of r.subjects) if (s.exam) add(s.subject);
+  for (const name of extra) add(name);
+  return { subjects: out, counted: bySheet ? [...out] : [] };
 }
 
 export type ClassRank = {
@@ -416,30 +510,44 @@ export type ClassRank = {
 export function rankClassByTerm(
   rows: Array<{ id: number; cartSnapshot?: Record<string, unknown> | null }>,
   term: string,
+  { classSubjects = [] as string[] } = {},
 ): Map<number, ClassRank> {
   const want = text(term);
-  const scored: Array<{ id: number; percent: number; marked: Set<string> }> =
-    [];
-  const classSubjects = new Set<string>();
+  const given = classSubjects.length;
+  const scored: Array<{
+    id: number;
+    percent: number;
+    marked: Set<string>;
+    missing: number;
+  }> = [];
+  const seen = new Set<string>();
   for (const row of rows) {
     const report = readReports(row).find((r) => r.term === want);
     if (!report) continue;
-    const percent = reportPercent(report);
+    const percent = reportPercent(report, classSubjects);
     if (percent === null) continue;
     const marked = new Set(
       report.subjects
         .filter((s) => s.total !== null)
         .map((s) => foldSubject(s.subject)),
     );
-    marked.forEach((n) => classSubjects.add(n));
-    scored.push({ id: Number(row.id), percent, marked });
+    marked.forEach((n) => seen.add(n));
+    scored.push({
+      id: Number(row.id),
+      percent,
+      marked,
+      missing: missingSubjects(report, classSubjects).length,
+    });
   }
-  const inClass = classSubjects.size;
+  // Given the class's subjects, complete is "none of them missing".
+  const inClass = given || seen.size;
+  const isComplete = (e: (typeof scored)[number]) =>
+    given ? e.missing === 0 : e.marked.size >= inClass;
   const complete = scored
-    .filter((e) => e.marked.size >= inClass)
+    .filter((e) => isComplete(e))
     .sort((a, b) => b.percent - a.percent);
   const incomplete = scored
-    .filter((e) => e.marked.size < inClass)
+    .filter((e) => !isComplete(e))
     .sort((a, b) => b.percent - a.percent);
   const ranks = new Map<number, ClassRank>();
   const place = (group: typeof scored, offset: number, isComplete: boolean) => {
@@ -454,7 +562,7 @@ export function rankClassByTerm(
         of: scored.length,
         percent: entry.percent,
         complete: isComplete,
-        subjectsMarked: entry.marked.size,
+        subjectsMarked: given ? inClass - entry.missing : entry.marked.size,
         subjectsInClass: inClass,
       });
     });

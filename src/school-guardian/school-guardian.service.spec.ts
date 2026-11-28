@@ -941,6 +941,8 @@ describe('SchoolGuardianService — the teachers’ side on the family’s page'
     // 2nd of 3 live classmates with marks this term — the leaver does not count.
     expect(page.rank).toEqual([
       {
+        // An entry without Mid-exam 1 papers: read as given, nothing counted.
+        classSubjects: [],
         term: '2019-S1',
         recordedPosition: null,
         position: 2,

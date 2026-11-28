@@ -53,7 +53,9 @@ import {
   noticeReaches,
   normalizePhoneKey,
   pupilOf,
+  classYearSubjects,
   rankClassByTerm,
+  termYear,
   readReports,
   schoolTimeZone,
   guardianUsernameFromPhone,
@@ -1515,10 +1517,20 @@ export class SchoolGuardianService {
       const q = pupilOf(r);
       return fold(q.classCode) === wanted && q.status === 'ACTIVE';
     });
+    /* The subjects the class sat an exam in, the term's year — its
+       Mid-exam 1's first — as the office's result sheet reads them, so a
+       subject a classmate sat and this child has no mark in is a 0 in the
+       family's average and place too (owner 2026-11-28). Never the
+       timetable's: Grade 8's Reading is timetabled and never examined. Only
+       the names leave the server. */
     const rank = readReports(row).map((report) => {
-      const ranks = rankClassByTerm(field, report.term);
+      const { counted } = classYearSubjects(field, termYear(report.term));
+      const ranks = rankClassByTerm(field, report.term, {
+        classSubjects: counted,
+      });
       const mine = ranks.get(folioId) ?? null;
       return {
+        classSubjects: counted,
         term: report.term,
         recordedPosition: report.position || null,
         position: mine?.position ?? null,

@@ -10,6 +10,7 @@ import {
   normalizePhoneKey,
   isPhoneShaped,
   pupilOf,
+  classYearSubjects,
   rankClassByTerm,
   readReports,
   reportPercent,
@@ -379,6 +380,75 @@ describe('class position — rankClassByTerm (a port of the office’s result sh
       position: '',
     });
     expect(reportPercent(readReports(rows[2])[0])).toBe(90);
+  });
+
+  /* SMAG 8aad, 2026-11-28: the family's average and place count the
+     class's every subject, 0 where unmarked — the office's result sheet. */
+  const mid = (
+    id: number,
+    marks: Record<string, number>,
+    term = '2019-S1',
+    paper = 'Mid-exam 1',
+  ) => ({
+    id,
+    cartSnapshot: {
+      schoolAcademicRecord: {
+        reports: [
+          {
+            term,
+            subjects: Object.entries(marks).map(([subject, score]) => ({
+              subject,
+              total: score,
+              outOf: 20,
+              assessments: [{ name: paper, score, outOf: 20 }],
+            })),
+          },
+        ],
+      },
+    },
+  });
+
+  it('lists the subjects the class sat an exam in — Mid-exam 1 first, one spelling each, never one without an exam', () => {
+    const rows = [
+      mid(1, { English: 16, Soomaali: 19 }),
+      mid(2, { English: 11 }),
+      mid(3, { Maths: 10 }, '2019-S1', 'Final-exam 1'),
+      // Grade 8's Reading: marked, but never in an exam.
+      mid(4, { Reading: 9 }, '2019-S1', 'Reading'),
+    ];
+    expect(classYearSubjects(rows, '2019')).toEqual({
+      subjects: ['English', 'Soomaali', 'Maths'],
+      counted: ['English', 'Soomaali', 'Maths'],
+    });
+    // An imported year (no Mid-exam 1) is read as the school gave it.
+    expect(
+      classYearSubjects([mid(1, { Maths: 80 }, '2018', 'Exam')], '2018', [
+        'English',
+      ]).counted,
+    ).toEqual([]);
+  });
+
+  it('counts an unmarked class subject as 0 in the average and the place', () => {
+    const rows = [
+      mid(1, { English: 16, Soomaali: 20 }), // (80 + 100 + 0) / 3 = 60, missing Maths
+      mid(2, { English: 18, Soomaali: 18, Maths: 6 }), // (90 + 90 + 30) / 3 = 70, complete
+    ];
+    const classSubjects = ['English', 'Soomaali', 'Maths'];
+    expect(reportPercent(readReports(rows[0])[0], classSubjects)).toBe(60);
+    expect(reportPercent(readReports(rows[0])[0])).toBe(90);
+    const ranks = rankClassByTerm(rows, '2019-S1', { classSubjects });
+    expect(ranks.get(2)).toMatchObject({
+      position: 1,
+      complete: true,
+      subjectsInClass: 3,
+    });
+    expect(ranks.get(1)).toMatchObject({
+      position: 2,
+      complete: false,
+      subjectsMarked: 2,
+      subjectsInClass: 3,
+      percent: 60,
+    });
   });
 
   it('reads today in the school’s zone', () => {
