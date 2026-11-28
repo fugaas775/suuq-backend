@@ -11,7 +11,9 @@ import {
   isPhoneShaped,
   pupilOf,
   classYearSubjects,
+  examTimetableSubjects,
   rankClassByTerm,
+  schoolYearsOf,
   readReports,
   reportPercent,
   schoolTimeZone,
@@ -426,6 +428,34 @@ describe('class position — rankClassByTerm (a port of the office’s result sh
         'English',
       ]).counted,
     ).toEqual([]);
+  });
+
+  it('reads the class’s exam timetable for its subjects — Citizenship before its first mark, never Reading', () => {
+    expect([...schoolYearsOf('2026-11-16')]).toEqual(['2026', '2019']);
+    expect([...schoolYearsOf('2026-03-10')]).toEqual(['2026', '2018']);
+    const exams = [
+      {
+        startsOn: '2026-11-16',
+        sittings: [
+          { date: '2026-11-17', start: '08:00', subject: 'Citizenship' },
+          { date: '2026-11-16', start: '08:00', subject: 'English' },
+          { date: '2026-11-18', start: '08:00', subject: 'Reading' },
+        ],
+      },
+      {
+        startsOn: '2026-03-10',
+        sittings: [{ date: '2026-03-10', start: '08:00', subject: 'Art' }],
+      },
+    ];
+    expect(examTimetableSubjects(exams, '2019')).toEqual([
+      'English',
+      'Citizenship',
+    ]);
+    const rows = [mid(1, { English: 16 })];
+    expect(
+      classYearSubjects(rows, '2019', examTimetableSubjects(exams, '2019'))
+        .counted,
+    ).toEqual(['English', 'Citizenship']);
   });
 
   it('counts an unmarked class subject as 0 in the average and the place', () => {

@@ -450,6 +450,57 @@ export function reportPercent(
   );
 }
 
+/**
+ * The school years a date falls in: its Gregorian year, and its Ethiopian one
+ * (the year turns at Meskerem 1, 11 September — 12 September in the year
+ * before a Gregorian leap year; exams are never set on either day).
+ */
+export function schoolYearsOf(day: unknown): Set<string> {
+  const iso = text(day).slice(0, 10);
+  const out = new Set<string>();
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return out;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  out.add(String(y));
+  const newYear = (y + 1) % 4 === 0 ? 12 : 11;
+  out.add(String(mo > 9 || (mo === 9 && d >= newYear) ? y - 7 : y - 8));
+  return out;
+}
+
+/**
+ * The subjects the class sits on its published exam timetables (Mid Exam I
+ * and the like) in one school year, in sitting order — the class's exam
+ * subjects before a mark of them is filed (SMAG 8aad's Citizenship and
+ * Mathematics). Reading is never examined. `exams` are already this class's.
+ */
+export function examTimetableSubjects(
+  exams: Array<{
+    startsOn?: unknown;
+    sittings?: Array<{ date?: unknown; start?: unknown; subject?: unknown }>;
+  }>,
+  year: string,
+): string[] {
+  const out: string[] = [];
+  for (const exam of exams || []) {
+    if (!schoolYearsOf(exam?.startsOn).has(text(year))) continue;
+    const sittings = [...(exam?.sittings || [])].sort((a, b) =>
+      `${text(a?.date)} ${text(a?.start)}`.localeCompare(
+        `${text(b?.date)} ${text(b?.start)}`,
+      ),
+    );
+    for (const s of sittings) {
+      const name = text(s?.subject);
+      if (
+        name &&
+        !/^read(ing)?$/i.test(name) &&
+        !out.some((o) => sameSubjectSpelling(o, name))
+      )
+        out.push(name);
+    }
+  }
+  return out;
+}
+
 /** The school year a term belongs to: "2019-S1" and "2019" are 2019. */
 export function termYear(term: unknown): string {
   return text(term).split('-')[0];

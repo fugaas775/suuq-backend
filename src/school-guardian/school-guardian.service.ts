@@ -54,6 +54,7 @@ import {
   normalizePhoneKey,
   pupilOf,
   classYearSubjects,
+  examTimetableSubjects,
   rankClassByTerm,
   termYear,
   readReports,
@@ -1524,7 +1525,12 @@ export class SchoolGuardianService {
        timetable's: Grade 8's Reading is timetabled and never examined. Only
        the names leave the server. */
     const rank = readReports(row).map((report) => {
-      const { counted } = classYearSubjects(field, termYear(report.term));
+      // The class's exam timetable names subjects before a mark of them.
+      const { counted } = classYearSubjects(
+        field,
+        termYear(report.term),
+        examTimetableSubjects(exams, termYear(report.term)),
+      );
       const ranks = rankClassByTerm(field, report.term, {
         classSubjects: counted,
       });
