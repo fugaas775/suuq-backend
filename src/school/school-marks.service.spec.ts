@@ -417,6 +417,36 @@ describe('SchoolMarksService.save — who may, and for what', () => {
     ).toBe('Cabdiqaadir');
   });
 
+  /* Owner 2026-11-28: the sheet files under the class's Mid-exam 1 name;
+     the timetable may spell the same subject its own way. */
+  it("reads the timetable's spelling of a subject as the class's own — Math is Maths, Science is not", async () => {
+    const teacher = (subject: string) =>
+      makeService({
+        carts: [pupil(1)],
+        assignment: {
+          role: 'OPERATOR',
+          isActive: true,
+          capabilities: ['ENTER_MARKS'],
+        },
+        mine: {
+          employee: { id: 27, fullName: 'Cabdiqaadir' },
+          slots: [{ classCode: '3aad', subject }],
+        },
+      });
+    for (const spelling of ['Math', 'Mathematics', 'MATHS.']) {
+      const { svc, saved } = teacher(spelling);
+      await svc.save(SHEET, { id: 2465 });
+      expect(
+        saved[0].cartSnapshot.schoolAcademicRecord.reports[0].subjects[0]
+          .subject,
+      ).toBe('Maths');
+    }
+    const { svc } = teacher('Mat');
+    await expect(svc.save(SHEET, { id: 2465 })).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+  });
+
   it('holds a named teacher to their timetable — not another class, not another subject', async () => {
     const { svc } = makeService({
       carts: [pupil(1, '7th')],

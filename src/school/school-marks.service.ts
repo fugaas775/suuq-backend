@@ -29,7 +29,7 @@ import {
   canPublishMarks,
   isScopedToTimetable,
   taughtPairs,
-  teachesSubjectIn,
+  teachesSubjectSpelledIn,
 } from './school-marks.policy';
 import { SchoolTimetableService } from './school-timetable.service';
 import { SchoolClassService } from './school-class.service';
@@ -624,7 +624,7 @@ export class SchoolMarksService {
           const classCode = text(snap.hotelRoomNumber);
           if (
             !homerooms.has(fold(classCode)) &&
-            !teachesSubjectIn(pairs, classCode, subject)
+            !teachesSubjectSpelledIn(pairs, classCode, subject)
           ) {
             throw new ForbiddenException(
               named

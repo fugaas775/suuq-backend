@@ -168,3 +168,52 @@ export function teachesSubjectIn(
 ): boolean {
   return pairs.has(`${fold(classCode)}|${fold(subject)}`);
 }
+
+/**
+ * A subject's spelling folded down to what it names: case, spaces and
+ * punctuation gone, and a plural "s" — "Math", "maths" and "MATHS." are one.
+ */
+export function subjectSpellingKey(name: unknown): string {
+  const key = String(name ?? '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+  return key.length > 3 && key.endsWith('s') ? key.slice(0, -1) : key;
+}
+
+/**
+ * Two spellings of one subject: the same key, or one a whole-word-start of
+ * the other at four letters or more ("Math" and "Mathematics", "Social" and
+ * "Social Studies"). The timetable and the class's Mid-exam 1 are typed by
+ * different people; owner 2026-11-28 asked that a subject teacher's sheet
+ * carry the class's own names, so the server must read them as theirs.
+ */
+export function sameSubjectSpelling(a: unknown, b: unknown): boolean {
+  const x = subjectSpellingKey(a);
+  const y = subjectSpellingKey(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  const [short, long] = x.length <= y.length ? [x, y] : [y, x];
+  return short.length >= 4 && long.startsWith(short);
+}
+
+/**
+ * `teachesSubjectIn`, reading the subject by its spelling key — for marks,
+ * where the sheet files under the class's Mid-exam 1 name for a subject the
+ * timetable spells its own way.
+ */
+export function teachesSubjectSpelledIn(
+  pairs: Set<string>,
+  classCode: unknown,
+  subject: unknown,
+): boolean {
+  if (teachesSubjectIn(pairs, classCode, subject)) return true;
+  const prefix = `${fold(classCode)}|`;
+  for (const pair of pairs) {
+    if (
+      pair.startsWith(prefix) &&
+      sameSubjectSpelling(pair.slice(prefix.length), subject)
+    )
+      return true;
+  }
+  return false;
+}
