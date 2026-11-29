@@ -25,6 +25,7 @@ import {
   SCHOOL_MARKS_PUBLISH_REFUSED_MESSAGE,
   SCHOOL_MARKS_REFUSED_MESSAGE,
   canEnterMarks,
+  canonicalSubject,
   canFileMarkReports,
   canPublishMarks,
   isScopedToTimetable,
@@ -266,10 +267,15 @@ export function mergeMark(
     };
     reports.push(report);
   }
-  let subj = report.subjects.find((s) => fold(s.subject) === fold(subject));
+  let subj = report.subjects.find(
+    (s) => fold(canonicalSubject(s.subject)) === fold(subject),
+  );
   if (!subj) {
     subj = { subject, total: null, outOf, assessments: [] };
     report.subjects.push(subj);
+  } else {
+    // An old alias on file ("Somali") takes the school's name as it is touched.
+    subj.subject = canonicalSubject(subj.subject);
   }
   // The same score filed again under another out-of is a re-file, not an
   // entry: the mark is still the teacher's who entered it. Putting a class's
@@ -342,7 +348,7 @@ function subjectFromReport(given: SchoolMarkReportSubjectDto): SubjectRecord {
       ? Number(given.outOf)
       : subjectOutOf(assessments, 100);
   return {
-    subject: text(given.subject),
+    subject: canonicalSubject(given.subject),
     ...(text(given.localName) ? { localName: text(given.localName) } : {}),
     total,
     outOf,
@@ -395,17 +401,19 @@ export function applyMarkReport(
     report.className = className;
   }
 
-  const removing = new Set((entry.removeSubjects ?? []).map((s) => fold(s)));
+  const removing = new Set(
+    (entry.removeSubjects ?? []).map((s) => fold(canonicalSubject(s))),
+  );
   if (removing.size) {
     report.subjects = report.subjects.filter(
-      (s) => !removing.has(fold(s.subject)),
+      (s) => !removing.has(fold(canonicalSubject(s.subject))),
     );
   }
   for (const given of entry.subjects ?? []) {
     const subject = subjectFromReport(given);
     if (!subject.subject) continue;
     const at = report.subjects.findIndex(
-      (s) => fold(s.subject) === fold(subject.subject),
+      (s) => fold(canonicalSubject(s.subject)) === fold(subject.subject),
     );
     if (at >= 0) report.subjects[at] = subject;
     else report.subjects.push(subject);
@@ -574,7 +582,8 @@ export class SchoolMarksService {
     });
 
     const term = text(dto.term);
-    const subject = text(dto.subject);
+    // Stored under the school's own name ("Somali" → "Soomaali").
+    const subject = canonicalSubject(dto.subject);
     const keyed = text(dto.assessment);
     const outOf = Number(dto.outOf) > 0 ? Number(dto.outOf) : 100;
     if (!term || !subject || !keyed) {
@@ -646,7 +655,9 @@ export class SchoolMarksService {
           const sent = scoreByFolio.get(Number(cart.id));
           if (sent === null || sent === undefined) return false;
           const paper = reportOf(cart)
-            ?.subjects.find((s) => fold(s.subject) === fold(subject))
+            ?.subjects.find(
+              (s) => fold(canonicalSubject(s.subject)) === fold(subject),
+            )
             ?.assessments.find((a) => assessmentKey(a.name) === key);
           return paper !== undefined && paper.score === sent;
         });

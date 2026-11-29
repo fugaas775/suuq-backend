@@ -179,7 +179,32 @@ export function subjectSpellingKey(name: unknown): string {
   const key = String(name ?? '')
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, '');
+  if (SUBJECT_ALIASES[key]) return subjectSpellingKey(SUBJECT_ALIASES[key]);
   return key.length > 3 && key.endsWith('s') ? key.slice(0, -1) : key;
+}
+
+/**
+ * One subject under several names, folded to the school's own (owner
+ * 2026-11-29: "Use Soomaali only"). The exam and weekly timetables say
+ * Soomaali; the marks said Somali in four classes and Afsomali in 8th, so
+ * each class read an empty Soomaali beside its own and every pupil came out
+ * "incomplete", a 0 in their average. Keyed by the folded spelling (lower
+ * case, letters and digits only). Keep in step with pos-s
+ * `SUBJECT_ALIASES` (features/register/schoolAcademicRecord.js).
+ */
+export const SUBJECT_ALIASES: Record<string, string> = {
+  somali: 'Soomaali',
+  afsomali: 'Soomaali',
+  afsoomaali: 'Soomaali',
+  afsomaali: 'Soomaali',
+  afsoomali: 'Soomaali',
+};
+
+/** The name a subject is STORED under: its alias's, else as typed. */
+export function canonicalSubject(name: unknown): string {
+  const raw = String(name ?? '').trim();
+  const key = raw.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  return SUBJECT_ALIASES[key] ?? raw;
 }
 
 /**

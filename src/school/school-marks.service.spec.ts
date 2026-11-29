@@ -9,7 +9,11 @@ import {
   mergeMark,
   normalizeAcademicRecord,
 } from './school-marks.service';
-import { canFileMarkReports, sameSubjectSpelling } from './school-marks.policy';
+import {
+  canFileMarkReports,
+  canonicalSubject,
+  sameSubjectSpelling,
+} from './school-marks.policy';
 
 /**
  * Marks, entered by name. The rule is the withdrawal's — owner, or a granted
@@ -685,7 +689,8 @@ describe('applyMarkReport — the office’s per-subject merge', () => {
       next.reports[0].subjects.map((s) => [s.subject, s]),
     );
     expect(bySubject.Arabic).toMatchObject({ total: 71, outOf: 100 });
-    expect(bySubject.Somali).toMatchObject({ total: 40, outOf: 50 });
+    // Filed under the school's own name ("Use Soomaali only").
+    expect(bySubject.Soomaali).toMatchObject({ total: 40, outOf: 50 });
     expect(bySubject.Art).toMatchObject({ total: 9, outOf: 100 });
     expect(next.reports[0].className).toBe('3aad');
   });
@@ -1294,5 +1299,57 @@ describe('sameSubjectSpelling — one subject, not a neighbour', () => {
     expect(sameSubjectSpelling('Physics', 'Physical Education')).toBe(false);
     expect(sameSubjectSpelling('Physical Education', 'Physics')).toBe(false);
     expect(sameSubjectSpelling('Physics', 'physics')).toBe(true);
+  });
+});
+
+/* Owner 2026-11-29: "Use Soomaali only". The timetables say Soomaali; marks
+   said Somali and Afsomali, and every class read an empty Soomaali column. */
+describe('Soomaali — one name for the subject', () => {
+  it('reads Somali, Afsomali and Af-Soomaali as Soomaali, and stores them so', () => {
+    for (const name of ['Somali', 'Afsomali', 'Af-Soomaali', 'SOMALI ']) {
+      expect(sameSubjectSpelling(name, 'Soomaali')).toBe(true);
+      expect(canonicalSubject(name)).toBe('Soomaali');
+    }
+    expect(canonicalSubject('Maths')).toBe('Maths');
+    expect(sameSubjectSpelling('Somali', 'Social Studies')).toBe(false);
+  });
+
+  it('files a sheet typed "Afsomali" under Soomaali, into the subject already on file', () => {
+    const next = mergeMark(
+      {
+        version: 1,
+        reports: [
+          {
+            term: '2019-S1',
+            className: '8th',
+            subjects: [
+              {
+                subject: 'Somali',
+                total: 15,
+                outOf: 20,
+                assessments: [{ name: 'Mid-exam 1', score: 15, outOf: 20 }],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        term: '2019-S1',
+        className: '8th',
+        subject: canonicalSubject('Afsomali'),
+        assessment: 'Final-exam 1',
+        outOf: 30,
+        score: 25,
+        recordedAt: '2026-11-29T08:00:00.000Z',
+        recordedBy: 'Waciid Cali',
+      },
+    );
+    const subjects = next.reports[0].subjects;
+    expect(subjects).toHaveLength(1);
+    expect(subjects[0]).toMatchObject({
+      subject: 'Soomaali',
+      total: 40,
+      outOf: 50,
+    });
   });
 });
