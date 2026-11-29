@@ -25,7 +25,9 @@ export const ENTER_MARKS_CAPABILITY = 'ENTER_MARKS';
  * their timetable puts them in front of. HOW: what a teacher enters is a
  * DRAFT (`report.draft`), which the family's portal does not show, until a
  * class's term is published; and a published term is closed to them until it
- * is reopened. The owner and a named manager still file as published.
+ * is reopened. The owner and a named manager write anything, and a term
+ * they OPEN is a draft too (2026-11-29) — approving is what publishes; their
+ * corrections to a term already out stay published.
  *
  * WHO APPROVES: the owner, the platform's super-admin, or any MANAGER of the
  * branch — the director. By rank here, unlike entering: approving is the
@@ -192,8 +194,19 @@ export function sameSubjectSpelling(a: unknown, b: unknown): boolean {
   const y = subjectSpellingKey(b);
   if (!x || !y) return false;
   if (x === y) return true;
-  const [short, long] = x.length <= y.length ? [x, y] : [y, x];
-  return short.length >= 4 && long.startsWith(short);
+  const [short, long, shortName, longName] =
+    x.length <= y.length ? [x, y, a, b] : [y, x, b, a];
+  if (short.length < 4 || !long.startsWith(short)) return false;
+  // The start match leaned on a dropped plural "s" ("Physics" → "physic")?
+  // Then the longer must be a plural too ("Maths" / "Mathematics") — or
+  // "Physics" reads as "Physical Education", and a Physics teacher could
+  // write PE's marks (review 2026-11-29).
+  const raw = (v: unknown) =>
+    String(v ?? '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, '');
+  if (raw(shortName) === short) return true;
+  return raw(longName) !== long;
 }
 
 /**

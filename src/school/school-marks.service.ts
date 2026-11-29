@@ -553,7 +553,8 @@ export class SchoolMarksService {
     const platform = (actor.roles ?? []).some(
       (r) => String(r).toUpperCase() === 'SUPER_ADMIN',
     );
-    // The owner and a named manager file as published, anything. A TEACHER
+    // The owner and a named manager write anything; a term they open is a
+    // draft until approved (see the write below). A TEACHER
     // enters a draft the office approves: every subject of a class the
     // registry names them home-room teacher of, and — holding ENTER_MARKS —
     // the subjects their timetable puts them in front of elsewhere.
@@ -561,6 +562,16 @@ export class SchoolMarksService {
     const teacher =
       !platform &&
       (!named || isScopedToTimetable({ actorId, ownerId, assignment }));
+    // Whoever approves (any manager by rank) may also RE-FILE a paper — the
+    // scores as they stand, under another out-of — from the approvals board,
+    // without holding ENTER_MARKS. A re-file changes no score, so it is the
+    // approver's repair, not an entry.
+    const approver = canPublishMarks({
+      actorId,
+      ownerId,
+      roles: actor.roles ?? null,
+      assignment,
+    });
 
     const term = text(dto.term);
     const subject = text(dto.subject);
@@ -597,7 +608,9 @@ export class SchoolMarksService {
       if (name) recordedBy = name;
       homerooms = new Set(home.items.map((c) => fold(c.code)).filter(Boolean));
       pairs = named ? taughtPairs(mine?.slots) : new Set<string>();
-      if (!named && !homerooms.size) {
+      // An approver with no home room may still re-file; that is decided
+      // under the lock, once the scores on file are read.
+      if (!named && !homerooms.size && !approver) {
         throw new ForbiddenException(SCHOOL_MARKS_REFUSED_MESSAGE);
       }
     }
@@ -618,7 +631,30 @@ export class SchoolMarksService {
     return this.carts.manager.transaction(async (em) => {
       const carts = await this.lockPupilFolios(em, dto.branchId, ids);
 
-      if (teacher) {
+      const reportOf = (cart: PosSuspendedCart) =>
+        normalizeAcademicRecord(
+          ((cart.cartSnapshot ?? {}) as Record<string, unknown>)
+            .schoolAcademicRecord,
+        ).reports.find((r) => r.term === term);
+
+      // A pure re-file: every pupil named already has this paper on file at
+      // exactly the score sent. Only the out-of moves.
+      const key = assessmentKey(assessment);
+      const refileOnly =
+        carts.length > 0 &&
+        carts.every((cart) => {
+          const sent = scoreByFolio.get(Number(cart.id));
+          if (sent === null || sent === undefined) return false;
+          const paper = reportOf(cart)
+            ?.subjects.find((s) => fold(s.subject) === fold(subject))
+            ?.assessments.find((a) => assessmentKey(a.name) === key);
+          return paper !== undefined && paper.score === sent;
+        });
+
+      if (teacher && !(approver && refileOnly)) {
+        if (!named && !homerooms.size) {
+          throw new ForbiddenException(SCHOOL_MARKS_REFUSED_MESSAGE);
+        }
         for (const cart of carts) {
           const snap = (cart.cartSnapshot ?? {}) as Record<string, unknown>;
           const classCode = text(snap.hotelRoomNumber);
@@ -660,8 +696,22 @@ export class SchoolMarksService {
         );
       }
 
+      // A term this sheet OPENS is opened as a draft — the office's too. The
+      // office going first used to open it published: the families saw one
+      // subject of a report card, and every teacher of the class was locked
+      // out of the term until somebody reopened it. Approving is what
+      // publishes. Only when the class's term is already out (a pupil on this
+      // sheet has it published) does the office's new report join it as
+      // published, so one class is never half draft by the office's hand.
+      const classPublished = carts.some((cart) => {
+        const r = reportOf(cart);
+        return r !== undefined && !r.draft && r.subjects.length > 0;
+      });
+      const opensDraft = teacher || !classPublished;
+      let opened = false;
       let saved = 0;
       for (const cart of carts) {
+        if (!reportOf(cart)) opened = true;
         const snap = (cart.cartSnapshot ?? {}) as Record<string, unknown>;
         const next = mergeMark(snap.schoolAcademicRecord, {
           term,
@@ -672,12 +722,19 @@ export class SchoolMarksService {
           score: scoreByFolio.get(Number(cart.id)) ?? null,
           recordedAt,
           recordedBy,
-          draft: teacher,
+          draft: opensDraft,
         });
         await this.writeRecord(em, cart, next);
         saved += 1;
       }
-      return { saved, term, subject, assessment, outOf, draft: teacher };
+      return {
+        saved,
+        term,
+        subject,
+        assessment,
+        outOf,
+        draft: (teacher && !(approver && refileOnly)) || (opened && opensDraft),
+      };
     });
   }
 

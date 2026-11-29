@@ -9,7 +9,7 @@ import {
   mergeMark,
   normalizeAcademicRecord,
 } from './school-marks.service';
-import { canFileMarkReports } from './school-marks.policy';
+import { canFileMarkReports, sameSubjectSpelling } from './school-marks.policy';
 
 /**
  * Marks, entered by name. The rule is the withdrawal's — owner, or a granted
@@ -371,13 +371,14 @@ describe('SchoolMarksService.save — who may, and for what', () => {
   /* SMAQ, 2026-11-28: the platform's super-admin acting as the owner was
      refused re-filing a paper from the approvals board — an account that is
      not the owner's id and holds no assignment. */
-  it('lets the platform’s super-admin file a sheet as the owner does, and not as a draft', async () => {
+  it('lets the platform’s super-admin file a sheet as the owner does', async () => {
     const { svc, saved } = makeService({ carts: [pupil(1)] });
     const out = await svc.save(SHEET, { id: 7, roles: ['SUPER_ADMIN'] });
-    expect(out).toMatchObject({ saved: 1, draft: false });
-    expect(
-      saved[0].cartSnapshot.schoolAcademicRecord.reports[0].draft,
-    ).toBeUndefined();
+    // A term it OPENS is a draft, as the owner's is (review 2026-11-29).
+    expect(out).toMatchObject({ saved: 1, draft: true });
+    expect(saved[0].cartSnapshot.schoolAcademicRecord.reports[0].draft).toBe(
+      true,
+    );
     // No other stranger: the same account without the role is refused.
     await expect(svc.save(SHEET, { id: 7 })).rejects.toBeInstanceOf(
       ForbiddenException,
@@ -1023,13 +1024,51 @@ describe('home-room marks — entered as a draft, published by the office', () =
     ).not.toBe('Cabdirisaaq Faarax Cabdi');
   });
 
-  it('the owner and a named manager still file as published, and a draft they touch stays a draft', async () => {
+  /* Review 2026-11-29: the office going first opened the term published —
+     families saw one subject of a report card, and every teacher of the
+     class was locked out of the term. A term the office opens is a draft;
+     its corrections to a term already out stay published. */
+  it('the owner opens a term as a draft, corrects a published one as published, and a draft they touch stays a draft', async () => {
     const owner = makeService({ carts: [pupil(1)] });
     const res = await owner.svc.save(SHEET, { id: 1863 });
-    expect(res.draft).toBe(false);
+    expect(res.draft).toBe(true);
     expect(
       owner.saved[0].cartSnapshot.schoolAcademicRecord.reports[0].draft,
-    ).toBeUndefined();
+    ).toBe(true);
+    // The home-room teacher can still enter the rest of the class's term.
+    const after = makeService({
+      carts: [
+        withReport(
+          1,
+          owner.saved[0].cartSnapshot.schoolAcademicRecord.reports[0],
+        ),
+      ],
+      assignment: HOMEROOM,
+      homerooms: mine3,
+    });
+    await expect(
+      after.svc.save({ ...SHEET, subject: 'English' }, { id: 2465 }),
+    ).resolves.toMatchObject({ draft: true });
+
+    // The class's term already out: a correction, and a new pupil joining
+    // it, are published with it — one class is never half draft.
+    const out = makeService({ carts: [withReport(1, report()), pupil(2)] });
+    const res2 = await out.svc.save(
+      {
+        ...SHEET,
+        entries: [
+          { folioId: 1, score: 45 },
+          { folioId: 2, score: 30 },
+        ],
+      },
+      { id: 1863 },
+    );
+    expect(res2.draft).toBe(false);
+    for (const w of out.saved) {
+      expect(
+        w.cartSnapshot.schoolAcademicRecord.reports[0].draft,
+      ).toBeUndefined();
+    }
     const onDraft = makeService({
       carts: [withReport(1, report({ draft: true }))],
     });
@@ -1037,6 +1076,54 @@ describe('home-room marks — entered as a draft, published by the office', () =
     expect(
       onDraft.saved[0].cartSnapshot.schoolAcademicRecord.reports[0].draft,
     ).toBe(true);
+  });
+
+  /* Review 2026-11-29: "Check every class's out-of" on the approvals board
+     re-files papers through the sheet route, and a manager — who approves by
+     rank — was refused it unless also granted ENTER_MARKS. */
+  it('lets an approving manager re-file a paper (scores unchanged), and nothing else', async () => {
+    const MANAGER = { role: 'MANAGER', isActive: true, capabilities: [] };
+    const refile = makeService({
+      carts: [withReport(1, report())],
+      assignment: MANAGER,
+    });
+    await expect(
+      refile.svc.save(
+        { ...SHEET, outOf: 40, entries: [{ folioId: 1, score: 40 }] },
+        { id: 2379 },
+      ),
+    ).resolves.toMatchObject({ saved: 1, draft: false });
+    const r = refile.saved[0].cartSnapshot.schoolAcademicRecord.reports[0];
+    expect(r.draft).toBeUndefined();
+    expect(r.subjects[0].assessments[0]).toMatchObject({
+      score: 40,
+      outOf: 40,
+    });
+
+    // A changed score is an entry, which is not theirs.
+    const changed = makeService({
+      carts: [withReport(1, report())],
+      assignment: MANAGER,
+    });
+    await expect(
+      changed.svc.save(
+        { ...SHEET, entries: [{ folioId: 1, score: 35 }] },
+        { id: 2379 },
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(changed.saved).toHaveLength(0);
+    // Nor is a teacher's re-file: they do not approve.
+    const teacher = makeService({
+      carts: [withReport(1, report(), '4aad')],
+      assignment: HOMEROOM,
+      homerooms: mine3,
+    });
+    await expect(
+      teacher.svc.save(
+        { ...SHEET, outOf: 40, entries: [{ folioId: 1, score: 40 }] },
+        { id: 2465 },
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('publishes a class’s term for the owner, and reopens it', async () => {
@@ -1190,5 +1277,22 @@ describe('who approves — the platform’s staff and the business owner too', (
         assignment: null,
       }),
     ).toBe(false);
+  });
+});
+
+describe('sameSubjectSpelling — one subject, not a neighbour', () => {
+  it('reads Math, Maths and Mathematics as one, and Social as Social Studies', () => {
+    expect(sameSubjectSpelling('Math', 'Mathematics')).toBe(true);
+    expect(sameSubjectSpelling('MATHS', 'Mathematics')).toBe(true);
+    expect(sameSubjectSpelling('maths.', 'Math')).toBe(true);
+    expect(sameSubjectSpelling('Social', 'Social Studies')).toBe(true);
+  });
+
+  /* Review 2026-11-29: the dropped plural made "Physics" the start of
+     "Physical Education", so a Physics teacher could write PE's marks. */
+  it('does not read Physics as Physical Education', () => {
+    expect(sameSubjectSpelling('Physics', 'Physical Education')).toBe(false);
+    expect(sameSubjectSpelling('Physical Education', 'Physics')).toBe(false);
+    expect(sameSubjectSpelling('Physics', 'physics')).toBe(true);
   });
 });
