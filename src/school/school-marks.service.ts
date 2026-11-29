@@ -15,7 +15,10 @@ import { Branch } from '../branches/entities/branch.entity';
 import { BranchStaffAssignment } from '../branch-staff/entities/branch-staff-assignment.entity';
 import { isSchoolPupilFolio } from '../pos-sync/school-withdrawal.policy';
 import {
+  DeclineSchoolMarksReopenDto,
   PublishSchoolMarksDto,
+  RequestSchoolMarksReopenDto,
+  SchoolMarksReopenQueryDto,
   SaveSchoolMarkReportsDto,
   SaveSchoolMarksDto,
   SchoolMarkReportEntryDto,
@@ -39,6 +42,7 @@ import {
 import { SchoolTimetableService } from './school-timetable.service';
 import { SchoolClassService } from './school-class.service';
 import { SchoolExamTimetableService } from './school-exam-timetable.service';
+import { SchoolMarksReopenRequest } from './entities/school-marks-reopen-request.entity';
 import { isSchoolOwner, tenantOwnerOf } from './school-branch-owner.util';
 import { actorNameFromEmail } from './school-actor-name.util';
 
@@ -481,7 +485,214 @@ export class SchoolMarksService {
     private readonly classes: SchoolClassService,
     @Optional()
     private readonly exams?: SchoolExamTimetableService,
+    @Optional()
+    @InjectRepository(SchoolMarksReopenRequest)
+    private readonly reopens?: Repository<SchoolMarksReopenRequest>,
   ) {}
+
+  /** A reopen request as the screens read it. */
+  private reopenView(r: SchoolMarksReopenRequest) {
+    return {
+      id: Number(r.id),
+      classCode: r.classCode,
+      term: r.term,
+      status: r.status,
+      reason: r.reason ?? null,
+      requestedByName: r.requestedByName ?? null,
+      requestedAt: r.createdAt ?? null,
+      decidedByName: r.decidedByName ?? null,
+      decidedAt: r.decidedAt ?? null,
+      decisionNote: r.decisionNote ?? null,
+    };
+  }
+
+  /**
+   * A teacher asks the office to reopen a class's PUBLISHED term so they can
+   * enter or correct a mark (owner 2026-11-29). Asked by whoever enters that
+   * class's marks — its home-room teacher, or a teacher holding ENTER_MARKS
+   * whose timetable puts them in front of it. The heads reopen it themselves
+   * and are told so. One request waits per class and term: asking again, or a
+   * second teacher asking, answers the one already waiting.
+   */
+  async requestReopen(
+    dto: RequestSchoolMarksReopenDto,
+    actor: {
+      id?: number | null;
+      email?: string | null;
+      roles?: string[] | null;
+    },
+  ) {
+    if (!this.reopens)
+      throw new BadRequestException('Reopen requests are not available.');
+    const actorId = actor.id ?? null;
+    const classCode = text(dto.classCode);
+    const term = text(dto.term);
+    if (!classCode || !term) {
+      throw new BadRequestException('A class and a term are required.');
+    }
+    const { ownerId, assignment } = await this.whoIs(dto.branchId, actorId);
+    if (
+      canPublishMarks({
+        actorId,
+        ownerId,
+        roles: actor.roles ?? null,
+        assignment,
+      })
+    ) {
+      throw new BadRequestException(
+        'You can reopen this term yourself on Branch Staff → Marks.',
+      );
+    }
+    const [home, mine] = await Promise.all([
+      this.classes.mine(dto.branchId, actorId),
+      this.timetable.mine(dto.branchId, actorId),
+    ]);
+    const homeroom = home.items.some((c) => fold(c.code) === fold(classCode));
+    const teaches =
+      canEnterMarks({ actorId, ownerId, assignment }) &&
+      (mine?.slots ?? []).some((s) => fold(s?.classCode) === fold(classCode));
+    if (!homeroom && !teaches) {
+      throw new ForbiddenException(
+        `You do not enter ${classCode}'s marks, so you cannot ask for its term to be reopened.`,
+      );
+    }
+    // Only a term the families can see is closed to a teacher.
+    const carts = await this.carts
+      .createQueryBuilder('c')
+      .select(['c.id', 'c.cartSnapshot'])
+      .where('c.branchId = :branchId', { branchId: dto.branchId })
+      .andWhere('c.status = :status', {
+        status: PosSuspendedCartStatus.SUSPENDED,
+      })
+      .andWhere(
+        `lower(trim(coalesce(c."cartSnapshot" ->> 'hotelRoomNumber', ''))) = :cls`,
+        { cls: fold(classCode) },
+      )
+      .getMany();
+    const published = carts.some((c) => {
+      const r = normalizeAcademicRecord(
+        ((c.cartSnapshot ?? {}) as Record<string, unknown>)
+          .schoolAcademicRecord,
+      ).reports.find((x) => x.term === term);
+      return r !== undefined && !r.draft && r.subjects.length > 0;
+    });
+    if (!published) {
+      throw new BadRequestException(
+        `${term} is not published for ${classCode}: its marks are still open to you.`,
+      );
+    }
+    const waiting = await this.reopens.findOne({
+      where: { branchId: dto.branchId, classCode, term, status: 'PENDING' },
+    });
+    if (waiting)
+      return { request: this.reopenView(waiting), alreadyWaiting: true };
+    const name =
+      mine?.employee?.fullName ||
+      home.employee?.fullName ||
+      actorNameFromEmail(actor.email) ||
+      `user ${actorId}`;
+    const saved = await this.reopens.save(
+      this.reopens.create({
+        branchId: dto.branchId,
+        classCode,
+        term,
+        status: 'PENDING',
+        reason: text(dto.reason) || null,
+        requestedByUserId: actorId,
+        requestedByName: name,
+      }),
+    );
+    return { request: this.reopenView(saved), alreadyWaiting: false };
+  }
+
+  /**
+   * Reopen requests. The heads (whoever approves) read every pending one on
+   * the branch; anyone else reads their class's latest for a term, to see
+   * whether theirs still waits or was declined.
+   */
+  async reopenRequests(
+    query: SchoolMarksReopenQueryDto,
+    actor: { id?: number | null; roles?: string[] | null },
+  ) {
+    if (!this.reopens) return { items: [] };
+    const actorId = actor.id ?? null;
+    const { ownerId, assignment } = await this.whoIs(query.branchId, actorId);
+    const head = canPublishMarks({
+      actorId,
+      ownerId,
+      roles: actor.roles ?? null,
+      assignment,
+    });
+    if (head && !text(query.classCode)) {
+      const rows = await this.reopens.find({
+        where: { branchId: query.branchId, status: 'PENDING' },
+        order: { createdAt: 'ASC' },
+      });
+      return { items: rows.map((r) => this.reopenView(r)) };
+    }
+    const classCode = text(query.classCode);
+    const term = text(query.term);
+    if (!classCode || !term) return { items: [] };
+    const rows = await this.reopens.find({
+      where: { branchId: query.branchId, classCode, term },
+      order: { createdAt: 'DESC' },
+      take: 1,
+    });
+    return { items: rows.map((r) => this.reopenView(r)) };
+  }
+
+  /** A head declines a reopen request, with a word the teacher reads. */
+  async declineReopen(
+    id: number,
+    dto: DeclineSchoolMarksReopenDto,
+    actor: {
+      id?: number | null;
+      email?: string | null;
+      roles?: string[] | null;
+    },
+  ) {
+    if (!this.reopens) throw new NotFoundException('No such request.');
+    const actorId = actor.id ?? null;
+    const { ownerId, assignment } = await this.whoIs(dto.branchId, actorId);
+    if (
+      !canPublishMarks({
+        actorId,
+        ownerId,
+        roles: actor.roles ?? null,
+        assignment,
+      })
+    ) {
+      throw new ForbiddenException(SCHOOL_MARKS_PUBLISH_REFUSED_MESSAGE);
+    }
+    const row = await this.reopens.findOne({
+      where: { id, branchId: dto.branchId },
+    });
+    if (!row) throw new NotFoundException('No such request.');
+    if (row.status !== 'PENDING') return { request: this.reopenView(row) };
+    row.status = 'DECLINED';
+    row.decidedAt = new Date();
+    row.decidedByName = await this.signatureOf(dto.branchId, actor);
+    row.decisionNote = text(dto.note) || null;
+    return { request: this.reopenView(await this.reopens.save(row)) };
+  }
+
+  /** How a head signs a decision: the staff register's name, else the platform's or the login's. */
+  private async signatureOf(
+    branchId: number,
+    actor: {
+      id?: number | null;
+      email?: string | null;
+      roles?: string[] | null;
+    },
+  ): Promise<string> {
+    if (actor.id != null) {
+      const mine = await this.timetable.mine(branchId, actor.id);
+      if (mine.employee?.fullName) return mine.employee.fullName;
+    }
+    return isPlatformStaff(actor.roles)
+      ? PLATFORM_SIGNATURE
+      : actorNameFromEmail(actor.email) || `user ${actor.id}`;
+  }
 
   /**
    * The subjects a class HAS: its weekly timetable's, its published exam
@@ -932,7 +1143,28 @@ export class SchoolMarksService {
         await this.writeRecord(em, cart, record);
         changed += 1;
       }
-      return { classCode, term, published: publish, changed, pupils };
+      // Reopening answers whoever asked for it.
+      let answered = 0;
+      if (!publish && this.reopens) {
+        const waiting = await em.find(SchoolMarksReopenRequest, {
+          where: { branchId: dto.branchId, term, status: 'PENDING' },
+        });
+        for (const r of waiting.filter(
+          (w) => fold(w.classCode) === fold(classCode),
+        )) {
+          await em.update(
+            SchoolMarksReopenRequest,
+            { id: r.id },
+            {
+              status: 'APPROVED',
+              decidedAt: new Date(),
+              decidedByName: publishedBy,
+            },
+          );
+          answered += 1;
+        }
+      }
+      return { classCode, term, published: publish, changed, pupils, answered };
     });
   }
 
@@ -1043,9 +1275,18 @@ export class SchoolMarksService {
         a.classCode.localeCompare(b.classCode, undefined, { numeric: true }) ||
         b.term.localeCompare(a.term),
     );
+    const reopenRequests = this.reopens
+      ? (
+          await this.reopens.find({
+            where: { branchId: query.branchId, status: 'PENDING' },
+            order: { createdAt: 'ASC' },
+          })
+        ).map((r) => this.reopenView(r))
+      : [];
     return {
       items,
-      waiting: items.filter((r) => r.draft > 0).length,
+      reopenRequests,
+      waiting: items.filter((r) => r.draft > 0).length + reopenRequests.length,
       ...(classCode
         ? {
             classCode,

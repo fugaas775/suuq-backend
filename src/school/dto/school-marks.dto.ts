@@ -223,3 +223,52 @@ export class SaveSchoolMarkReportsDto {
   @Type(() => SchoolMarkReportEntryDto)
   entries!: SchoolMarkReportEntryDto[];
 }
+
+/** A teacher asking the office to reopen a class's published term. */
+export class RequestSchoolMarksReopenDto {
+  @IsInt()
+  branchId!: number;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(64)
+  classCode!: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(32)
+  term!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+}
+
+/** Reopen requests: the heads read every pending one; a teacher, their class's. */
+export class SchoolMarksReopenQueryDto {
+  @Type(() => Number)
+  @IsInt()
+  branchId!: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  classCode?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  term?: string;
+}
+
+/** A head declining a reopen request, with a word for the teacher. */
+export class DeclineSchoolMarksReopenDto {
+  @IsInt()
+  branchId!: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+}

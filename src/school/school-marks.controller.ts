@@ -2,7 +2,10 @@ import {
   Body,
   Controller,
   Get,
+  Param,
+  ParseIntPipe,
   Patch,
+  Post,
   Query,
   Req,
   UseGuards,
@@ -21,7 +24,10 @@ import { RetailModule as RetailOsModule } from '../retail/entities/tenant-module
 import { RetailModulesGuard } from '../retail/retail-modules.guard';
 import { PosSchoolPermission } from './permissions/pos-school-permission.enum';
 import {
+  DeclineSchoolMarksReopenDto,
   PublishSchoolMarksDto,
+  RequestSchoolMarksReopenDto,
+  SchoolMarksReopenQueryDto,
   SaveSchoolMarkReportsDto,
   SaveSchoolMarksDto,
   SchoolMarksPublicationQueryDto,
@@ -116,6 +122,57 @@ export class SchoolMarksController {
   ) {
     const user = req.user as { id?: number; email?: string; roles?: string[] };
     return this.svc.saveReports(dto, {
+      id: Number(user?.id) || null,
+      email: user?.email ?? null,
+      roles: Array.isArray(user?.roles) ? user.roles : [],
+    });
+  }
+
+  /**
+   * A teacher asks for a class's published term to be reopened (owner
+   * 2026-11-29). The same door; the service decides who may ask.
+   */
+  @Post('marks/reopen-requests')
+  @RetailBranchContext('body.branchId')
+  @RequirePosPermissions(PosSchoolPermission.VIEW_CLASS_BOARD)
+  requestReopen(
+    @Body() dto: RequestSchoolMarksReopenDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const user = req.user as { id?: number; email?: string; roles?: string[] };
+    return this.svc.requestReopen(dto, {
+      id: Number(user?.id) || null,
+      email: user?.email ?? null,
+      roles: Array.isArray(user?.roles) ? user.roles : [],
+    });
+  }
+
+  /** Every pending request for the heads; a class's latest for a teacher. */
+  @Get('marks/reopen-requests')
+  @RetailBranchContext('query.branchId')
+  @RequirePosPermissions(PosSchoolPermission.VIEW_CLASS_BOARD)
+  reopenRequests(
+    @Query() query: SchoolMarksReopenQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const user = req.user as { id?: number; roles?: string[] };
+    return this.svc.reopenRequests(query, {
+      id: Number(user?.id) || null,
+      roles: Array.isArray(user?.roles) ? user.roles : [],
+    });
+  }
+
+  /** A head declines a request; reopening the term answers it instead. */
+  @Patch('marks/reopen-requests/:id/decline')
+  @RetailBranchContext('body.branchId')
+  @RequirePosPermissions(PosSchoolPermission.VIEW_CLASS_BOARD)
+  declineReopen(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: DeclineSchoolMarksReopenDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const user = req.user as { id?: number; email?: string; roles?: string[] };
+    return this.svc.declineReopen(id, dto, {
       id: Number(user?.id) || null,
       email: user?.email ?? null,
       roles: Array.isArray(user?.roles) ? user.roles : [],

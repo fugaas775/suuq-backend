@@ -265,13 +265,20 @@ function makeService({
     ),
   } as any,
   examSittings = [] as any[],
+  // Reopen requests, held in memory.
+  requests = [] as any[],
 } = {}) {
   // What reached the database: one entry per snapshot-only UPDATE, and the
   // options every locked read was made with.
   const saved: any[] = [];
   const reads: any[] = [];
+  const matches = (row: any, where: any) =>
+    Object.entries(where).every(([k, v]) => row[k] === v);
   const em: any = {
-    find: async (_entity: any, opts: any) => {
+    find: async (entity: any, opts: any) => {
+      if (entity?.name === 'SchoolMarksReopenRequest') {
+        return requests.filter((r) => matches(r, opts.where));
+      }
       reads.push(opts);
       const ids = (opts.where.id._value ?? opts.where.id.value ?? []).map(
         Number,
@@ -283,7 +290,14 @@ function makeService({
         )
         .sort((a, b) => Number(a.id) - Number(b.id));
     },
-    update: async (_entity: any, criteria: any, partial: any) => {
+    update: async (entity: any, criteria: any, partial: any) => {
+      if (entity?.name === 'SchoolMarksReopenRequest') {
+        Object.assign(
+          requests.find((r) => r.id === criteria.id),
+          partial,
+        );
+        return { affected: 1 };
+      }
       saved.push({ id: criteria.id, ...partial });
       return { affected: 1 };
     },
@@ -356,8 +370,23 @@ function makeService({
     timetable,
     { mine: async () => homerooms } as any,
     exams,
+    {
+      findOne: async ({ where }: any) =>
+        requests.find((r) => matches(r, where)) ?? null,
+      find: async ({ where, take }: any) =>
+        requests.filter((r) => matches(r, where)).slice(0, take ?? undefined),
+      create: (row: any) => ({ ...row }),
+      save: async (row: any) => {
+        if (!row.id) {
+          row.id = requests.length + 1;
+          row.createdAt = new Date('2026-11-29T09:00:00Z');
+          requests.push(row);
+        }
+        return row;
+      },
+    } as any,
   );
-  return { svc, saved, reads };
+  return { svc, saved, reads, requests };
 }
 
 const pupil = (id: number, cls = '3aad') => ({
@@ -1498,5 +1527,137 @@ describe('review 2026-11-29 — approving, what the board reads, and who signs',
     expect(
       saved[0].cartSnapshot.schoolAcademicRecord.reports[0].recordedBy,
     ).toBe('Suuq support');
+  });
+});
+
+/* Owner 2026-11-29: "Add a 'Request a Reopen' button where teachers can
+   request to reopen to enter or update marks." */
+describe('reopen requests — a teacher asks, a head reopens or declines', () => {
+  const HOMEROOM = { role: 'OPERATOR', isActive: true, capabilities: [] };
+  const MANAGER = { role: 'MANAGER', isActive: true, capabilities: [] };
+  const mine3 = {
+    employee: { id: 27, fullName: 'Nimo' },
+    items: [{ code: '3aad' }],
+  };
+  const published = (id: number) => {
+    const p: any = pupil(id);
+    p.cartSnapshot.schoolAcademicRecord = {
+      version: 1,
+      reports: [
+        {
+          term: '2019-S1',
+          subjects: [
+            {
+              subject: 'Maths',
+              total: 12,
+              outOf: 20,
+              assessments: [{ name: 'Mid-exam 1', score: 12, outOf: 20 }],
+            },
+          ],
+        },
+      ],
+    };
+    return p;
+  };
+  const ASK = {
+    branchId: 128,
+    classCode: '3aad',
+    term: '2019-S1',
+    reason: 'Cabdi sat Maths late',
+  };
+
+  it('lets the home-room teacher ask once; asking again answers the one waiting', async () => {
+    const { svc, requests } = makeService({
+      carts: [published(1)],
+      assignment: HOMEROOM,
+      homerooms: mine3,
+    });
+    const first = await svc.requestReopen(ASK, { id: 2465 });
+    expect(first).toMatchObject({
+      alreadyWaiting: false,
+      request: {
+        status: 'PENDING',
+        requestedByName: 'Nimo',
+        reason: 'Cabdi sat Maths late',
+      },
+    });
+    const again = await svc.requestReopen(ASK, { id: 2465 });
+    expect(again.alreadyWaiting).toBe(true);
+    expect(requests).toHaveLength(1);
+    // The teacher reads their class's latest.
+    await expect(
+      svc.reopenRequests(
+        { branchId: 128, classCode: '3aad', term: '2019-S1' },
+        { id: 2465 },
+      ),
+    ).resolves.toMatchObject({ items: [{ status: 'PENDING' }] });
+  });
+
+  it('refuses another class, a term still open, and tells a head to reopen it themselves', async () => {
+    const other = makeService({
+      carts: [published(1)],
+      assignment: HOMEROOM,
+      homerooms: { employee: null, items: [{ code: '4aad' }] },
+    });
+    await expect(other.svc.requestReopen(ASK, { id: 2465 })).rejects.toThrow(
+      /do not enter 3aad's marks/,
+    );
+    const open = makeService({
+      carts: [pupil(1)],
+      assignment: HOMEROOM,
+      homerooms: mine3,
+    });
+    await expect(open.svc.requestReopen(ASK, { id: 2465 })).rejects.toThrow(
+      /not published for 3aad/,
+    );
+    const head = makeService({ carts: [published(1)], assignment: MANAGER });
+    await expect(head.svc.requestReopen(ASK, { id: 2379 })).rejects.toThrow(
+      /reopen this term yourself/,
+    );
+  });
+
+  it('shows the heads every pending request; reopening the term approves it', async () => {
+    const t = makeService({
+      carts: [published(1)],
+      assignment: HOMEROOM,
+      homerooms: mine3,
+    });
+    await t.svc.requestReopen(ASK, { id: 2465 });
+    const head = makeService({
+      carts: [published(1)],
+      assignment: MANAGER,
+      requests: t.requests,
+    });
+    const board = await head.svc.publication({ branchId: 128 }, { id: 2379 });
+    expect(board.reopenRequests).toHaveLength(1);
+    expect(board.waiting).toBe(1);
+    const res = await head.svc.publish(
+      { branchId: 128, classCode: '3AAD', term: '2019-S1', publish: false },
+      { id: 2379 },
+    );
+    expect(res).toMatchObject({ published: false, changed: 1, answered: 1 });
+    expect(t.requests[0].status).toBe('APPROVED');
+  });
+
+  it('lets a head decline with a note, and nobody else', async () => {
+    const t = makeService({
+      carts: [published(1)],
+      assignment: HOMEROOM,
+      homerooms: mine3,
+    });
+    const { request } = await t.svc.requestReopen(ASK, { id: 2465 });
+    await expect(
+      t.svc.declineReopen(request.id, { branchId: 128 }, { id: 2465 }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    const head = makeService({ assignment: MANAGER, requests: t.requests });
+    const out = await head.svc.declineReopen(
+      request.id,
+      { branchId: 128, note: 'Bring the paper to the office first' },
+      { id: 2379, email: 'abdi@x' },
+    );
+    expect(out.request).toMatchObject({
+      status: 'DECLINED',
+      decisionNote: 'Bring the paper to the office first',
+    });
   });
 });

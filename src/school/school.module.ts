@@ -18,6 +18,7 @@ import { SchoolClassController } from './school-class.controller';
 import { SchoolClassService } from './school-class.service';
 import { SchoolMarksController } from './school-marks.controller';
 import { SchoolMarksService } from './school-marks.service';
+import { SchoolMarksReopenRequest } from './entities/school-marks-reopen-request.entity';
 import { SchoolTextbookController } from './school-textbook.controller';
 import { SchoolTextbookService } from './school-textbook.service';
 import { SchoolTimetableController } from './school-timetable.controller';
@@ -56,6 +57,8 @@ import { SchoolStaffNoticeController } from './school-staff-notice.controller';
       SchoolTimetable,
       // Exam timetables — Mid Exam I and the like.
       SchoolExamTimetable,
+      // Teachers asking for a published term to be reopened.
+      SchoolMarksReopenRequest,
       // Read-only: refusing to delete a class that still holds children means
       // counting the student folios sitting in it.
       PosSuspendedCart,
