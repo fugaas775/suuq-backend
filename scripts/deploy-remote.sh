@@ -6,7 +6,7 @@ set -euo pipefail
 # Pushes the current branch to origin AND straight into the droplet's checkout
 # (the droplet has no GitHub credentials, so it cannot pull), fast-forwards it,
 # then SSHes in to run the on-server deploy (install -> build -> migrate -> pm2 reload). The
-# remote shell defaults to an older Node, so nvm's default (Node 22) is sourced
+# remote shell defaults to an older Node, so nvm's default (Node 24) is sourced
 # first to satisfy the package.json engines requirement.
 #
 # Usage: yarn deploy:remote
