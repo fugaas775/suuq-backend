@@ -255,3 +255,22 @@ export function teachesSubjectSpelledIn(
   }
   return false;
 }
+
+/**
+ * The platform's own staff (SUPER_ADMIN, ADMIN) — for how a mark or an
+ * approval is SIGNED. Who may write stays as it was: an ADMIN approves (as on
+ * the other heads' desks) but writes no mark, because "a platform ADMIN is not
+ * the school" (canFileMarkReports); only a SUPER_ADMIN files as the owner.
+ */
+export function isPlatformStaff(roles?: string[] | null): boolean {
+  return (roles ?? []).some((r) =>
+    ['SUPER_ADMIN', 'ADMIN'].includes(String(r).toUpperCase()),
+  );
+}
+
+/**
+ * The name a platform account signs a mark or an approval with. Its login
+ * name ("suuqsapp") read on the board as if a member of staff had entered
+ * 3aad's marks (review 2026-11-29).
+ */
+export const PLATFORM_SIGNATURE = 'Suuq support';

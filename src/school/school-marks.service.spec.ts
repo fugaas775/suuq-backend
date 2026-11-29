@@ -6,6 +6,7 @@ import {
 import {
   SchoolMarksService,
   applyMarkReport,
+  marksOnlySnapshot,
   mergeMark,
   normalizeAcademicRecord,
 } from './school-marks.service';
@@ -253,6 +254,17 @@ function makeService({
   carts = [] as any[],
   mine = { employee: null, slots: [] } as any,
   homerooms = { employee: null, items: [] } as any,
+  // The school's weekly timetable: the subjects each class HAS, which a
+  // teacher picks from (owner 2026-11-29: select only, never type one).
+  week = {
+    slots: ['3aad', '4aad'].flatMap((classCode) =>
+      ['Maths', 'English', 'Art', 'Science'].map((subject) => ({
+        classCode,
+        subject,
+      })),
+    ),
+  } as any,
+  examSittings = [] as any[],
 } = {}) {
   // What reached the database: one entry per snapshot-only UPDATE, and the
   // options every locked read was made with.
@@ -326,13 +338,24 @@ function makeService({
   };
   const branches: any = { findOne: async () => ({ id: 128, ownerId }) };
   const assignments: any = { findOne: async () => assignment };
-  const timetable: any = { mine: async () => mine };
+  const timetable: any = { mine: async () => mine, get: async () => week };
+  const exams: any = {
+    publishedFor: async (_b: number, cls: string) => [
+      {
+        sittings: examSittings.filter(
+          (x) =>
+            String(x.classCode).toLowerCase() === String(cls).toLowerCase(),
+        ),
+      },
+    ],
+  };
   const svc = new SchoolMarksService(
     cartsRepo,
     branches,
     assignments,
     timetable,
     { mine: async () => homerooms } as any,
+    exams,
   );
   return { svc, saved, reads };
 }
@@ -1351,5 +1374,129 @@ describe('Soomaali — one name for the subject', () => {
       total: 40,
       outOf: 50,
     });
+  });
+});
+
+/* Owner 2026-11-29: "Do not allow teachers to add a subject, instead allow to
+   select only." A teacher's sheet names a subject the class has — on its
+   weekly or exam timetable, or already on a pupil's record. */
+describe('a teacher picks one of the class’s subjects, never a new one', () => {
+  const HOMEROOM = { role: 'OPERATOR', isActive: true, capabilities: [] };
+  const mine3 = {
+    employee: { id: 27, fullName: 'Nimo' },
+    items: [{ code: '3aad' }],
+  };
+
+  it('refuses a subject the class does not have, by name', async () => {
+    const { svc, saved } = makeService({
+      carts: [pupil(1)],
+      assignment: HOMEROOM,
+      homerooms: mine3,
+    });
+    await expect(
+      svc.save({ ...SHEET, subject: 'Handwriting' }, { id: 2465 }),
+    ).rejects.toThrow(/Handwriting is not one of 3aad's subjects/);
+    expect(saved).toHaveLength(0);
+  });
+
+  it('takes a subject from the exam timetable, under another spelling too', async () => {
+    const { svc } = makeService({
+      carts: [pupil(1)],
+      assignment: HOMEROOM,
+      homerooms: mine3,
+      examSittings: [{ classCode: '3aad', subject: 'Soomaali' }],
+    });
+    await expect(
+      svc.save({ ...SHEET, subject: 'Somali' }, { id: 2465 }),
+    ).resolves.toMatchObject({ saved: 1, subject: 'Soomaali' });
+  });
+
+  it('leaves the owner free to open a new subject', async () => {
+    const { svc } = makeService({ carts: [pupil(1)] });
+    await expect(
+      svc.save({ ...SHEET, subject: 'Handwriting' }, { id: 1863 }),
+    ).resolves.toMatchObject({ saved: 1 });
+  });
+});
+
+describe('review 2026-11-29 — approving, what the board reads, and who signs', () => {
+  const MANAGER = { role: 'MANAGER', isActive: true, capabilities: [] };
+  const draftOf = (id: number) => {
+    const p: any = pupil(id);
+    p.cartSnapshot.schoolAcademicRecord = {
+      version: 1,
+      reports: [
+        {
+          term: '2019-S1',
+          draft: true,
+          subjects: [
+            {
+              subject: 'Maths',
+              total: 12,
+              outOf: 20,
+              assessments: [{ name: 'Mid-exam 1', score: 12, outOf: 20 }],
+            },
+          ],
+        },
+      ],
+    };
+    return p;
+  };
+  const PUBLISH = { branchId: 128, classCode: '3aad', term: '2019-S1' };
+
+  it('refuses a manager approving the class they are home-room teacher of; another manager may', async () => {
+    const own = makeService({
+      carts: [draftOf(1)],
+      assignment: MANAGER,
+      homerooms: { employee: null, items: [{ code: '3AAD' }] },
+    });
+    await expect(own.svc.publish(PUBLISH, { id: 2379 })).rejects.toThrow(
+      /3aad's home-room teacher/,
+    );
+    expect(own.saved).toHaveLength(0);
+    // Reopening is not approving: still theirs.
+    await expect(
+      own.svc.publish({ ...PUBLISH, publish: false }, { id: 2379 }),
+    ).resolves.toMatchObject({ published: false });
+    const other = makeService({ carts: [draftOf(1)], assignment: MANAGER });
+    await expect(
+      other.svc.publish(PUBLISH, { id: 2379 }),
+    ).resolves.toMatchObject({
+      published: true,
+      changed: 1,
+    });
+  });
+
+  it('hands the approvals board a pupil’s name, class and marks — no fee, no amount', () => {
+    const view = marksOnlySnapshot({
+      serviceFormat: 'SCHOOL',
+      hotelGuestName: 'Amina',
+      hotelRoomNumber: '3aad',
+      schoolAdmissionNo: 'SMAQ-0001',
+      schoolAcademicRecord: { version: 1, reports: [] },
+      cartLines: [{ title: 'Tuition', unitPrice: 2500, quantity: 1 }],
+      schoolFeePlan: { monthly: 2500 },
+      hotelGuestPhone: '0911000000',
+    });
+    expect(view).toEqual({
+      serviceFormat: 'SCHOOL',
+      hotelGuestName: 'Amina',
+      hotelRoomNumber: '3aad',
+      schoolAdmissionNo: 'SMAQ-0001',
+      schoolAcademicRecord: { version: 1, reports: [] },
+      cartLines: [{}],
+    });
+  });
+
+  it('signs the platform’s own account as Suuq support, not its login name', async () => {
+    const { svc, saved } = makeService({ carts: [pupil(1)] });
+    await svc.save(SHEET, {
+      id: 7,
+      email: 'suuqsapp@gmail.com',
+      roles: ['SUPER_ADMIN'],
+    });
+    expect(
+      saved[0].cartSnapshot.schoolAcademicRecord.reports[0].recordedBy,
+    ).toBe('Suuq support');
   });
 });

@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, Repository } from 'typeorm';
@@ -24,16 +25,20 @@ import {
   SCHOOL_MARK_REPORTS_REFUSED_MESSAGE,
   SCHOOL_MARKS_PUBLISH_REFUSED_MESSAGE,
   SCHOOL_MARKS_REFUSED_MESSAGE,
+  PLATFORM_SIGNATURE,
+  isPlatformStaff,
   canEnterMarks,
   canonicalSubject,
   canFileMarkReports,
   canPublishMarks,
+  sameSubjectSpelling,
   isScopedToTimetable,
   taughtPairs,
   teachesSubjectSpelledIn,
 } from './school-marks.policy';
 import { SchoolTimetableService } from './school-timetable.service';
 import { SchoolClassService } from './school-class.service';
+import { SchoolExamTimetableService } from './school-exam-timetable.service';
 import { isSchoolOwner, tenantOwnerOf } from './school-branch-owner.util';
 import { actorNameFromEmail } from './school-actor-name.util';
 
@@ -434,6 +439,35 @@ export function applyMarkReport(
   return sortReports(kept);
 }
 
+/**
+ * A pupil's record as the approvals board needs it: who, which class, whether
+ * still on the roll, and the marks — never the fees. The board is read by any
+ * manager (approving is by rank), and a manager is not shown school finance by
+ * rank (review 2026-11-29). The bill lines are kept as empty placeholders, so
+ * the screens that tell a pupil from a paid-off application by "has lines"
+ * still read the roll as before, with no amount on them.
+ */
+export function marksOnlySnapshot(snapshot: unknown): Record<string, unknown> {
+  const snap = (snapshot ?? {}) as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const key of [
+    'serviceFormat',
+    'consumerOrder',
+    'paid',
+    'hotelGuestName',
+    'hotelRoomNumber',
+    'schoolAdmissionNo',
+    'schoolStatus',
+    'schoolStatusHistory',
+    'schoolAcademicRecord',
+  ]) {
+    if (snap[key] !== undefined) out[key] = snap[key];
+  }
+  const lines = Array.isArray(snap.cartLines) ? snap.cartLines : [];
+  out.cartLines = lines.map(() => ({}));
+  return out;
+}
+
 @Injectable()
 export class SchoolMarksService {
   constructor(
@@ -445,7 +479,46 @@ export class SchoolMarksService {
     private readonly assignments: Repository<BranchStaffAssignment>,
     private readonly timetable: SchoolTimetableService,
     private readonly classes: SchoolClassService,
+    @Optional()
+    private readonly exams?: SchoolExamTimetableService,
   ) {}
+
+  /**
+   * The subjects a class HAS: its weekly timetable's, its published exam
+   * timetable's, and any already on a pupil's record. A teacher picks a
+   * subject from these and never types a new one (owner 2026-11-29: "Do not
+   * allow teachers to add a subject, instead allow to select only") — a typed
+   * "Somali" or "Maths 2" became a column of its own on the result sheet.
+   */
+  private async classSubjects(
+    branchId: number,
+    classCode: string,
+    carts: PosSuspendedCart[],
+  ): Promise<string[]> {
+    const want = fold(classCode);
+    const out: string[] = [];
+    const add = (name: unknown) => {
+      const n = text(name);
+      if (n && !out.some((o) => sameSubjectSpelling(o, n))) out.push(n);
+    };
+    const week = await this.timetable.get(branchId);
+    for (const slot of week?.slots ?? []) {
+      if (fold(slot?.classCode) === want) add(slot?.subject);
+    }
+    for (const exam of (await this.exams?.publishedFor(branchId, classCode)) ??
+      []) {
+      for (const sitting of exam.sittings ?? []) add(sitting?.subject);
+    }
+    for (const cart of carts) {
+      const snap = (cart.cartSnapshot ?? {}) as Record<string, unknown>;
+      if (fold(snap.hotelRoomNumber) !== want) continue;
+      for (const r of normalizeAcademicRecord(snap.schoolAcademicRecord)
+        .reports) {
+        for (const subj of r.subjects) add(subj.subject);
+      }
+    }
+    return out;
+  }
 
   private async whoIs(branchId: number, actorId: number | null) {
     const branch = await this.branches.findOne({
@@ -603,7 +676,9 @@ export class SchoolMarksService {
     // The scope: a teacher writes only what their timetable puts them in
     // front of. Resolved once, off the same join `timetable/mine` makes, and
     // BEFORE the transaction — the lock is held only for the write itself.
-    let recordedBy = actorNameFromEmail(actor.email) || `user ${actorId}`;
+    let recordedBy = platform
+      ? PLATFORM_SIGNATURE
+      : actorNameFromEmail(actor.email) || `user ${actorId}`;
     let pairs: Set<string> | null = null;
     let homerooms: Set<string> | null = null;
     if (teacher) {
@@ -687,6 +762,23 @@ export class SchoolMarksService {
           if (report && !report.draft && report.subjects.length) {
             throw new ForbiddenException(
               `${term} is already published for ${classCode || 'this class'}. Ask the director to reopen it before changing a mark.`,
+            );
+          }
+        }
+        // A teacher selects one of the class's own subjects; they never
+        // type a new one (owner 2026-11-29).
+        for (const cls of new Set(
+          carts.map((c) =>
+            text(
+              ((c.cartSnapshot ?? {}) as Record<string, unknown>)
+                .hotelRoomNumber,
+            ),
+          ),
+        )) {
+          const known = await this.classSubjects(dto.branchId, cls, carts);
+          if (!known.some((k) => sameSubjectSpelling(k, subject))) {
+            throw new ForbiddenException(
+              `${subject} is not one of ${cls || 'this class'}'s subjects. Pick a subject from the list; the office adds a new one to the timetable.`,
             );
           }
         }
@@ -782,7 +874,21 @@ export class SchoolMarksService {
     if (!term || !classCode) {
       throw new BadRequestException('A class and a term are required.');
     }
-    let publishedBy = actorNameFromEmail(actor.email) || `user ${actorId}`;
+    const platform = isPlatformStaff(actor.roles);
+    // Never the teacher who entered the draft: a manager who is also the
+    // class's home-room teacher does not approve their own marks — the owner
+    // or another manager does (review 2026-11-29). Reopening stays theirs.
+    if (publish && !platform && actorId != null && ownerId !== actorId) {
+      const home = await this.classes.mine(dto.branchId, actorId);
+      if (home.items.some((c) => fold(c.code) === fold(classCode))) {
+        throw new ForbiddenException(
+          `You are ${classCode}'s home-room teacher, so its marks are yours — the owner or another manager approves them.`,
+        );
+      }
+    }
+    let publishedBy = platform
+      ? PLATFORM_SIGNATURE
+      : actorNameFromEmail(actor.email) || `user ${actorId}`;
     if (actorId != null) {
       const mine = await this.timetable.mine(dto.branchId, actorId);
       if (mine.employee?.fullName) publishedBy = mine.employee.fullName;
@@ -945,7 +1051,7 @@ export class SchoolMarksService {
             classCode,
             folios: carts.map((c) => ({
               id: Number(c.id),
-              cartSnapshot: c.cartSnapshot,
+              cartSnapshot: marksOnlySnapshot(c.cartSnapshot),
             })),
           }
         : {}),
@@ -984,7 +1090,9 @@ export class SchoolMarksService {
 
     // The name on the report: the staff register's spelling when this login
     // is on it, the account otherwise.
-    let recordedBy = actorNameFromEmail(actor.email) || `user ${actorId}`;
+    let recordedBy = isPlatformStaff(actor.roles)
+      ? PLATFORM_SIGNATURE
+      : actorNameFromEmail(actor.email) || `user ${actorId}`;
     if (actorId != null) {
       const mine = await this.timetable.mine(dto.branchId, actorId);
       if (mine.employee?.fullName) recordedBy = mine.employee.fullName;
