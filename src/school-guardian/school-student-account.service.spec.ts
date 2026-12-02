@@ -668,60 +668,81 @@ describe('SchoolStudentAccountService — the pupil', () => {
   }
 
   it('signs a pupil in and lists their school and record; a staff or parent login with no student account is refused; a switched-off one is told so', async () => {
-    const { svc, users, accounts, attendance } = await pupil();
-    attendance.today = [
-      {
-        attendanceDate: new Date().toISOString().slice(0, 10),
-        subjectRef: '10',
-        status: 'LATE',
-        note: null,
-      },
-    ];
-    const out = await svc.login('SMAG-10', 'sunny-2019');
-    expect(out).toMatchObject({ accessToken: 'at', refreshToken: 'rt' });
-    expect(out.user).toMatchObject({
-      username: 'smag-10',
-      displayName: 'Pupil 10',
-      canChangePassword: true,
-      usingIssuedPassword: true,
+    // Mid-morning, so "today" is one day in UTC and in the school's own zone
+    // alike: run between 21:00 and 24:00 UTC, the register's UTC day was the
+    // day before the school's and today's mark was never found. Only the
+    // clock is faked; promises and timers run as usual.
+    jest.useFakeTimers({
+      now: new Date('2026-11-25T09:00:00Z'),
+      doNotFake: [
+        'nextTick',
+        'setImmediate',
+        'setTimeout',
+        'setInterval',
+        'queueMicrotask',
+        'clearTimeout',
+        'clearInterval',
+        'clearImmediate',
+      ],
     });
-    expect(out.schools).toHaveLength(1);
-    expect(out.schools[0]).toMatchObject({
-      branchId: 128,
-      name: 'SMAG School',
-    });
-    expect(out.schools[0].pupil).toMatchObject({
-      folioId: 10,
-      name: 'Pupil 10',
-      classCode: '7th',
-      status: 'ACTIVE',
-      money: { total: 2500, paidTotal: 2500, outstanding: 0 },
-      todayMark: { status: 'LATE', note: null },
-      homeworkDue: 0,
-    });
-    // Only the notices that reach a 7th pupil: the class's and the school's.
-    expect(out.notices.map((n: any) => n.id)).toEqual([3, 1]);
-    expect(accounts[0].lastLoginAt).toBeInstanceOf(Date);
+    try {
+      const { svc, users, accounts, attendance } = await pupil();
+      attendance.today = [
+        {
+          attendanceDate: new Date().toISOString().slice(0, 10),
+          subjectRef: '10',
+          status: 'LATE',
+          note: null,
+        },
+      ];
+      const out = await svc.login('SMAG-10', 'sunny-2019');
+      expect(out).toMatchObject({ accessToken: 'at', refreshToken: 'rt' });
+      expect(out.user).toMatchObject({
+        username: 'smag-10',
+        displayName: 'Pupil 10',
+        canChangePassword: true,
+        usingIssuedPassword: true,
+      });
+      expect(out.schools).toHaveLength(1);
+      expect(out.schools[0]).toMatchObject({
+        branchId: 128,
+        name: 'SMAG School',
+      });
+      expect(out.schools[0].pupil).toMatchObject({
+        folioId: 10,
+        name: 'Pupil 10',
+        classCode: '7th',
+        status: 'ACTIVE',
+        money: { total: 2500, paidTotal: 2500, outstanding: 0 },
+        todayMark: { status: 'LATE', note: null },
+        homeworkDue: 0,
+      });
+      // Only the notices that reach a 7th pupil: the class's and the school's.
+      expect(out.notices.map((n: any) => n.id)).toEqual([3, 1]);
+      expect(accounts[0].lastLoginAt).toBeInstanceOf(Date);
 
-    await expect(svc.login('smag-10', 'wrong')).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
-    await expect(svc.login('x@y.z', 'sunny-2019')).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
-    users.push({
-      id: 500,
-      posUsername: 'teacher',
-      password: await bcrypt.hash('pw-123456', 4),
-      authMode: 'MANUAL',
-    });
-    await expect(svc.login('teacher', 'pw-123456')).rejects.toMatchObject({
-      response: { error: { code: 'SCHOOL_STUDENT_ACCESS_DENIED' } },
-    });
-    accounts[0].isActive = false;
-    await expect(svc.login('smag-10', 'sunny-2019')).rejects.toMatchObject({
-      response: { error: { code: 'SCHOOL_STUDENT_SWITCHED_OFF' } },
-    });
+      await expect(svc.login('smag-10', 'wrong')).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+      await expect(svc.login('x@y.z', 'sunny-2019')).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+      users.push({
+        id: 500,
+        posUsername: 'teacher',
+        password: await bcrypt.hash('pw-123456', 4),
+        authMode: 'MANUAL',
+      });
+      await expect(svc.login('teacher', 'pw-123456')).rejects.toMatchObject({
+        response: { error: { code: 'SCHOOL_STUDENT_ACCESS_DENIED' } },
+      });
+      accounts[0].isActive = false;
+      await expect(svc.login('smag-10', 'sunny-2019')).rejects.toMatchObject({
+        response: { error: { code: 'SCHOOL_STUDENT_SWITCHED_OFF' } },
+      });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('reads the pupil’s own record in full — receipts without the cashier, the register without who took it, books, the class week, teacher, place in class — and only their own', async () => {
