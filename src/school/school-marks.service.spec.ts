@@ -1661,3 +1661,63 @@ describe('reopen requests — a teacher asks, a head reopens or declines', () =>
     });
   });
 });
+
+/* Review 2026-12-03 (SMAQ 8th, SMAG 4aad): one spelling per subject. */
+describe('a sheet files under the class’s own spelling of its subject', () => {
+  it('reads Carabi as Arabic', () => {
+    expect(canonicalSubject('Carabi')).toBe('Arabic');
+    expect(sameSubjectSpelling('carabi', 'Arabic')).toBe(true);
+  });
+
+  it('files a sheet typed MATHS under the exam timetable’s Mathematics, into the subject on file', async () => {
+    const p: any = pupil(1, '8th');
+    p.cartSnapshot.schoolAcademicRecord = {
+      version: 1,
+      reports: [
+        {
+          term: '2019-S1',
+          draft: true,
+          subjects: [
+            {
+              subject: 'MATHS',
+              total: 12,
+              outOf: 20,
+              assessments: [{ name: 'Mid-exam 1', score: 12, outOf: 20 }],
+            },
+          ],
+        },
+      ],
+    };
+    const { svc, saved } = makeService({
+      carts: [p],
+      examSittings: [{ classCode: '8th', subject: 'Mathematics' }],
+    });
+    const res = await svc.save(
+      {
+        ...SHEET,
+        subject: 'MATHS',
+        assessment: 'Final-exam 1',
+        outOf: 30,
+        entries: [{ folioId: 1, score: 20 }],
+      },
+      { id: 1863 },
+    );
+    expect(res.subject).toBe('Mathematics');
+    const subjects =
+      saved[0].cartSnapshot.schoolAcademicRecord.reports[0].subjects;
+    expect(subjects).toHaveLength(1);
+    expect(subjects[0]).toMatchObject({
+      subject: 'Mathematics',
+      total: 32,
+      outOf: 50,
+    });
+  });
+
+  it('keeps a subject the class does not have as the office typed it', async () => {
+    const { svc, saved } = makeService({ carts: [pupil(1)] });
+    await svc.save({ ...SHEET, subject: 'Handwriting' }, { id: 1863 });
+    expect(
+      saved[0].cartSnapshot.schoolAcademicRecord.reports[0].subjects[0].subject,
+    ).toBe('Handwriting');
+  });
+});
