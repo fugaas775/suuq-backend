@@ -167,8 +167,65 @@ export class HotelFolioService {
       }
     }
 
+    const guestName = dto.guestName ? String(dto.guestName).trim() : null;
+    const checkInAt = dto.checkInAt ?? null;
+
+    // One stay, one folio. The idempotency key alone cannot promise that: tills
+    // minted it from Date.now() per call, so a double tap on Hold sent two
+    // different keys 36 ms apart and got two OPEN folios (Muntaha Room 107,
+    // folios 5067/5068). The cancellation then voided one copy and the other
+    // kept accruing nights on the board. So the same branch + room + guest +
+    // check-in date resolves to the stay's existing OPEN folio, and opens for
+    // one room are serialised so two racing requests cannot both miss it.
+    return this.folioRepo.manager.transaction(async (em) => {
+      await em.query('SELECT pg_advisory_xact_lock(hashtext($1)::bigint)', [
+        `hotel-folio-open:${dto.branchId}:${roomNumber.toLowerCase()}`,
+      ]);
+      const repo = em.getRepository(HotelFolio);
+
+      if (idempotencyKey) {
+        const existing = await repo.findOne({ where: { idempotencyKey } });
+        if (existing) return this.toFolioResponse(existing);
+      }
+
+      const sameStay = await repo
+        .createQueryBuilder('f')
+        .where('f.branchId = :branchId', { branchId: dto.branchId })
+        .andWhere('LOWER(f.roomNumber) = :room', {
+          room: roomNumber.toLowerCase(),
+        })
+        .andWhere('f.status = :status', { status: HotelFolioStatus.OPEN })
+        .andWhere("LOWER(COALESCE(f.guestName, '')) = :guest", {
+          guest: (guestName ?? '').toLowerCase(),
+        })
+        .andWhere(
+          checkInAt == null
+            ? 'f.checkInAt IS NULL'
+            : 'f.checkInAt = :checkInAt',
+          { checkInAt },
+        )
+        .orderBy('f.id', 'ASC')
+        .getOne();
+      if (sameStay) {
+        this.logger.warn(
+          `Folio open for branch ${dto.branchId} room ${roomNumber} (${guestName ?? 'no name'}, ${checkInAt ?? 'no date'}) reused OPEN folio ${sameStay.id} instead of opening a duplicate`,
+        );
+        return this.toFolioResponse(sameStay);
+      }
+
+      return this.toFolioResponse(
+        await repo.save(this.buildFolio(dto, idempotencyKey, actor)),
+      );
+    });
+  }
+
+  private buildFolio(
+    dto: OpenFolioDto,
+    idempotencyKey: string,
+    actor?: ActorSummary,
+  ): HotelFolio {
     const key = idempotencyKey || `folio-open-${dto.branchId}-${Date.now()}`;
-    const folio = this.folioRepo.create({
+    return this.folioRepo.create({
       branchId: dto.branchId,
       localRef: dto.localRef ?? null,
       status: HotelFolioStatus.OPEN,
@@ -193,9 +250,6 @@ export class HotelFolioService {
       idempotencyKey: key,
       openedByUserId: actor?.id ?? null,
     });
-
-    const saved = await this.folioRepo.save(folio);
-    return this.toFolioResponse(saved);
   }
 
   async postCharge(folioId: number, dto: PostFolioChargeDto) {

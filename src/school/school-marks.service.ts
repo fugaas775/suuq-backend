@@ -276,15 +276,22 @@ export function mergeMark(
     };
     reports.push(report);
   }
-  let subj = report.subjects.find(
-    (s) => fold(canonicalSubject(s.subject)) === fold(subject),
-  );
+  // The subject on file: the same name first, then the same subject under
+  // another spelling ("MATHS" on file, "Mathematics" on the sheet) — which
+  // takes the sheet's name as it is touched, so a class's report cards carry
+  // one spelling, not a pupil's MATHS beside a classmate's Mathematics.
+  let subj =
+    report.subjects.find(
+      (s) => fold(canonicalSubject(s.subject)) === fold(subject),
+    ) ?? report.subjects.find((s) => sameSubjectSpelling(s.subject, subject));
   if (!subj) {
     subj = { subject, total: null, outOf, assessments: [] };
     report.subjects.push(subj);
-  } else {
+  } else if (fold(canonicalSubject(subj.subject)) === fold(subject)) {
     // An old alias on file ("Somali") takes the school's name as it is touched.
     subj.subject = canonicalSubject(subj.subject);
+  } else {
+    subj.subject = subject;
   }
   // The same score filed again under another out-of is a re-file, not an
   // entry: the mark is still the teacher's who entered it. Putting a class's
@@ -926,6 +933,25 @@ export class SchoolMarksService {
     return this.carts.manager.transaction(async (em) => {
       const carts = await this.lockPupilFolios(em, dto.branchId, ids);
 
+      // The name the sheet's subject is filed under in each class: the
+      // class's own spelling of it (exam timetable, then weekly timetable,
+      // then its records) — "MATHS" typed on a sheet files as the class's
+      // "Mathematics" (review 2026-12-03, SMAQ 8th). Null when the class has
+      // no such subject: the office may open one; a teacher may not.
+      const known = new Map<string, string | null>();
+      const storedAs = async (cls: string): Promise<string | null> => {
+        const k = fold(cls);
+        if (!known.has(k)) {
+          const list = await this.classSubjects(dto.branchId, cls, carts);
+          known.set(
+            k,
+            list.find((n) => fold(canonicalSubject(n)) === fold(subject)) ??
+              list.find((n) => sameSubjectSpelling(n, subject)) ??
+              null,
+          );
+        }
+        return known.get(k) ?? null;
+      };
       const reportOf = (cart: PosSuspendedCart) =>
         normalizeAcademicRecord(
           ((cart.cartSnapshot ?? {}) as Record<string, unknown>)
@@ -986,8 +1012,7 @@ export class SchoolMarksService {
             ),
           ),
         )) {
-          const known = await this.classSubjects(dto.branchId, cls, carts);
-          if (!known.some((k) => sameSubjectSpelling(k, subject))) {
+          if (!(await storedAs(cls))) {
             throw new ForbiddenException(
               `${subject} is not one of ${cls || 'this class'}'s subjects. Pick a subject from the list; the office adds a new one to the timetable.`,
             );
@@ -1024,13 +1049,18 @@ export class SchoolMarksService {
       const opensDraft = teacher || !classPublished;
       let opened = false;
       let saved = 0;
+      let firstFiledAs: string | null = null;
       for (const cart of carts) {
         if (!reportOf(cart)) opened = true;
         const snap = (cart.cartSnapshot ?? {}) as Record<string, unknown>;
+        const filedAs =
+          canonicalSubject(await storedAs(text(snap.hotelRoomNumber))) ||
+          subject;
+        firstFiledAs = firstFiledAs ?? filedAs;
         const next = mergeMark(snap.schoolAcademicRecord, {
           term,
           className: text(snap.hotelRoomNumber),
-          subject,
+          subject: filedAs,
           assessment,
           outOf,
           score: scoreByFolio.get(Number(cart.id)) ?? null,
@@ -1044,7 +1074,7 @@ export class SchoolMarksService {
       return {
         saved,
         term,
-        subject,
+        subject: firstFiledAs ?? subject,
         assessment,
         outOf,
         draft: (teacher && !(approver && refileOnly)) || (opened && opensDraft),

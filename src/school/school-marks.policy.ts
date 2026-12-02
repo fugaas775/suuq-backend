@@ -198,6 +198,10 @@ export const SUBJECT_ALIASES: Record<string, string> = {
   afsoomaali: 'Soomaali',
   afsomaali: 'Soomaali',
   afsoomali: 'Soomaali',
+  // SMAG 4aad, 2026-12-03: marks under "Carabi" (Somali for Arabic) while the
+  // exam timetable says Arabic — an empty Arabic column beside a full Carabi.
+  carabi: 'Arabic',
+  afcarabi: 'Arabic',
 };
 
 /** The name a subject is STORED under: its alias's, else as typed. */
