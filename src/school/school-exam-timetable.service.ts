@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { canonicalSubject } from './school-marks.policy';
 import { Repository } from 'typeorm';
 import { SchoolClass } from './entities/school-class.entity';
 import {
@@ -134,7 +135,9 @@ export class SchoolExamTimetableService {
           `"${raw.classCode}" is not a class of this school.`,
         );
       }
-      const subject = String(raw.subject || '').trim();
+      // One subject, one name (owner 2026-11-29: "Use Soomaali only"): SMAG's
+      // week still said Somali and Carabi beside the exam's Soomaali and Arabic.
+      const subject = canonicalSubject(raw.subject);
       if (!subject) {
         throw new BadRequestException(
           `An exam for ${classCode} has no subject.`,

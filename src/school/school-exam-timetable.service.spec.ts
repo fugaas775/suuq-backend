@@ -86,13 +86,25 @@ const base = {
 describe('SchoolExamTimetableService', () => {
   it('saves the exam with class codes in the registry’s spelling, in time order', async () => {
     const { svc } = make();
-    const r = await svc.create(base as any, 1);
+    const r = await svc.create(base, 1);
     expect(r.sittings.map((s) => `${s.classCode} ${s.start}`)).toEqual([
       '7th 08:00',
       'KG II 08:00',
       'KG II 08:40',
     ]);
     expect(r.status).toBe('DRAFT');
+  });
+
+  it('files a sitting typed as Carabi under Arabic, the school’s own name', async () => {
+    const { svc } = make();
+    const r = await svc.create(
+      {
+        ...base,
+        sittings: [{ ...base.sittings[2], subject: 'Carabi' }],
+      },
+      1,
+    );
+    expect(r.sittings[0].subject).toBe('Arabic');
   });
 
   it('refuses a class that is not the school’s', async () => {
@@ -140,7 +152,7 @@ describe('SchoolExamTimetableService', () => {
 
   it('refuses a second exam of the same name', async () => {
     const { svc } = make();
-    await svc.create(base as any, 1);
+    await svc.create(base, 1);
     await expect(
       svc.create({ ...base, title: 'mid exam i' } as any, 1),
     ).rejects.toBeInstanceOf(ConflictException);
@@ -149,7 +161,7 @@ describe('SchoolExamTimetableService', () => {
   it('shows a family only PUBLISHED exams, and only their child’s class', async () => {
     const { svc } = make();
     await svc.create({ ...base, status: 'PUBLISHED' } as any, 1);
-    await svc.create({ ...base, title: 'Draft one' } as any, 1);
+    await svc.create({ ...base, title: 'Draft one' }, 1);
     const out = await svc.publishedFor(115, 'kg ii');
     expect(out).toHaveLength(1);
     expect(out[0].sittings.map((s) => s.subject)).toEqual(['English', 'Maths']);

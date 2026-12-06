@@ -202,6 +202,8 @@ export const SUBJECT_ALIASES: Record<string, string> = {
   // exam timetable says Arabic — an empty Arabic column beside a full Carabi.
   carabi: 'Arabic',
   afcarabi: 'Arabic',
+  // SMAG 5aad's week, 2026-12-06: one Amharic lesson typed "Ahmaric".
+  ahmaric: 'Amharic',
 };
 
 /** The name a subject is STORED under: its alias's, else as typed. */

@@ -4,6 +4,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { canonicalSubject } from './school-marks.policy';
 import { Repository } from 'typeorm';
 import { BranchEmployee } from '../payroll/entities/branch-employee.entity';
 import { SchoolClass } from './entities/school-class.entity';
@@ -382,7 +383,9 @@ export class SchoolTimetableService {
           `${period.code} is only for ${period.classCodes.join(', ')} — not ${classCode}.`,
         );
       }
-      const subject = String(raw.subject || '').trim();
+      // One subject, one name (owner 2026-11-29: "Use Soomaali only"): SMAG's
+      // week still said Somali and Carabi beside the exam's Soomaali and Arabic.
+      const subject = canonicalSubject(raw.subject);
       if (!subject) {
         throw new BadRequestException(
           `${classCode} on ${dayName(day)} ${periodCode} has no subject.`,

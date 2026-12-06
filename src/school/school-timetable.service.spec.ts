@@ -139,6 +139,22 @@ describe('SchoolTimetableService', () => {
     expect(doc.updatedByUserId).toBe(77);
   });
 
+  it('stores a subject typed by another name under the school’s own (Somali → Soomaali, Ahmaric → Amharic)', async () => {
+    const { svc } = makeService();
+    const doc = await svc.put(
+      {
+        branchId: 115,
+        periods: PERIODS,
+        slots: [
+          { day: 1, period: 'P1', classCode: '1aad', subject: ' Somali ' },
+          { day: 1, period: 'P1', classCode: '3aad', subject: 'Ahmaric' },
+        ],
+      } as any,
+      77,
+    );
+    expect(doc.slots.map((s) => s.subject)).toEqual(['Soomaali', 'Amharic']);
+  });
+
   it('links a bare name spelled with punctuation and case drift to one active employee', async () => {
     const { svc } = makeService();
     const doc = await svc.put(
