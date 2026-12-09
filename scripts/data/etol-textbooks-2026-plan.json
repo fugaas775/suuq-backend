@@ -1,0 +1,2343 @@
+{
+  "plan": "ETOL Textbooks 2026 (KG–Grade 6)",
+  "description": "Somali Regional State Education Bureau — Curriculum Development and Implementation Directorate. Distribution of newly arrived ETOL textbooks by district and city administration, in two transport groups. Source: ETOL Distribution Plan v3.",
+  "titles": [
+    {
+      "sku": "ETOL26-IPP-KG1",
+      "subject": "Integrated Pre-Primary",
+      "grade": "KG1",
+      "name": "Pre-Primary Level one Student Book",
+      "available": 40798,
+      "planned": 35280
+    },
+    {
+      "sku": "ETOL26-IPP-KG2",
+      "subject": "Integrated Pre-Primary",
+      "grade": "KG2",
+      "name": "Pre-Primary Level Two Student Book",
+      "available": 29728,
+      "planned": 24230
+    },
+    {
+      "sku": "ETOL26-MATH-G1",
+      "subject": "Mathematics",
+      "grade": "G1",
+      "name": "Mathematics Grade 1 Students Text Book",
+      "available": 47322,
+      "planned": 41670
+    },
+    {
+      "sku": "ETOL26-MATH-G2",
+      "subject": "Mathematics",
+      "grade": "G2",
+      "name": "Mathematics Grade 2 Students Text Book",
+      "available": 45256,
+      "planned": 39660
+    },
+    {
+      "sku": "ETOL26-MATH-G3",
+      "subject": "Mathematics",
+      "grade": "G3",
+      "name": "Mathematics Grade 3 Students Text Book",
+      "available": 38690,
+      "planned": 33090
+    },
+    {
+      "sku": "ETOL26-MATH-G4",
+      "subject": "Mathematics",
+      "grade": "G4",
+      "name": "Mathematics Grade 4 Students Text Book",
+      "available": 58721,
+      "planned": 52960
+    },
+    {
+      "sku": "ETOL26-MATH-G5",
+      "subject": "Mathematics",
+      "grade": "G5",
+      "name": "Mathematics Grade 5 Students Text Book",
+      "available": 21190,
+      "planned": 15680
+    },
+    {
+      "sku": "ETOL26-MATH-G6",
+      "subject": "Mathematics",
+      "grade": "G6",
+      "name": "Mathematics Grade 6 Student Text Book",
+      "available": 67056,
+      "planned": 16290
+    },
+    {
+      "sku": "ETOL26-ENV-G1",
+      "subject": "Environmental Science",
+      "grade": "G1",
+      "name": "Environmental Science Grade 1 Student Text Book",
+      "available": 36360,
+      "planned": 30800
+    },
+    {
+      "sku": "ETOL26-ENV-G2",
+      "subject": "Environmental Science",
+      "grade": "G2",
+      "name": "Environmental Science Grade 2 Student Text Book",
+      "available": 40668,
+      "planned": 35170
+    },
+    {
+      "sku": "ETOL26-ENV-G3",
+      "subject": "Environmental Science",
+      "grade": "G3",
+      "name": "Environmental Science Grade 3 Student Text Book",
+      "available": 43697,
+      "planned": 38060
+    },
+    {
+      "sku": "ETOL26-ENV-G4",
+      "subject": "Environmental Science",
+      "grade": "G4",
+      "name": "Environmental Science Grade 4 Student Text Book",
+      "available": 63740,
+      "planned": 58160
+    },
+    {
+      "sku": "ETOL26-ENV-G5",
+      "subject": "Environmental Science",
+      "grade": "G5",
+      "name": "Environmental Science Grade 5 Student Text Book",
+      "available": 29271,
+      "planned": 23710
+    },
+    {
+      "sku": "ETOL26-ENV-G6",
+      "subject": "Environmental Science",
+      "grade": "G6",
+      "name": "Environmental Science Grade 6 Student Text Book",
+      "available": 74037,
+      "planned": 17970
+    },
+    {
+      "sku": "ETOL26-ENG-G1",
+      "subject": "English",
+      "grade": "G1",
+      "name": "English Grade 1 Student Textbook",
+      "available": 15437,
+      "planned": 10310
+    },
+    {
+      "sku": "ETOL26-ENG-G2",
+      "subject": "English",
+      "grade": "G2",
+      "name": "English Grade 2 Student Textbook",
+      "available": 24479,
+      "planned": 18820
+    },
+    {
+      "sku": "ETOL26-ENG-G3",
+      "subject": "English",
+      "grade": "G3",
+      "name": "English Grade 3 Student Textbook",
+      "available": 63500,
+      "planned": 57770
+    },
+    {
+      "sku": "ETOL26-ENG-G4",
+      "subject": "English",
+      "grade": "G4",
+      "name": "English Grade 4 Student Textbook",
+      "available": 67018,
+      "planned": 61300
+    },
+    {
+      "sku": "ETOL26-ENG-G5",
+      "subject": "English",
+      "grade": "G5",
+      "name": "English Grade 5 Student Textbook",
+      "available": 11927,
+      "planned": 6687
+    },
+    {
+      "sku": "ETOL26-ENG-G6",
+      "subject": "English",
+      "grade": "G6",
+      "name": "English Grade 6 Student Text Book",
+      "available": 99228,
+      "planned": 24140
+    },
+    {
+      "sku": "ETOL26-AFS-G1",
+      "subject": "Af Soomaali",
+      "grade": "G1",
+      "name": "Af Soomaali Grade 1 Students Text Book",
+      "available": 174188,
+      "planned": 168430
+    },
+    {
+      "sku": "ETOL26-AFS-G2",
+      "subject": "Af Soomaali",
+      "grade": "G2",
+      "name": "Af Soomaali Grade 2 Students Text Book",
+      "available": 150284,
+      "planned": 144520
+    },
+    {
+      "sku": "ETOL26-AFS-G3",
+      "subject": "Af Soomaali",
+      "grade": "G3",
+      "name": "Af Soomaali Grade 3 Students Text Book",
+      "available": 136738,
+      "planned": 131000
+    },
+    {
+      "sku": "ETOL26-AFS-G4",
+      "subject": "Af Soomaali",
+      "grade": "G4",
+      "name": "Af Soomaali Grade 4 Students Text Book",
+      "available": 118860,
+      "planned": 113080
+    },
+    {
+      "sku": "ETOL26-AFS-G5",
+      "subject": "Af Soomaali",
+      "grade": "G5",
+      "name": "Af Soomaali Grade 5 Students Text Book",
+      "available": 83668,
+      "planned": 77810
+    },
+    {
+      "sku": "ETOL26-AFS-G6",
+      "subject": "Af Soomaali",
+      "grade": "G6",
+      "name": "Af Soomaali Grade 6 Students Text Book",
+      "available": 65617,
+      "planned": 59930
+    },
+    {
+      "sku": "ETOL26-AMH-G3",
+      "subject": "Amharic",
+      "grade": "G3",
+      "name": "Amharic Grade 3 Student Book",
+      "available": 22789,
+      "planned": 19770
+    },
+    {
+      "sku": "ETOL26-AMH-G4",
+      "subject": "Amharic",
+      "grade": "G4",
+      "name": "Amharic Grade 4 Student Book",
+      "available": 19959,
+      "planned": 17280
+    },
+    {
+      "sku": "ETOL26-AMH-G5",
+      "subject": "Amharic",
+      "grade": "G5",
+      "name": "Amharic Grade 5 Student Book",
+      "available": 14529,
+      "planned": 12735
+    },
+    {
+      "sku": "ETOL26-AMH-G6",
+      "subject": "Amharic",
+      "grade": "G6",
+      "name": "Amharic Grade 6 Student Book",
+      "available": 9676,
+      "planned": 8370
+    },
+    {
+      "sku": "ETOL26-MOR-G1",
+      "subject": "Moral Education",
+      "grade": "G1",
+      "name": "Moral Education Grade 1 Student Book",
+      "available": 28762,
+      "planned": 25190
+    },
+    {
+      "sku": "ETOL26-MOR-G2",
+      "subject": "Moral Education",
+      "grade": "G2",
+      "name": "Moral Education Grade 2 Student Book",
+      "available": 24944,
+      "planned": 21750
+    },
+    {
+      "sku": "ETOL26-MOR-G3",
+      "subject": "Moral Education",
+      "grade": "G3",
+      "name": "Moral Education Grade 3 Student Book",
+      "available": 22769,
+      "planned": 19740
+    },
+    {
+      "sku": "ETOL26-MOR-G4",
+      "subject": "Moral Education",
+      "grade": "G4",
+      "name": "Moral Education Grade 4 Student Book",
+      "available": 19959,
+      "planned": 17280
+    },
+    {
+      "sku": "ETOL26-MOR-G5",
+      "subject": "Moral Education",
+      "grade": "G5",
+      "name": "Moral Education Grade 5 Student Book",
+      "available": 14389,
+      "planned": 12605
+    },
+    {
+      "sku": "ETOL26-MOR-G6",
+      "subject": "Moral Education",
+      "grade": "G6",
+      "name": "Moral Education Grade 6 Student Book",
+      "available": 10898,
+      "planned": 9440
+    },
+    {
+      "sku": "ETOL26-HPE-G1",
+      "subject": "Health Physical Education",
+      "grade": "G1",
+      "name": "HPE Grade 1 Student Book",
+      "available": 28501,
+      "planned": 24960
+    },
+    {
+      "sku": "ETOL26-HPE-G2",
+      "subject": "Health Physical Education",
+      "grade": "G2",
+      "name": "HPE Grade 2 Student Book",
+      "available": 24663,
+      "planned": 21500
+    },
+    {
+      "sku": "ETOL26-HPE-G3",
+      "subject": "Health Physical Education",
+      "grade": "G3",
+      "name": "HPE Grade 3 Student Book",
+      "available": 22488,
+      "planned": 19550
+    },
+    {
+      "sku": "ETOL26-HPE-G4",
+      "subject": "Health Physical Education",
+      "grade": "G4",
+      "name": "HPE Grade 4 Student Book",
+      "available": 19658,
+      "planned": 17020
+    },
+    {
+      "sku": "ETOL26-HPE-G5",
+      "subject": "Health Physical Education",
+      "grade": "G5",
+      "name": "HPE Grade 5 Student Book",
+      "available": 17768,
+      "planned": 15300
+    },
+    {
+      "sku": "ETOL26-HPE-G6",
+      "subject": "Health Physical Education",
+      "grade": "G6",
+      "name": "HPE Grade 6 Student Book",
+      "available": 9977,
+      "planned": 8635
+    },
+    {
+      "sku": "ETOL26-PVA-G1",
+      "subject": "Performance and Visual Art",
+      "grade": "G1",
+      "name": "PVA Grade 1 Student Book",
+      "available": 7125,
+      "planned": 6090
+    },
+    {
+      "sku": "ETOL26-PVA-G2",
+      "subject": "Performance and Visual Art",
+      "grade": "G2",
+      "name": "PVA Grade 2 Student Book",
+      "available": 6166,
+      "planned": 5482
+    },
+    {
+      "sku": "ETOL26-PVA-G3",
+      "subject": "Performance and Visual Art",
+      "grade": "G3",
+      "name": "PVA Grade 3 Student Book",
+      "available": 5622,
+      "planned": 4987
+    },
+    {
+      "sku": "ETOL26-PVA-G4",
+      "subject": "Performance and Visual Art",
+      "grade": "G4",
+      "name": "PVA Grade 4 Student Book",
+      "available": 4914,
+      "planned": 4349
+    },
+    {
+      "sku": "ETOL26-PVA-G5",
+      "subject": "Performance and Visual Art",
+      "grade": "G5",
+      "name": "PVA Grade 5 Student Book",
+      "available": 3632,
+      "planned": 3206
+    },
+    {
+      "sku": "ETOL26-PVA-G6",
+      "subject": "Performance and Visual Art",
+      "grade": "G6",
+      "name": "PVA Grade 6 Student Book",
+      "available": 2494,
+      "planned": 2172
+    }
+  ],
+  "recipients": [
+    {
+      "sn": 1,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "QabriBayax",
+      "category": "Existing · Refugee · ETOL targeted",
+      "schools": 25.2,
+      "q": [
+        840, 580, 920, 880, 730, 980, 350, 360, 680, 780, 840, 1280, 530, 400,
+        190, 350, 1070, 1130, 125, 450, 3100, 2660, 2410, 2080, 1440, 1110, 370,
+        320, 235, 155, 470, 410, 370, 320, 235, 180, 470, 400, 370, 320, 290,
+        160, 115, 101, 92, 81, 59, 41
+      ]
+    },
+    {
+      "sn": 2,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Awbare",
+      "category": "Existing · Refugee · ETOL targeted",
+      "schools": 45.5,
+      "q": [
+        1570, 1080, 1720, 1640, 1370, 1850, 660, 680, 1280, 1450, 1580, 2400,
+        990, 750, 360, 670, 2010, 2140, 235, 850, 5840, 5010, 4540, 3930, 2710,
+        2090, 700, 620, 450, 300, 890, 770, 700, 620, 445, 335, 880, 760, 690,
+        610, 550, 310, 220, 191, 174, 152, 112, 77
+      ]
+    },
+    {
+      "sn": 3,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Baabile",
+      "category": "Existing · ETOL targeted",
+      "schools": 9.75,
+      "q": [
+        420, 290, 460, 440, 370, 520, 170, 180, 340, 390, 420, 650, 260, 200,
+        100, 180, 560, 600, 65, 240, 1640, 1410, 1280, 1100, 760, 590, 190, 170,
+        125, 80, 250, 210, 190, 170, 125, 95, 240, 210, 190, 170, 150, 85, 60,
+        54, 49, 43, 31, 21
+      ]
+    },
+    {
+      "sn": 4,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Gursum",
+      "category": "Existing · ETOL targeted",
+      "schools": 6,
+      "q": [
+        340, 230, 380, 360, 300, 440, 140, 150, 280, 320, 350, 530, 220, 170,
+        85, 160, 480, 510, 55, 200, 1410, 1210, 1100, 950, 650, 500, 170, 150,
+        105, 70, 210, 180, 170, 150, 105, 80, 210, 180, 160, 140, 130, 70, 50,
+        46, 42, 36, 27, 18
+      ]
+    },
+    {
+      "sn": 5,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Goljano",
+      "category": "Existing · ETOL targeted",
+      "schools": 6,
+      "q": [
+        270, 190, 300, 290, 240, 340, 110, 120, 220, 260, 280, 420, 170, 130,
+        65, 120, 370, 400, 40, 160, 1090, 930, 850, 730, 500, 390, 130, 110, 80,
+        55, 160, 140, 130, 110, 80, 60, 160, 140, 130, 110, 100, 55, 40, 35, 32,
+        28, 21, 14
+      ]
+    },
+    {
+      "sn": 6,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Qoraan",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        210, 140, 230, 220, 180, 270, 90, 90, 170, 200, 210, 320, 130, 100, 50,
+        90, 290, 310, 35, 120, 850, 730, 660, 570, 390, 300, 100, 90, 65, 40,
+        130, 110, 100, 90, 65, 45, 120, 110, 100, 80, 80, 45, 30, 28, 25, 22,
+        16, 11
+      ]
+    },
+    {
+      "sn": 7,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Harawo",
+      "category": "Existing · ETOL targeted",
+      "schools": 9,
+      "q": [
+        370, 250, 410, 390, 330, 460, 160, 160, 310, 350, 380, 580, 240, 180,
+        90, 160, 500, 530, 55, 210, 1460, 1250, 1140, 980, 680, 520, 170, 150,
+        110, 75, 220, 190, 170, 150, 110, 80, 220, 190, 170, 150, 130, 75, 55,
+        48, 43, 38, 28, 19
+      ]
+    },
+    {
+      "sn": 8,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Jijiga Waqooyi (Haroorays)",
+      "category": "Existing",
+      "schools": 0,
+      "q": [
+        120, 80, 140, 130, 110, 180, 50, 50, 100, 120, 130, 200, 80, 60, 35, 60,
+        190, 210, 20, 80, 570, 490, 440, 380, 260, 200, 60, 60, 40, 25, 80, 70,
+        60, 60, 40, 30, 80, 70, 60, 60, 50, 30, 20, 18, 17, 15, 11, 7
+      ]
+    },
+    {
+      "sn": 9,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Jijiga City Admin",
+      "category": "Existing · ETOL targeted",
+      "schools": 9,
+      "q": [
+        1730, 1190, 2020, 1920, 1600, 2490, 770, 800, 1490, 1700, 1840, 2800,
+        1150, 880, 485, 900, 2720, 2880, 320, 1150, 7870, 6750, 6120, 5290,
+        3650, 2810, 950, 830, 605, 405, 1200, 1040, 950, 830, 600, 455, 1190,
+        1030, 940, 820, 740, 415, 295, 258, 235, 205, 152, 104
+      ]
+    },
+    {
+      "sn": 10,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "K/Bayax City Admin",
+      "category": "Existing · Refugee · ETOL targeted",
+      "schools": 9,
+      "q": [
+        500, 350, 570, 540, 450, 660, 210, 220, 420, 480, 520, 790, 320, 250,
+        125, 240, 720, 760, 85, 300, 2080, 1790, 1620, 1400, 960, 740, 250, 220,
+        160, 105, 310, 270, 250, 220, 155, 120, 310, 270, 240, 210, 190, 110,
+        75, 68, 62, 54, 40, 27
+      ]
+    },
+    {
+      "sn": 11,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Togwajale City Admin",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        260, 180, 300, 280, 240, 350, 110, 120, 220, 250, 270, 420, 170, 130,
+        65, 120, 380, 400, 45, 160, 1110, 950, 860, 750, 510, 400, 130, 110, 85,
+        55, 170, 140, 130, 110, 85, 60, 160, 140, 130, 110, 100, 55, 40, 36, 33,
+        29, 21, 14
+      ]
+    },
+    {
+      "sn": 12,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Shabeley",
+      "category": "Existing · ETOL targeted",
+      "schools": 2.4,
+      "q": [
+        100, 70, 110, 110, 90, 130, 40, 40, 80, 90, 100, 160, 60, 50, 25, 40,
+        140, 150, 15, 60, 410, 350, 320, 270, 190, 140, 50, 40, 30, 20, 60, 50,
+        50, 40, 30, 20, 60, 50, 40, 40, 30, 20, 15, 13, 12, 10, 8, 5
+      ]
+    },
+    {
+      "sn": 13,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Harshin",
+      "category": "Existing (UNICEF)",
+      "schools": 0,
+      "q": [
+        0, 0, 0, 0, 0, 160, 0, 0, 0, 0, 0, 0, 0, 0, 30, 60, 180, 190, 20, 70,
+        520, 450, 410, 350, 240, 180, 60, 50, 40, 25, 80, 70, 60, 50, 40, 30,
+        80, 60, 60, 50, 40, 25, 20, 17, 15, 13, 10, 7
+      ]
+    },
+    {
+      "sn": 14,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Tuliguuleed",
+      "category": "Existing (UNICEF) · ETOL targeted",
+      "schools": 1.5,
+      "q": [
+        0, 0, 0, 0, 0, 250, 0, 0, 0, 0, 0, 0, 0, 0, 45, 90, 270, 290, 30, 110,
+        790, 680, 610, 530, 360, 280, 90, 80, 60, 40, 120, 100, 90, 80, 60, 45,
+        120, 100, 90, 80, 70, 40, 30, 26, 23, 20, 15, 10
+      ]
+    },
+    {
+      "sn": 15,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Buladari",
+      "category": "New district · ETOL area",
+      "schools": 1.5,
+      "q": [
+        60, 40, 70, 70, 50, 80, 30, 30, 50, 60, 60, 100, 40, 30, 26, 30, 80, 90,
+        17, 30, 250, 220, 200, 170, 120, 90, 30, 20, 20, 10, 30, 30, 30, 20, 15,
+        15, 30, 30, 30, 20, 20, 10, 5, 8, 7, 6, 5, 3
+      ]
+    },
+    {
+      "sn": 16,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Daarimi",
+      "category": "New district · ETOL area · UNICEF area",
+      "schools": 0.75,
+      "q": [
+        0, 0, 100, 90, 80, 120, 30, 30, 70, 80, 90, 130, 50, 40, 26, 40, 130,
+        140, 17, 50, 390, 340, 300, 260, 180, 140, 40, 40, 30, 20, 60, 50, 40,
+        40, 30, 20, 60, 50, 40, 40, 30, 20, 15, 13, 11, 10, 7, 5
+      ]
+    },
+    {
+      "sn": 17,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Biyada",
+      "category": "New district · ETOL area · UNICEF area",
+      "schools": 0.75,
+      "q": [
+        0, 0, 100, 90, 80, 120, 30, 30, 70, 80, 90, 130, 50, 40, 26, 40, 130,
+        140, 17, 50, 390, 340, 300, 260, 180, 140, 40, 40, 30, 20, 60, 50, 40,
+        40, 30, 20, 60, 50, 40, 40, 30, 20, 15, 13, 11, 10, 7, 5
+      ]
+    },
+    {
+      "sn": 18,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Cobasha",
+      "category": "New district · ETOL area",
+      "schools": 3.25,
+      "q": [
+        140, 90, 150, 140, 120, 170, 50, 60, 110, 130, 140, 210, 80, 60, 30, 60,
+        180, 200, 20, 80, 540, 470, 420, 360, 250, 190, 60, 50, 40, 25, 80, 70,
+        60, 50, 40, 30, 80, 70, 60, 50, 50, 25, 20, 18, 16, 14, 10, 7
+      ]
+    },
+    {
+      "sn": 19,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Maamulka Magaalada Lafaciise",
+      "category": "New city · ETOL area",
+      "schools": 24.5,
+      "q": [
+        750, 520, 820, 780, 650, 860, 310, 320, 610, 690, 750, 1140, 470, 360,
+        165, 310, 940, 1000, 110, 400, 2720, 2340, 2120, 1830, 1260, 970, 330,
+        280, 210, 140, 410, 360, 330, 280, 205, 155, 410, 350, 320, 280, 250,
+        140, 100, 89, 81, 71, 52, 36
+      ]
+    },
+    {
+      "sn": 20,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Maamulka Magaalada Harta-sheekha",
+      "category": "New city · ETOL area",
+      "schools": 19.6,
+      "q": [
+        590, 400, 640, 610, 510, 670, 240, 250, 470, 540, 580, 890, 360, 280,
+        130, 240, 730, 770, 85, 310, 2110, 1810, 1640, 1420, 980, 750, 250, 220,
+        160, 105, 320, 280, 250, 220, 160, 120, 320, 270, 250, 220, 190, 110,
+        80, 69, 63, 55, 40, 28
+      ]
+    },
+    {
+      "sn": 21,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Maamulka Magaalada Bariisley",
+      "category": "New city · ETOL area",
+      "schools": 11.2,
+      "q": [
+        330, 230, 360, 350, 290, 380, 140, 140, 270, 310, 330, 510, 210, 160,
+        70, 130, 410, 440, 45, 170, 1200, 1030, 940, 810, 560, 430, 140, 120,
+        90, 60, 180, 160, 140, 120, 90, 70, 180, 150, 140, 120, 110, 60, 45, 39,
+        36, 31, 23, 16
+      ]
+    },
+    {
+      "sn": 22,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Maamulka Magaalada Shabeley",
+      "category": "New city · ETOL area",
+      "schools": 2.1,
+      "q": [
+        90, 60, 100, 90, 80, 110, 30, 40, 70, 80, 90, 140, 50, 40, 26, 40, 120,
+        130, 17, 50, 360, 310, 280, 240, 160, 120, 40, 30, 25, 15, 50, 40, 40,
+        30, 25, 20, 50, 40, 40, 30, 30, 15, 10, 11, 10, 9, 7, 4
+      ]
+    },
+    {
+      "sn": 23,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Jigjiga Boarding School",
+      "category": "Boarding school",
+      "schools": 0,
+      "q": [
+        40, 30, 50, 50, 40, 60, 20, 20, 30, 40, 40, 70, 30, 20, 10, 20, 70, 70,
+        5, 30, 210, 180, 160, 140, 90, 70, 20, 20, 15, 10, 30, 20, 20, 20, 15,
+        10, 30, 20, 20, 20, 20, 10, 5, 7, 6, 5, 4, 2
+      ]
+    },
+    {
+      "sn": 24,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Shiniile",
+      "category": "Existing · ETOL targeted",
+      "schools": 5.2,
+      "q": [
+        280, 190, 310, 300, 250, 360, 120, 120, 230, 260, 290, 440, 180, 130,
+        70, 130, 390, 420, 45, 160, 1150, 990, 900, 770, 530, 410, 140, 120, 85,
+        55, 170, 150, 140, 120, 85, 65, 170, 150, 130, 120, 100, 60, 40, 37, 34,
+        30, 22, 15
+      ]
+    },
+    {
+      "sn": 25,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Ayshaca",
+      "category": "Existing · ETOL targeted",
+      "schools": 7,
+      "q": [
+        380, 260, 430, 410, 340, 490, 160, 170, 320, 360, 390, 600, 240, 180,
+        95, 180, 540, 570, 60, 220, 1560, 1340, 1220, 1050, 720, 560, 190, 160,
+        120, 80, 230, 200, 180, 160, 120, 90, 230, 200, 180, 160, 140, 80, 55,
+        51, 46, 40, 30, 20
+      ]
+    },
+    {
+      "sn": 26,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Ma'ayso",
+      "category": "Existing · ETOL targeted",
+      "schools": 12,
+      "q": [
+        520, 360, 580, 550, 460, 650, 220, 230, 430, 490, 530, 800, 330, 250,
+        125, 230, 700, 750, 80, 300, 2040, 1750, 1590, 1370, 950, 730, 240, 210,
+        155, 105, 310, 270, 240, 210, 155, 115, 310, 260, 240, 210, 190, 105,
+        75, 67, 61, 53, 39, 27
+      ]
+    },
+    {
+      "sn": 27,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Dambal",
+      "category": "Existing · ETOL targeted",
+      "schools": 7,
+      "q": [
+        400, 280, 460, 430, 360, 530, 170, 180, 340, 380, 420, 640, 260, 200,
+        100, 190, 580, 610, 65, 240, 1670, 1440, 1300, 1120, 780, 600, 200, 170,
+        125, 85, 250, 220, 200, 170, 125, 95, 250, 220, 200, 170, 150, 85, 60,
+        55, 50, 43, 32, 22
+      ]
+    },
+    {
+      "sn": 28,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Hadhagala",
+      "category": "Existing · ETOL targeted",
+      "schools": 6,
+      "q": [
+        260, 180, 300, 280, 230, 330, 110, 110, 220, 250, 270, 410, 170, 130,
+        65, 120, 360, 380, 40, 150, 1060, 910, 820, 710, 490, 370, 120, 110, 80,
+        50, 160, 140, 120, 110, 80, 60, 160, 130, 120, 110, 100, 55, 40, 34, 31,
+        27, 20, 14
+      ]
+    },
+    {
+      "sn": 29,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Gablalu",
+      "category": "Existing · ETOL targeted",
+      "schools": 2,
+      "q": [
+        150, 110, 180, 170, 140, 210, 60, 70, 130, 150, 160, 250, 100, 70, 40,
+        70, 230, 250, 25, 100, 680, 580, 530, 450, 310, 240, 80, 70, 50, 35,
+        100, 90, 80, 70, 50, 35, 100, 80, 80, 70, 60, 35, 25, 22, 20, 17, 13, 9
+      ]
+    },
+    {
+      "sn": 30,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Gota/Biki",
+      "category": "Existing · ETOL targeted",
+      "schools": 5,
+      "q": [
+        280, 190, 310, 300, 250, 360, 120, 120, 230, 260, 290, 440, 180, 130,
+        70, 130, 390, 420, 45, 160, 1150, 980, 890, 770, 530, 410, 130, 120, 85,
+        55, 170, 150, 130, 120, 85, 65, 170, 150, 130, 120, 100, 60, 40, 37, 34,
+        30, 22, 15
+      ]
+    },
+    {
+      "sn": 31,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Dhuunyar",
+      "category": "Existing",
+      "schools": 0,
+      "q": [
+        80, 50, 90, 90, 70, 120, 30, 30, 70, 80, 90, 130, 50, 40, 20, 40, 130,
+        140, 15, 50, 390, 330, 300, 260, 180, 140, 40, 40, 30, 20, 60, 50, 40,
+        40, 30, 20, 60, 50, 40, 40, 30, 20, 15, 12, 11, 10, 7, 5
+      ]
+    },
+    {
+      "sn": 32,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Daymeed",
+      "category": "Existing",
+      "schools": 0,
+      "q": [
+        90, 60, 100, 100, 80, 130, 40, 40, 80, 90, 90, 150, 60, 40, 25, 40, 140,
+        150, 15, 60, 430, 370, 330, 290, 200, 150, 50, 40, 30, 20, 60, 50, 50,
+        40, 30, 25, 60, 50, 50, 40, 40, 20, 15, 14, 12, 11, 8, 5
+      ]
+    },
+    {
+      "sn": 33,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Afdam",
+      "category": "Existing (UNICEF) · ETOL targeted",
+      "schools": 3,
+      "q": [
+        0, 0, 0, 0, 0, 350, 0, 0, 0, 0, 0, 0, 0, 0, 65, 120, 380, 400, 45, 160,
+        1100, 940, 850, 740, 510, 390, 130, 110, 85, 55, 160, 140, 130, 110, 80,
+        60, 160, 140, 130, 110, 100, 55, 40, 36, 33, 28, 21, 14
+      ]
+    },
+    {
+      "sn": 34,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Erer",
+      "category": "Existing (UNICEF) · ETOL targeted",
+      "schools": 4.55,
+      "q": [
+        0, 0, 0, 0, 0, 240, 0, 0, 0, 0, 0, 0, 0, 0, 45, 90, 270, 280, 30, 110,
+        780, 670, 610, 520, 360, 280, 90, 80, 60, 40, 120, 100, 90, 80, 60, 45,
+        110, 100, 90, 80, 70, 40, 25, 25, 23, 20, 15, 10
+      ]
+    },
+    {
+      "sn": 35,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Maamulka Magaalada Erer",
+      "category": "New city · ETOL area · UNICEF area",
+      "schools": 2.45,
+      "q": [
+        0, 0, 110, 100, 80, 130, 40, 40, 80, 90, 100, 150, 60, 40, 26, 40, 140,
+        150, 17, 60, 420, 360, 320, 280, 190, 150, 50, 40, 30, 20, 60, 50, 50,
+        40, 30, 20, 60, 50, 50, 40, 40, 20, 15, 13, 12, 11, 8, 5
+      ]
+    },
+    {
+      "sn": 36,
+      "group": "Group 1",
+      "zone": "Siti",
+      "name": "Maamulka Magaalada Marmaarsa",
+      "category": "New city · ETOL area",
+      "schools": 2.8,
+      "q": [
+        150, 100, 170, 160, 130, 190, 60, 60, 120, 140, 150, 230, 90, 70, 35,
+        70, 210, 220, 25, 90, 620, 530, 480, 410, 280, 220, 70, 60, 45, 30, 90,
+        80, 70, 60, 45, 35, 90, 80, 70, 60, 50, 30, 20, 20, 18, 16, 12, 8
+      ]
+    },
+    {
+      "sn": 37,
+      "group": "Group 1",
+      "zone": "Erer",
+      "name": "Xamaro",
+      "category": "Existing · ETOL targeted",
+      "schools": 5,
+      "q": [
+        260, 180, 290, 280, 230, 340, 110, 110, 220, 250, 270, 410, 170, 130,
+        65, 120, 370, 390, 40, 150, 1070, 920, 830, 720, 490, 380, 130, 110, 80,
+        55, 160, 140, 130, 110, 80, 60, 160, 140, 120, 110, 100, 55, 40, 35, 32,
+        28, 20, 14
+      ]
+    },
+    {
+      "sn": 38,
+      "group": "Group 1",
+      "zone": "Erer",
+      "name": "Lagahida",
+      "category": "Existing · ETOL targeted",
+      "schools": 6,
+      "q": [
+        270, 180, 300, 280, 240, 340, 110, 120, 220, 250, 270, 420, 170, 130,
+        65, 120, 370, 390, 40, 150, 1070, 920, 830, 720, 490, 380, 120, 110, 80,
+        55, 160, 140, 120, 110, 80, 60, 160, 140, 120, 110, 100, 55, 40, 35, 32,
+        28, 20, 14
+      ]
+    },
+    {
+      "sn": 39,
+      "group": "Group 1",
+      "zone": "Erer",
+      "name": "Salaxaad",
+      "category": "Existing · ETOL targeted",
+      "schools": 6,
+      "q": [
+        260, 180, 290, 280, 230, 330, 110, 110, 220, 250, 270, 410, 170, 130,
+        60, 120, 360, 380, 40, 150, 1040, 900, 810, 700, 480, 370, 120, 110, 80,
+        50, 160, 130, 120, 110, 80, 60, 150, 130, 120, 100, 90, 55, 35, 34, 31,
+        27, 20, 13
+      ]
+    },
+    {
+      "sn": 40,
+      "group": "Group 1",
+      "zone": "Erer",
+      "name": "Qubi",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        170, 120, 200, 190, 160, 230, 70, 80, 150, 170, 180, 280, 110, 80, 45,
+        80, 250, 270, 30, 100, 740, 640, 580, 500, 340, 260, 90, 70, 55, 35,
+        110, 90, 90, 70, 55, 40, 110, 90, 80, 70, 70, 35, 25, 24, 22, 19, 14, 9
+      ]
+    },
+    {
+      "sn": 41,
+      "group": "Group 1",
+      "zone": "Erer",
+      "name": "Yaxoob",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        200, 130, 220, 210, 170, 250, 80, 80, 160, 190, 200, 310, 120, 90, 45,
+        90, 270, 290, 30, 110, 800, 690, 620, 540, 370, 280, 90, 80, 60, 40,
+        120, 100, 90, 80, 60, 45, 120, 100, 90, 80, 70, 40, 30, 26, 24, 21, 15,
+        10
+      ]
+    },
+    {
+      "sn": 42,
+      "group": "Group 1",
+      "zone": "Erer",
+      "name": "Waangay",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        170, 110, 190, 180, 150, 220, 70, 70, 140, 160, 170, 270, 110, 80, 40,
+        80, 240, 260, 25, 100, 700, 600, 550, 470, 320, 250, 80, 70, 50, 35,
+        100, 90, 80, 70, 50, 40, 100, 90, 80, 70, 60, 35, 25, 23, 21, 18, 13, 9
+      ]
+    },
+    {
+      "sn": 43,
+      "group": "Group 1",
+      "zone": "Erer",
+      "name": "Fik",
+      "category": "Existing (UNICEF) · ETOL targeted",
+      "schools": 4.55,
+      "q": [
+        0, 0, 0, 0, 0, 310, 0, 0, 0, 0, 0, 0, 0, 0, 60, 110, 340, 360, 40, 140,
+        980, 840, 760, 660, 450, 350, 110, 100, 75, 50, 150, 130, 110, 100, 75,
+        55, 140, 120, 110, 100, 90, 50, 35, 32, 29, 25, 19, 13
+      ]
+    },
+    {
+      "sn": 44,
+      "group": "Group 1",
+      "zone": "Erer",
+      "name": "Mayu Muluko",
+      "category": "Existing (UNICEF) · ETOL targeted",
+      "schools": 1,
+      "q": [
+        0, 0, 0, 0, 0, 210, 0, 0, 0, 0, 0, 0, 0, 0, 40, 70, 230, 240, 25, 90,
+        670, 580, 520, 450, 310, 240, 80, 70, 50, 30, 100, 90, 80, 70, 50, 35,
+        100, 80, 80, 70, 60, 35, 25, 22, 20, 17, 13, 9
+      ]
+    },
+    {
+      "sn": 45,
+      "group": "Group 1",
+      "zone": "Erer",
+      "name": "Maamulka Magaalada Fiiq",
+      "category": "New city · ETOL area · UNICEF area",
+      "schools": 2.45,
+      "q": [
+        0, 0, 130, 130, 100, 160, 50, 50, 100, 110, 120, 190, 70, 50, 30, 60,
+        180, 190, 20, 70, 530, 450, 410, 350, 240, 190, 60, 50, 40, 25, 80, 70,
+        60, 50, 40, 30, 80, 60, 60, 50, 50, 25, 20, 17, 15, 13, 10, 7
+      ]
+    },
+    {
+      "sn": 46,
+      "group": "Group 1",
+      "zone": "Erer",
+      "name": "Fik Boarding School",
+      "category": "Boarding school",
+      "schools": 0,
+      "q": [
+        40, 30, 50, 50, 40, 60, 20, 20, 30, 40, 40, 70, 30, 20, 10, 20, 70, 70,
+        5, 30, 210, 180, 160, 140, 90, 70, 20, 20, 15, 10, 30, 20, 20, 20, 15,
+        10, 30, 20, 20, 20, 20, 10, 5, 6, 6, 5, 4, 2
+      ]
+    },
+    {
+      "sn": 47,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Dhagaxbuur",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        520, 360, 610, 580, 480, 750, 230, 240, 450, 510, 560, 850, 350, 260,
+        145, 270, 820, 870, 95, 340, 2370, 2040, 1850, 1600, 1100, 850, 280,
+        250, 180, 120, 360, 310, 280, 250, 180, 135, 360, 310, 280, 240, 220,
+        125, 90, 78, 71, 62, 45, 31
+      ]
+    },
+    {
+      "sn": 48,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Dhagaxmadow",
+      "category": "Existing · ETOL targeted",
+      "schools": 1.725,
+      "q": [
+        290, 200, 340, 320, 270, 420, 130, 130, 250, 280, 310, 470, 190, 140,
+        80, 150, 450, 480, 50, 190, 1320, 1130, 1020, 890, 610, 470, 160, 140,
+        100, 65, 200, 170, 160, 140, 100, 75, 200, 170, 150, 130, 120, 70, 50,
+        43, 39, 34, 25, 17
+      ]
+    },
+    {
+      "sn": 49,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Birqod",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        430, 290, 490, 470, 390, 600, 190, 190, 360, 420, 450, 690, 280, 210,
+        115, 210, 650, 690, 75, 270, 1890, 1630, 1470, 1270, 880, 680, 230, 200,
+        145, 95, 290, 250, 220, 200, 145, 110, 280, 240, 220, 190, 170, 100, 70,
+        62, 56, 49, 36, 25
+      ]
+    },
+    {
+      "sn": 50,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Araarso",
+      "category": "Existing · ETOL targeted",
+      "schools": 5,
+      "q": [
+        500, 350, 580, 550, 460, 700, 220, 230, 430, 490, 530, 810, 330, 250,
+        135, 250, 770, 810, 90, 320, 2230, 1910, 1730, 1500, 1030, 790, 270,
+        230, 170, 110, 340, 290, 270, 230, 170, 125, 330, 290, 260, 230, 210,
+        115, 80, 73, 66, 58, 43, 29
+      ]
+    },
+    {
+      "sn": 51,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Daroor",
+      "category": "Existing · ETOL targeted",
+      "schools": 2,
+      "q": [
+        350, 240, 410, 390, 330, 510, 150, 160, 300, 350, 370, 570, 230, 180,
+        95, 180, 550, 590, 65, 230, 1610, 1380, 1250, 1080, 750, 570, 190, 170,
+        120, 80, 240, 210, 190, 170, 120, 90, 240, 210, 190, 160, 150, 85, 60,
+        52, 48, 42, 31, 21
+      ]
+    },
+    {
+      "sn": 52,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Yoocaale",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        270, 190, 310, 300, 250, 380, 120, 120, 230, 260, 290, 440, 180, 130,
+        70, 130, 410, 430, 45, 170, 1190, 1020, 930, 800, 550, 420, 140, 120,
+        90, 60, 180, 150, 140, 120, 90, 65, 180, 150, 140, 120, 110, 60, 45, 39,
+        35, 31, 23, 15
+      ]
+    },
+    {
+      "sn": 53,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Bilcil-Bur",
+      "category": "Existing · ETOL targeted",
+      "schools": 2,
+      "q": [
+        230, 160, 270, 260, 210, 330, 100, 100, 200, 230, 250, 380, 150, 120,
+        65, 120, 360, 380, 40, 150, 1050, 900, 820, 710, 490, 370, 120, 110, 80,
+        50, 160, 140, 120, 110, 80, 60, 160, 130, 120, 110, 90, 55, 40, 34, 31,
+        27, 20, 13
+      ]
+    },
+    {
+      "sn": 54,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Dig",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        220, 150, 260, 240, 200, 300, 90, 100, 190, 220, 230, 360, 140, 110, 60,
+        110, 330, 350, 35, 140, 970, 830, 750, 650, 450, 340, 110, 100, 75, 50,
+        140, 120, 110, 100, 70, 55, 140, 120, 110, 100, 90, 50, 35, 31, 29, 25,
+        18, 12
+      ]
+    },
+    {
+      "sn": 55,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Dh/Bur City",
+      "category": "Existing · ETOL targeted",
+      "schools": 6,
+      "q": [
+        1180, 810, 1380, 1310, 1090, 1700, 520, 540, 1020, 1160, 1260, 1910,
+        790, 600, 330, 610, 1850, 1970, 220, 780, 5370, 4610, 4180, 3610, 2490,
+        1920, 650, 570, 415, 275, 820, 710, 650, 570, 410, 310, 810, 700, 640,
+        560, 500, 285, 200, 176, 160, 140, 103, 71
+      ]
+    },
+    {
+      "sn": 56,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Aware",
+      "category": "Existing (UNICEF)",
+      "schools": 0,
+      "q": [
+        0, 0, 0, 0, 0, 80, 0, 0, 0, 0, 0, 0, 0, 0, 15, 30, 90, 100, 10, 40, 270,
+        230, 210, 180, 120, 90, 30, 20, 20, 10, 40, 30, 30, 20, 20, 15, 40, 30,
+        30, 20, 20, 10, 10, 9, 8, 7, 5, 3
+      ]
+    },
+    {
+      "sn": 57,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Gashamo",
+      "category": "Existing (UNICEF)",
+      "schools": 0,
+      "q": [
+        0, 0, 0, 0, 0, 210, 0, 0, 0, 0, 0, 0, 0, 0, 40, 70, 230, 240, 25, 90,
+        670, 580, 520, 450, 310, 240, 80, 70, 50, 30, 100, 90, 80, 70, 50, 35,
+        100, 80, 80, 70, 60, 35, 25, 22, 20, 17, 13, 8
+      ]
+    },
+    {
+      "sn": 58,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Gunagado",
+      "category": "Existing (UNICEF)",
+      "schools": 0,
+      "q": [
+        0, 0, 0, 0, 0, 120, 0, 0, 0, 0, 0, 0, 0, 0, 25, 40, 140, 140, 15, 50,
+        400, 340, 310, 270, 180, 140, 40, 40, 30, 20, 60, 50, 40, 40, 30, 20,
+        60, 50, 40, 40, 30, 20, 15, 13, 12, 10, 7, 5
+      ]
+    },
+    {
+      "sn": 59,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Garanuugle",
+      "category": "New district · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 100, 100, 80, 130, 40, 40, 70, 80, 90, 140, 60, 40, 26, 40, 140,
+        150, 17, 60, 420, 360, 330, 280, 190, 150, 50, 40, 30, 20, 60, 50, 50,
+        40, 30, 20, 60, 50, 50, 40, 40, 20, 15, 13, 12, 11, 8, 5
+      ]
+    },
+    {
+      "sn": 60,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Maamulka Magaalada Awaare",
+      "category": "New city · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 30, 30, 30, 40, 30, 30, 30, 30, 30, 50, 30, 30, 26, 30, 50, 50,
+        17, 30, 140, 120, 110, 90, 60, 50, 10, 10, 10, 5, 20, 10, 10, 10, 10, 5,
+        20, 10, 10, 10, 10, 5, 5, 4, 4, 3, 2, 1
+      ]
+    },
+    {
+      "sn": 61,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Maamulka Magaalada Gaashaamo",
+      "category": "New city · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 140, 140, 110, 180, 50, 50, 110, 120, 130, 200, 80, 60, 35, 60,
+        200, 210, 20, 80, 590, 500, 460, 390, 270, 210, 70, 60, 45, 30, 90, 70,
+        70, 60, 45, 30, 80, 70, 70, 60, 50, 30, 20, 19, 17, 15, 11, 7
+      ]
+    },
+    {
+      "sn": 62,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Maamulka Magaalada Gunagado",
+      "category": "New city · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 50, 50, 40, 60, 30, 30, 40, 40, 40, 70, 30, 30, 26, 30, 70, 80,
+        17, 30, 210, 180, 160, 140, 100, 70, 20, 20, 15, 10, 30, 20, 20, 20, 15,
+        10, 30, 20, 20, 20, 20, 10, 5, 7, 6, 5, 4, 2
+      ]
+    },
+    {
+      "sn": 63,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Maamulka Magaalada Dhagaxmadow",
+      "category": "New city · ETOL area",
+      "schools": 1.275,
+      "q": [
+        210, 140, 250, 230, 200, 310, 90, 90, 180, 210, 230, 340, 140, 110, 60,
+        110, 330, 350, 40, 140, 970, 830, 760, 650, 450, 350, 110, 100, 75, 50,
+        140, 120, 110, 100, 70, 55, 140, 120, 110, 100, 90, 50, 35, 32, 29, 25,
+        18, 12
+      ]
+    },
+    {
+      "sn": 64,
+      "group": "Group 1",
+      "zone": "Jarar",
+      "name": "Gashamo Boarding School",
+      "category": "Boarding school",
+      "schools": 0,
+      "q": [
+        40, 30, 50, 50, 40, 60, 20, 20, 30, 40, 40, 70, 30, 20, 10, 20, 70, 70,
+        5, 30, 210, 180, 160, 140, 90, 70, 20, 20, 15, 10, 30, 20, 20, 20, 15,
+        10, 30, 20, 20, 20, 20, 10, 5, 7, 6, 5, 4, 2
+      ]
+    },
+    {
+      "sn": 65,
+      "group": "Group 1",
+      "zone": "Nogob",
+      "name": "Celweyne",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        260, 170, 290, 280, 230, 340, 110, 110, 210, 240, 270, 410, 170, 120,
+        65, 120, 370, 390, 40, 150, 1090, 930, 840, 730, 500, 390, 130, 110, 80,
+        55, 160, 140, 130, 110, 80, 60, 160, 140, 130, 110, 100, 55, 40, 35, 32,
+        28, 21, 14
+      ]
+    },
+    {
+      "sn": 66,
+      "group": "Group 1",
+      "zone": "Nogob",
+      "name": "Dhuxun",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        250, 170, 290, 270, 230, 340, 110, 110, 210, 240, 260, 400, 160, 120,
+        65, 120, 370, 390, 40, 150, 1070, 910, 830, 720, 490, 380, 120, 110, 80,
+        55, 160, 140, 120, 110, 80, 60, 160, 140, 120, 110, 100, 55, 40, 35, 32,
+        27, 20, 14
+      ]
+    },
+    {
+      "sn": 67,
+      "group": "Group 1",
+      "zone": "Nogob",
+      "name": "Xaraarey",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        210, 140, 240, 220, 190, 270, 90, 90, 170, 200, 210, 330, 130, 100, 50,
+        90, 290, 310, 35, 120, 860, 740, 670, 580, 400, 300, 100, 90, 65, 40,
+        130, 110, 100, 90, 65, 50, 130, 110, 100, 90, 80, 45, 30, 28, 25, 22,
+        16, 11
+      ]
+    },
+    {
+      "sn": 68,
+      "group": "Group 1",
+      "zone": "Nogob",
+      "name": "Cayuun",
+      "category": "Existing · ETOL targeted",
+      "schools": 1,
+      "q": [
+        130, 90, 160, 150, 120, 190, 60, 60, 120, 130, 140, 220, 90, 70, 35, 70,
+        210, 220, 25, 90, 620, 530, 480, 420, 290, 220, 70, 60, 45, 30, 90, 80,
+        70, 60, 45, 35, 90, 80, 70, 60, 50, 30, 20, 20, 18, 16, 12, 8
+      ]
+    },
+    {
+      "sn": 69,
+      "group": "Group 1",
+      "zone": "Nogob",
+      "name": "Illo/Horshagax",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        200, 140, 230, 220, 180, 260, 80, 90, 170, 190, 210, 320, 130, 100, 50,
+        90, 280, 300, 30, 120, 830, 710, 650, 560, 380, 300, 100, 80, 60, 40,
+        120, 110, 100, 80, 60, 45, 120, 100, 100, 80, 70, 40, 30, 27, 25, 21,
+        16, 11
+      ]
+    },
+    {
+      "sn": 70,
+      "group": "Group 1",
+      "zone": "Nogob",
+      "name": "Garbo",
+      "category": "Existing (UNICEF)",
+      "schools": 0,
+      "q": [
+        0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 40, 70, 220, 230, 25, 90,
+        650, 550, 500, 430, 300, 230, 70, 60, 50, 30, 90, 80, 70, 60, 45, 35,
+        90, 80, 70, 60, 60, 30, 20, 21, 19, 17, 12, 8
+      ]
+    },
+    {
+      "sn": 71,
+      "group": "Group 1",
+      "zone": "Nogob",
+      "name": "Sagag",
+      "category": "Existing (UNICEF)",
+      "schools": 0,
+      "q": [
+        0, 0, 0, 0, 0, 130, 0, 0, 0, 0, 0, 0, 0, 0, 25, 40, 140, 150, 15, 60,
+        420, 360, 330, 280, 190, 150, 50, 40, 30, 20, 60, 50, 50, 40, 30, 20,
+        60, 50, 50, 40, 40, 20, 15, 14, 12, 11, 8, 5
+      ]
+    },
+    {
+      "sn": 72,
+      "group": "Group 1",
+      "zone": "Nogob",
+      "name": "Maamulka Magaalada Garbo",
+      "category": "New city · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 80, 80, 60, 110, 30, 30, 60, 70, 80, 120, 50, 30, 26, 40, 120,
+        120, 17, 50, 350, 300, 270, 230, 160, 120, 40, 30, 25, 15, 50, 40, 40,
+        30, 25, 20, 50, 40, 40, 30, 30, 15, 10, 11, 10, 9, 6, 4
+      ]
+    },
+    {
+      "sn": 73,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Warder",
+      "category": "Existing · ETOL targeted",
+      "schools": 4.55,
+      "q": [
+        360, 250, 410, 390, 330, 490, 150, 160, 300, 350, 380, 580, 230, 180,
+        95, 180, 540, 570, 60, 220, 1560, 1340, 1210, 1050, 720, 560, 180, 160,
+        120, 80, 230, 200, 180, 160, 115, 90, 230, 200, 180, 160, 140, 80, 55,
+        51, 46, 40, 30, 20
+      ]
+    },
+    {
+      "sn": 74,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Bookh",
+      "category": "Existing · Refugee · ETOL targeted",
+      "schools": 20.15,
+      "q": [
+        830, 570, 930, 880, 740, 1030, 350, 370, 690, 780, 850, 1290, 530, 400,
+        200, 370, 1120, 1190, 130, 470, 3260, 2800, 2540, 2190, 1510, 1160, 390,
+        340, 250, 165, 490, 430, 390, 340, 245, 185, 490, 420, 390, 340, 300,
+        170, 120, 107, 97, 85, 63, 43
+      ]
+    },
+    {
+      "sn": 75,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Daratoole",
+      "category": "Existing · ETOL targeted",
+      "schools": 2,
+      "q": [
+        150, 100, 170, 160, 140, 200, 60, 70, 130, 140, 160, 240, 100, 70, 40,
+        70, 220, 240, 25, 90, 650, 560, 510, 440, 300, 230, 70, 70, 50, 30, 100,
+        80, 70, 70, 50, 35, 100, 80, 70, 60, 60, 35, 20, 21, 19, 17, 12, 8
+      ]
+    },
+    {
+      "sn": 76,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Lahel-Yucub",
+      "category": "Existing · ETOL targeted",
+      "schools": 1.95,
+      "q": [
+        110, 80, 130, 120, 100, 150, 50, 50, 90, 110, 120, 180, 70, 50, 25, 50,
+        160, 170, 15, 70, 480, 410, 370, 320, 220, 170, 50, 50, 35, 20, 70, 60,
+        50, 50, 35, 25, 70, 60, 50, 50, 40, 25, 15, 15, 14, 12, 9, 6
+      ]
+    },
+    {
+      "sn": 77,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Galxamur",
+      "category": "Existing · ETOL targeted",
+      "schools": 23,
+      "q": [
+        690, 470, 750, 710, 590, 780, 280, 290, 550, 630, 680, 1040, 430, 320,
+        150, 280, 850, 900, 100, 360, 2460, 2110, 1920, 1660, 1140, 880, 290,
+        260, 190, 125, 370, 320, 290, 260, 185, 140, 370, 320, 290, 250, 230,
+        130, 90, 80, 73, 64, 47, 32
+      ]
+    },
+    {
+      "sn": 78,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Dannood",
+      "category": "Existing (UNICEF)",
+      "schools": 0,
+      "q": [
+        0, 0, 0, 0, 0, 240, 0, 0, 0, 0, 0, 0, 0, 0, 45, 80, 260, 270, 30, 110,
+        750, 650, 590, 510, 350, 270, 90, 80, 55, 35, 110, 100, 90, 80, 55, 40,
+        110, 90, 90, 70, 70, 40, 25, 24, 22, 19, 14, 10
+      ]
+    },
+    {
+      "sn": 79,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Geladin",
+      "category": "Existing (UNICEF)",
+      "schools": 0,
+      "q": [
+        0, 0, 0, 0, 0, 210, 0, 0, 0, 0, 0, 0, 0, 0, 40, 70, 230, 250, 25, 100,
+        680, 580, 530, 460, 310, 240, 80, 70, 50, 35, 100, 90, 80, 70, 50, 35,
+        100, 80, 80, 70, 60, 35, 25, 22, 20, 17, 13, 9
+      ]
+    },
+    {
+      "sn": 80,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Duuban",
+      "category": "New district · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 100, 100, 80, 130, 40, 40, 70, 90, 90, 140, 60, 40, 26, 40, 140,
+        150, 17, 60, 420, 360, 330, 280, 190, 150, 50, 40, 30, 20, 60, 50, 50,
+        40, 30, 20, 60, 50, 50, 40, 40, 20, 15, 14, 12, 11, 8, 5
+      ]
+    },
+    {
+      "sn": 81,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Shaxda Buuhoodle",
+      "category": "New district · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 60, 60, 50, 80, 30, 30, 40, 50, 50, 80, 30, 30, 26, 30, 80, 90,
+        17, 30, 250, 210, 190, 170, 110, 90, 30, 20, 15, 10, 30, 30, 30, 20, 15,
+        10, 30, 30, 30, 20, 20, 10, 5, 8, 7, 6, 4, 3
+      ]
+    },
+    {
+      "sn": 82,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Maamulka Magaalada Wardheer",
+      "category": "New city · ETOL area",
+      "schools": 2.45,
+      "q": [
+        190, 130, 220, 210, 170, 260, 80, 80, 160, 180, 200, 310, 120, 90, 50,
+        90, 290, 300, 30, 120, 840, 720, 650, 560, 390, 300, 100, 80, 65, 40,
+        120, 110, 100, 80, 60, 45, 120, 110, 100, 80, 70, 40, 30, 27, 25, 22,
+        16, 11
+      ]
+    },
+    {
+      "sn": 83,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Maamulka Magaalada Galaadi",
+      "category": "New city · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 140, 140, 110, 190, 50, 50, 110, 120, 130, 200, 80, 60, 35, 60,
+        200, 210, 20, 80, 590, 510, 460, 400, 270, 210, 70, 60, 45, 30, 90, 70,
+        70, 60, 45, 30, 90, 70, 70, 60, 50, 30, 20, 19, 17, 15, 11, 7
+      ]
+    },
+    {
+      "sn": 84,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Maamulka Magaalada Mirqaaan",
+      "category": "New city · Refugee · ETOL area",
+      "schools": 10.85,
+      "q": [
+        450, 310, 500, 470, 400, 550, 190, 190, 370, 420, 460, 690, 280, 220,
+        105, 200, 600, 640, 70, 250, 1750, 1500, 1360, 1180, 810, 620, 210, 180,
+        135, 90, 260, 230, 210, 180, 130, 100, 260, 230, 210, 180, 160, 90, 65,
+        57, 52, 45, 33, 23
+      ]
+    },
+    {
+      "sn": 85,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Maamulka Magaalada Yucub",
+      "category": "New city · ETOL area",
+      "schools": 1.05,
+      "q": [
+        60, 40, 70, 60, 50, 80, 30, 30, 50, 60, 60, 90, 40, 30, 26, 30, 80, 90,
+        17, 30, 260, 220, 200, 170, 120, 90, 30, 20, 20, 10, 30, 30, 30, 20, 15,
+        15, 30, 30, 30, 20, 20, 10, 5, 8, 7, 6, 5, 3
+      ]
+    },
+    {
+      "sn": 86,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Qabri-Dahar",
+      "category": "Existing · ETOL targeted",
+      "schools": 9,
+      "q": [
+        370, 250, 410, 390, 330, 460, 160, 160, 310, 350, 380, 580, 240, 180,
+        90, 160, 500, 530, 55, 210, 1460, 1250, 1130, 980, 670, 520, 170, 150,
+        110, 75, 220, 190, 170, 150, 110, 80, 220, 190, 170, 150, 130, 75, 55,
+        47, 43, 38, 28, 19
+      ]
+    },
+    {
+      "sn": 87,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Dhooboweyn",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        290, 200, 330, 320, 260, 390, 120, 130, 250, 280, 300, 470, 190, 140,
+        75, 140, 430, 460, 50, 180, 1250, 1080, 980, 840, 580, 450, 150, 130,
+        95, 60, 190, 160, 150, 130, 95, 70, 190, 160, 150, 130, 110, 65, 45, 41,
+        37, 32, 24, 16
+      ]
+    },
+    {
+      "sn": 88,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Marsin",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        240, 160, 270, 260, 220, 320, 100, 110, 200, 230, 250, 380, 150, 120,
+        60, 110, 350, 370, 40, 140, 1020, 870, 790, 680, 470, 360, 120, 100, 75,
+        50, 150, 130, 120, 100, 75, 55, 150, 130, 120, 100, 90, 50, 35, 33, 30,
+        26, 19, 13
+      ]
+    },
+    {
+      "sn": 89,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Boodalay",
+      "category": "Existing · ETOL targeted",
+      "schools": 2,
+      "q": [
+        190, 130, 220, 210, 180, 270, 80, 80, 160, 190, 200, 310, 120, 90, 50,
+        90, 290, 310, 35, 120, 850, 730, 660, 570, 390, 300, 100, 90, 65, 40,
+        130, 110, 100, 90, 65, 45, 120, 110, 100, 80, 80, 45, 30, 28, 25, 22,
+        16, 11
+      ]
+    },
+    {
+      "sn": 90,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Higlooley",
+      "category": "Existing · ETOL targeted",
+      "schools": 2,
+      "q": [
+        170, 120, 200, 190, 160, 240, 70, 80, 150, 170, 180, 280, 110, 90, 45,
+        80, 260, 280, 30, 110, 770, 660, 600, 520, 360, 270, 90, 80, 60, 40,
+        110, 100, 90, 80, 55, 45, 110, 100, 90, 80, 70, 40, 25, 25, 23, 20, 15,
+        10
+      ]
+    },
+    {
+      "sn": 91,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Laasdhankeyr",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        210, 150, 240, 230, 190, 280, 90, 90, 180, 200, 220, 340, 140, 100, 55,
+        100, 310, 320, 35, 130, 890, 770, 700, 600, 410, 320, 100, 90, 65, 45,
+        130, 110, 100, 90, 65, 50, 130, 110, 100, 90, 80, 45, 30, 29, 26, 23,
+        17, 11
+      ]
+    },
+    {
+      "sn": 92,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Goglo",
+      "category": "Existing · ETOL targeted",
+      "schools": 2,
+      "q": [
+        160, 110, 180, 180, 150, 220, 70, 70, 140, 160, 170, 260, 100, 80, 40,
+        80, 240, 260, 25, 100, 710, 610, 550, 470, 330, 250, 80, 70, 55, 35,
+        100, 90, 80, 70, 50, 40, 100, 90, 80, 70, 60, 35, 25, 23, 21, 18, 13, 9
+      ]
+    },
+    {
+      "sn": 93,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Ceel Ogaden",
+      "category": "Existing · ETOL targeted",
+      "schools": 2,
+      "q": [
+        180, 120, 210, 200, 170, 250, 80, 80, 150, 180, 190, 290, 120, 90, 50,
+        90, 280, 290, 30, 110, 810, 690, 630, 540, 370, 290, 90, 80, 60, 40,
+        120, 100, 90, 80, 60, 45, 120, 100, 90, 80, 70, 40, 30, 26, 24, 21, 15,
+        10
+      ]
+    },
+    {
+      "sn": 94,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "K/Dahar City Admin",
+      "category": "Existing · ETOL targeted",
+      "schools": 6,
+      "q": [
+        1240, 860, 1460, 1380, 1160, 1800, 550, 570, 1080, 1230, 1330, 2020,
+        830, 630, 350, 650, 1970, 2080, 230, 830, 5690, 4890, 4430, 3830, 2640,
+        2040, 690, 600, 440, 290, 870, 750, 690, 600, 435, 330, 860, 740, 680,
+        590, 530, 300, 215, 186, 170, 148, 110, 75
+      ]
+    },
+    {
+      "sn": 95,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Sheygoosh",
+      "category": "Existing (UNICEF)",
+      "schools": 0,
+      "q": [
+        0, 0, 0, 0, 0, 140, 0, 0, 0, 0, 0, 0, 0, 0, 25, 50, 160, 170, 15, 60,
+        460, 400, 360, 310, 210, 160, 50, 40, 35, 20, 70, 60, 50, 40, 35, 25,
+        70, 60, 50, 40, 40, 20, 15, 15, 13, 12, 9, 6
+      ]
+    },
+    {
+      "sn": 96,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Shilabo",
+      "category": "Existing (UNICEF)",
+      "schools": 0,
+      "q": [
+        0, 0, 0, 0, 0, 130, 0, 0, 0, 0, 0, 0, 0, 0, 25, 50, 150, 160, 15, 60,
+        440, 370, 340, 290, 200, 150, 50, 40, 30, 20, 60, 50, 50, 40, 30, 25,
+        60, 50, 50, 40, 40, 20, 15, 14, 13, 11, 8, 5
+      ]
+    },
+    {
+      "sn": 97,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Caleen",
+      "category": "New district · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 60, 60, 50, 80, 30, 30, 50, 50, 60, 90, 30, 30, 26, 30, 90, 100,
+        17, 40, 270, 230, 210, 180, 120, 90, 30, 20, 20, 10, 40, 30, 30, 20, 20,
+        15, 40, 30, 30, 20, 20, 10, 10, 9, 8, 7, 5, 3
+      ]
+    },
+    {
+      "sn": 98,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Maamulka Magaalada Shilaabo",
+      "category": "New city · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 90, 90, 70, 120, 30, 30, 70, 80, 80, 130, 50, 40, 26, 40, 130,
+        140, 17, 50, 380, 330, 290, 250, 170, 130, 40, 40, 25, 15, 50, 50, 40,
+        40, 25, 20, 50, 50, 40, 40, 30, 20, 10, 12, 11, 10, 7, 5
+      ]
+    },
+    {
+      "sn": 99,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Maamulka Magaalada Sheygoosh",
+      "category": "New city · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 60, 50, 50, 70, 30, 30, 40, 50, 50, 80, 30, 30, 26, 30, 80, 90,
+        17, 30, 250, 210, 190, 160, 110, 90, 30, 20, 15, 10, 30, 30, 30, 20, 15,
+        10, 30, 30, 30, 20, 20, 10, 5, 8, 7, 6, 4, 3
+      ]
+    },
+    {
+      "sn": 100,
+      "group": "Group 2",
+      "zone": "Qoraxey",
+      "name": "Sheygosh Boarding School",
+      "category": "Boarding school",
+      "schools": 0,
+      "q": [
+        40, 30, 50, 50, 40, 60, 20, 20, 30, 40, 40, 70, 30, 20, 10, 20, 70, 70,
+        5, 30, 210, 180, 160, 140, 90, 70, 20, 20, 15, 10, 30, 20, 20, 20, 15,
+        10, 30, 20, 20, 20, 20, 10, 5, 7, 6, 5, 4, 2
+      ]
+    },
+    {
+      "sn": 101,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Godey worede",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        220, 150, 260, 240, 200, 300, 100, 100, 190, 220, 230, 360, 140, 110,
+        60, 110, 330, 350, 35, 140, 970, 830, 750, 650, 450, 340, 110, 100, 75,
+        50, 140, 120, 110, 100, 70, 55, 140, 120, 110, 100, 90, 50, 35, 31, 29,
+        25, 18, 12
+      ]
+    },
+    {
+      "sn": 102,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Cadaadley",
+      "category": "Existing · ETOL targeted",
+      "schools": 6,
+      "q": [
+        320, 220, 360, 340, 290, 410, 130, 140, 270, 300, 330, 500, 200, 150,
+        80, 150, 450, 480, 50, 190, 1310, 1130, 1020, 880, 610, 470, 150, 130,
+        100, 65, 200, 170, 150, 130, 100, 75, 190, 170, 150, 130, 120, 65, 45,
+        43, 39, 34, 25, 17
+      ]
+    },
+    {
+      "sn": 103,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Qalafo",
+      "category": "Existing · ETOL targeted",
+      "schools": 1.3,
+      "q": [
+        140, 90, 160, 150, 130, 200, 60, 60, 120, 140, 150, 230, 90, 70, 35, 70,
+        210, 230, 25, 90, 630, 540, 490, 420, 290, 220, 70, 60, 45, 30, 90, 80,
+        70, 60, 45, 35, 90, 80, 70, 60, 50, 30, 20, 20, 18, 16, 12, 8
+      ]
+    },
+    {
+      "sn": 104,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Mustaxiil",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        330, 230, 380, 360, 300, 450, 140, 150, 280, 320, 350, 530, 220, 160,
+        85, 160, 500, 530, 55, 210, 1440, 1240, 1120, 970, 670, 510, 170, 150,
+        110, 70, 220, 190, 170, 150, 110, 80, 210, 190, 170, 150, 130, 75, 50,
+        47, 43, 37, 27, 19
+      ]
+    },
+    {
+      "sn": 105,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Imay Bari (East Imay)",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        250, 170, 290, 280, 230, 350, 110, 110, 220, 250, 270, 410, 170, 130,
+        65, 120, 380, 410, 45, 160, 1120, 960, 870, 750, 520, 400, 130, 110, 85,
+        55, 170, 140, 130, 110, 85, 65, 170, 140, 130, 110, 100, 55, 40, 36, 33,
+        29, 21, 14
+      ]
+    },
+    {
+      "sn": 106,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Feer-feer",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        260, 180, 290, 280, 230, 340, 110, 110, 220, 250, 270, 410, 170, 130,
+        65, 120, 370, 400, 40, 160, 1090, 930, 850, 730, 500, 390, 130, 110, 80,
+        55, 160, 140, 130, 110, 80, 60, 160, 140, 130, 110, 100, 55, 40, 35, 32,
+        28, 21, 14
+      ]
+    },
+    {
+      "sn": 107,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Eleele",
+      "category": "Existing · ETOL targeted",
+      "schools": 2,
+      "q": [
+        190, 130, 220, 210, 170, 270, 80, 80, 160, 180, 200, 310, 120, 90, 50,
+        90, 290, 310, 30, 120, 850, 730, 660, 570, 390, 300, 100, 90, 65, 40,
+        130, 110, 100, 90, 65, 45, 120, 110, 100, 80, 80, 45, 30, 27, 25, 22,
+        16, 11
+      ]
+    },
+    {
+      "sn": 108,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Godey City Admin",
+      "category": "Existing · ETOL targeted",
+      "schools": 6,
+      "q": [
+        1010, 700, 1180, 1120, 940, 1450, 450, 460, 870, 990, 1080, 1640, 670,
+        510, 280, 520, 1580, 1680, 185, 670, 4580, 3940, 3570, 3080, 2130, 1640,
+        550, 480, 350, 235, 700, 600, 550, 480, 350, 265, 690, 600, 540, 470,
+        430, 240, 170, 150, 137, 119, 88, 60
+      ]
+    },
+    {
+      "sn": 109,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Dhanan",
+      "category": "Existing (UNICEF)",
+      "schools": 0,
+      "q": [
+        0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 50, 60, 5, 20, 160,
+        140, 130, 110, 70, 50, 20, 10, 10, 5, 20, 20, 20, 10, 10, 5, 20, 20, 10,
+        10, 10, 5, 5, 5, 4, 4, 3, 2
+      ]
+    },
+    {
+      "sn": 110,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Beercaano",
+      "category": "Existing (UNICEF) · ETOL targeted",
+      "schools": 2,
+      "q": [
+        0, 0, 0, 0, 0, 220, 0, 0, 0, 0, 0, 0, 0, 0, 40, 70, 230, 250, 25, 100,
+        690, 590, 540, 460, 320, 240, 80, 70, 50, 35, 100, 90, 80, 70, 50, 40,
+        100, 90, 80, 70, 60, 35, 25, 22, 20, 18, 13, 9
+      ]
+    },
+    {
+      "sn": 111,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Abaqorow",
+      "category": "Existing (UNICEF) · ETOL targeted",
+      "schools": 2,
+      "q": [
+        0, 0, 0, 0, 0, 140, 0, 0, 0, 0, 0, 0, 0, 0, 25, 50, 160, 170, 15, 60,
+        460, 390, 360, 310, 210, 160, 50, 40, 35, 20, 70, 60, 50, 40, 35, 25,
+        70, 60, 50, 40, 40, 20, 15, 15, 13, 12, 8, 6
+      ]
+    },
+    {
+      "sn": 112,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Bayaxaaw",
+      "category": "New district · ETOL area",
+      "schools": 1,
+      "q": [
+        70, 50, 80, 80, 60, 100, 30, 30, 60, 70, 70, 120, 40, 30, 26, 30, 110,
+        110, 17, 40, 320, 270, 250, 210, 150, 110, 30, 30, 25, 15, 40, 40, 30,
+        30, 20, 15, 40, 40, 30, 30, 30, 15, 10, 10, 9, 8, 6, 4
+      ]
+    },
+    {
+      "sn": 113,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Ceel-Barde//God-dheere",
+      "category": "New district · ETOL area",
+      "schools": 1,
+      "q": [
+        110, 70, 120, 120, 100, 150, 40, 50, 90, 100, 110, 170, 70, 50, 30, 50,
+        160, 170, 17, 70, 480, 410, 370, 320, 220, 170, 50, 50, 35, 25, 70, 60,
+        50, 50, 35, 25, 70, 60, 50, 50, 40, 25, 15, 15, 14, 12, 9, 6
+      ]
+    },
+    {
+      "sn": 114,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Burqayar",
+      "category": "New district · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 26, 30, 30, 30,
+        17, 30, 100, 80, 80, 70, 40, 30, 10, 10, 5, 5, 10, 10, 10, 10, 5, 5, 10,
+        10, 10, 10, 10, 5, 5, 3, 3, 2, 2, 1
+      ]
+    },
+    {
+      "sn": 115,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Maamulka Magaalada Qalaafo",
+      "category": "New city · ETOL area",
+      "schools": 1.7,
+      "q": [
+        180, 120, 210, 200, 170, 260, 80, 80, 160, 180, 190, 300, 120, 90, 50,
+        90, 280, 300, 30, 120, 820, 710, 640, 550, 380, 290, 100, 80, 60, 40,
+        120, 110, 100, 80, 60, 45, 120, 100, 90, 80, 70, 40, 30, 27, 24, 21, 16,
+        10
+      ]
+    },
+    {
+      "sn": 116,
+      "group": "Group 2",
+      "zone": "Shabeelle",
+      "name": "Maamulka Magaalada Dhanaan",
+      "category": "New city · UNICEF area",
+      "schools": 0,
+      "q": [
+        0, 0, 30, 30, 30, 40, 30, 30, 30, 30, 30, 50, 30, 30, 26, 30, 50, 50,
+        17, 30, 140, 120, 110, 90, 60, 50, 10, 10, 10, 5, 20, 10, 10, 10, 10, 5,
+        20, 10, 10, 10, 10, 5, 5, 4, 4, 3, 2, 1
+      ]
+    },
+    {
+      "sn": 117,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Ceelkari",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        220, 150, 260, 240, 200, 310, 100, 100, 190, 220, 230, 360, 150, 110,
+        60, 110, 330, 350, 40, 140, 970, 830, 760, 650, 450, 350, 110, 100, 75,
+        50, 140, 120, 110, 100, 70, 55, 140, 120, 110, 100, 90, 50, 35, 32, 29,
+        25, 18, 12
+      ]
+    },
+    {
+      "sn": 118,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Baarey",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        350, 240, 400, 380, 320, 480, 150, 160, 300, 340, 370, 560, 230, 170,
+        90, 170, 530, 560, 60, 220, 1530, 1320, 1190, 1030, 710, 550, 180, 160,
+        115, 75, 230, 200, 180, 160, 115, 85, 230, 200, 180, 160, 140, 80, 55,
+        50, 46, 40, 29, 20
+      ]
+    },
+    {
+      "sn": 119,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Imay Galbeed (West Imay)",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        320, 220, 360, 350, 290, 430, 140, 140, 270, 310, 330, 510, 210, 160,
+        85, 150, 470, 500, 55, 200, 1370, 1180, 1070, 920, 640, 490, 160, 140,
+        105, 70, 210, 180, 160, 140, 105, 75, 200, 180, 160, 140, 130, 70, 50,
+        45, 41, 36, 26, 18
+      ]
+    },
+    {
+      "sn": 120,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Dollo-Bay",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        370, 250, 430, 400, 340, 510, 160, 170, 310, 360, 390, 590, 240, 180,
+        100, 180, 560, 590, 65, 230, 1620, 1390, 1260, 1090, 750, 580, 190, 170,
+        125, 80, 240, 210, 190, 170, 120, 90, 240, 210, 190, 170, 150, 85, 60,
+        53, 48, 42, 31, 21
+      ]
+    },
+    {
+      "sn": 121,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Raaso",
+      "category": "Existing · ETOL targeted",
+      "schools": 4.55,
+      "q": [
+        330, 230, 380, 360, 300, 440, 140, 150, 280, 320, 340, 520, 210, 160,
+        85, 160, 490, 510, 55, 200, 1410, 1210, 1100, 950, 650, 500, 170, 150,
+        105, 70, 210, 180, 170, 150, 105, 80, 210, 180, 160, 140, 130, 75, 50,
+        46, 42, 37, 27, 18
+      ]
+    },
+    {
+      "sn": 122,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Gog-god",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        240, 170, 280, 270, 220, 330, 100, 110, 210, 230, 260, 390, 160, 120,
+        65, 120, 360, 390, 40, 150, 1060, 910, 830, 710, 490, 380, 120, 110, 80,
+        50, 160, 140, 120, 110, 80, 60, 160, 130, 120, 110, 100, 55, 40, 34, 31,
+        27, 20, 14
+      ]
+    },
+    {
+      "sn": 123,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Qooxle",
+      "category": "Existing · ETOL targeted",
+      "schools": 7,
+      "q": [
+        320, 220, 360, 340, 290, 410, 140, 140, 270, 300, 330, 500, 210, 160,
+        80, 140, 450, 470, 50, 190, 1300, 1110, 1010, 870, 600, 460, 150, 130,
+        100, 65, 190, 170, 150, 130, 95, 75, 190, 170, 150, 130, 120, 65, 45,
+        42, 38, 34, 25, 17
+      ]
+    },
+    {
+      "sn": 124,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Hargeelle",
+      "category": "Existing (UNICEF) · ETOL targeted",
+      "schools": 1.95,
+      "q": [
+        0, 0, 0, 0, 0, 410, 0, 0, 0, 0, 0, 0, 0, 0, 80, 150, 450, 480, 50, 190,
+        1310, 1120, 1020, 880, 600, 460, 150, 130, 100, 65, 200, 170, 150, 130,
+        100, 75, 190, 170, 150, 130, 120, 65, 45, 43, 39, 34, 25, 17
+      ]
+    },
+    {
+      "sn": 125,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Jarreti",
+      "category": "Existing (UNICEF) · ETOL targeted",
+      "schools": 3,
+      "q": [
+        0, 0, 0, 0, 0, 560, 0, 0, 0, 0, 0, 0, 0, 0, 110, 200, 620, 650, 70, 260,
+        1790, 1540, 1390, 1200, 830, 640, 210, 190, 135, 90, 270, 230, 210, 190,
+        135, 100, 270, 230, 210, 180, 160, 95, 65, 58, 53, 46, 34, 23
+      ]
+    },
+    {
+      "sn": 126,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Shaakiso",
+      "category": "New district · ETOL area",
+      "schools": 1,
+      "q": [
+        70, 50, 80, 80, 60, 100, 30, 30, 60, 70, 70, 120, 50, 30, 26, 30, 110,
+        110, 17, 40, 320, 270, 250, 210, 150, 110, 30, 30, 25, 15, 40, 40, 30,
+        30, 20, 15, 40, 40, 30, 30, 30, 15, 10, 10, 9, 8, 6, 4
+      ]
+    },
+    {
+      "sn": 127,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Maamulka Magaalada Hargeele",
+      "category": "New city · ETOL area · UNICEF area",
+      "schools": 1.05,
+      "q": [
+        0, 0, 170, 160, 140, 220, 60, 70, 130, 150, 160, 240, 100, 70, 40, 80,
+        240, 250, 25, 100, 700, 600, 540, 470, 320, 250, 80, 70, 50, 35, 100,
+        90, 80, 70, 50, 40, 100, 90, 80, 70, 60, 35, 25, 23, 21, 18, 13, 9
+      ]
+    },
+    {
+      "sn": 128,
+      "group": "Group 2",
+      "zone": "Afdheer",
+      "name": "Maamulka Magaalada Raaso",
+      "category": "New city · ETOL area",
+      "schools": 2.45,
+      "q": [
+        170, 120, 200, 190, 160, 240, 70, 80, 150, 170, 180, 280, 110, 80, 45,
+        80, 260, 270, 30, 110, 760, 650, 590, 510, 350, 270, 90, 80, 55, 35,
+        110, 100, 90, 80, 55, 40, 110, 100, 90, 70, 70, 40, 25, 25, 22, 19, 14,
+        10
+      ]
+    },
+    {
+      "sn": 129,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Filtu",
+      "category": "Existing · ETOL targeted",
+      "schools": 3.9,
+      "q": [
+        290, 200, 330, 310, 260, 390, 120, 130, 240, 280, 300, 460, 190, 140,
+        75, 140, 430, 450, 50, 180, 1240, 1060, 960, 830, 570, 440, 150, 130,
+        95, 60, 190, 160, 150, 130, 95, 70, 180, 160, 140, 130, 110, 65, 45, 40,
+        37, 32, 24, 16
+      ]
+    },
+    {
+      "sn": 130,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Dollo-Cado",
+      "category": "Existing · Refugee · ETOL targeted",
+      "schools": 24.05,
+      "q": [
+        1240, 850, 1400, 1330, 1110, 1590, 530, 550, 1030, 1180, 1280, 1940,
+        800, 610, 310, 570, 1740, 1840, 205, 730, 5030, 4320, 3920, 3380, 2340,
+        1800, 610, 530, 385, 255, 770, 660, 600, 530, 385, 290, 760, 660, 600,
+        520, 470, 265, 190, 165, 150, 131, 97, 66
+      ]
+    },
+    {
+      "sn": 131,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Dheka suftu",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        360, 250, 420, 400, 330, 510, 160, 160, 310, 350, 380, 580, 240, 180,
+        95, 180, 550, 590, 65, 230, 1610, 1380, 1250, 1080, 740, 570, 190, 170,
+        120, 80, 240, 210, 190, 170, 120, 90, 240, 210, 190, 160, 150, 85, 60,
+        52, 48, 42, 31, 21
+      ]
+    },
+    {
+      "sn": 132,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Qarsadula",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        220, 150, 250, 240, 200, 290, 90, 100, 180, 210, 230, 350, 140, 110, 55,
+        100, 320, 340, 35, 130, 940, 800, 730, 630, 430, 330, 110, 90, 70, 45,
+        140, 120, 110, 90, 70, 50, 140, 120, 110, 90, 80, 45, 35, 30, 28, 24,
+        18, 12
+      ]
+    },
+    {
+      "sn": 133,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "G/Baqaqsa",
+      "category": "Existing · ETOL targeted",
+      "schools": 3,
+      "q": [
+        220, 150, 250, 240, 200, 300, 90, 100, 180, 210, 230, 350, 140, 110, 55,
+        100, 320, 340, 35, 130, 940, 810, 730, 630, 430, 330, 110, 100, 70, 45,
+        140, 120, 110, 100, 70, 50, 140, 120, 110, 90, 80, 50, 35, 31, 28, 24,
+        18, 12
+      ]
+    },
+    {
+      "sn": 134,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "G/Dhamoole",
+      "category": "Existing · ETOL targeted",
+      "schools": 4,
+      "q": [
+        310, 210, 350, 340, 280, 420, 130, 140, 260, 300, 320, 490, 200, 150,
+        80, 150, 460, 480, 50, 190, 1330, 1140, 1030, 890, 620, 470, 160, 140,
+        100, 65, 200, 170, 160, 140, 100, 75, 200, 170, 150, 130, 120, 70, 50,
+        43, 39, 34, 25, 17
+      ]
+    },
+    {
+      "sn": 135,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Boqol Maayo",
+      "category": "Existing · Refugee · ETOL targeted",
+      "schools": 16,
+      "q": [
+        780, 530, 870, 830, 690, 990, 330, 340, 650, 730, 800, 1210, 500, 380,
+        190, 360, 1080, 1140, 125, 450, 3130, 2680, 2430, 2100, 1450, 1120, 370,
+        330, 240, 160, 470, 410, 370, 330, 235, 180, 470, 410, 370, 320, 290,
+        165, 115, 102, 93, 81, 60, 41
+      ]
+    },
+    {
+      "sn": 136,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Xagar Moqor",
+      "category": "New district · ETOL area",
+      "schools": 1,
+      "q": [
+        70, 50, 80, 80, 60, 100, 30, 30, 60, 70, 70, 110, 40, 30, 26, 30, 100,
+        110, 17, 40, 310, 270, 240, 210, 140, 110, 30, 30, 20, 15, 40, 40, 30,
+        30, 20, 15, 40, 40, 30, 30, 20, 15, 10, 10, 9, 8, 6, 4
+      ]
+    },
+    {
+      "sn": 137,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Maamulka Magaalada Fiiltu",
+      "category": "New city · ETOL area",
+      "schools": 2.1,
+      "q": [
+        150, 100, 180, 170, 140, 210, 60, 70, 130, 150, 160, 240, 100, 70, 40,
+        70, 230, 240, 25, 90, 670, 570, 520, 450, 310, 240, 80, 70, 50, 30, 100,
+        80, 80, 70, 50, 35, 100, 80, 80, 70, 60, 35, 25, 21, 20, 17, 12, 8
+      ]
+    },
+    {
+      "sn": 138,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Maamulka Magaalada Doolo-Cado",
+      "category": "New city · Refugee · ETOL area",
+      "schools": 12.95,
+      "q": [
+        660, 460, 750, 710, 600, 860, 280, 290, 550, 630, 680, 1040, 430, 330,
+        165, 310, 930, 990, 110, 390, 2710, 2320, 2110, 1820, 1260, 970, 320,
+        280, 205, 135, 410, 350, 320, 280, 205, 155, 410, 350, 320, 280, 250,
+        140, 100, 88, 81, 70, 52, 35
+      ]
+    },
+    {
+      "sn": 139,
+      "group": "Group 2",
+      "zone": "Daawa",
+      "name": "Mubarak",
+      "category": "Existing · ETOL targeted",
+      "schools": 6,
+      "q": [
+        250, 170, 280, 270, 230, 320, 110, 110, 210, 240, 260, 400, 160, 120,
+        60, 110, 350, 370, 40, 140, 1010, 870, 780, 680, 470, 360, 120, 100, 75,
+        50, 150, 130, 120, 100, 75, 55, 150, 130, 120, 100, 90, 50, 35, 33, 30,
+        26, 19, 13
+      ]
+    },
+    {
+      "sn": 140,
+      "group": "Group 2",
+      "zone": "Daawa",
+      "name": "Hudhat",
+      "category": "Existing · ETOL targeted",
+      "schools": 6,
+      "q": [
+        270, 190, 300, 290, 240, 340, 110, 120, 220, 260, 280, 420, 170, 130,
+        65, 120, 370, 400, 40, 160, 1090, 940, 850, 730, 500, 390, 130, 110, 80,
+        55, 160, 140, 130, 110, 80, 60, 160, 140, 130, 110, 100, 55, 40, 35, 32,
+        28, 21, 14
+      ]
+    },
+    {
+      "sn": 141,
+      "group": "Group 2",
+      "zone": "Daawa",
+      "name": "Moyale",
+      "category": "Existing · ETOL targeted",
+      "schools": 8.8,
+      "q": [
+        300, 200, 330, 310, 260, 350, 120, 130, 240, 280, 300, 460, 190, 140,
+        65, 130, 390, 410, 45, 160, 1120, 960, 870, 750, 520, 400, 130, 110, 85,
+        55, 170, 140, 130, 110, 85, 65, 170, 140, 130, 110, 100, 55, 40, 37, 33,
+        29, 21, 14
+      ]
+    },
+    {
+      "sn": 142,
+      "group": "Group 2",
+      "zone": "Daawa",
+      "name": "Qadaadumo",
+      "category": "Existing · ETOL targeted",
+      "schools": 7,
+      "q": [
+        340, 230, 380, 360, 300, 430, 140, 150, 280, 320, 350, 530, 220, 160,
+        80, 150, 470, 500, 55, 200, 1370, 1170, 1060, 920, 630, 490, 160, 140,
+        105, 70, 200, 180, 160, 140, 105, 75, 200, 180, 160, 140, 120, 70, 50,
+        45, 41, 35, 26, 18
+      ]
+    },
+    {
+      "sn": 143,
+      "group": "Group 2",
+      "zone": "Daawa",
+      "name": "Bacaad-Weyne",
+      "category": "New district · ETOL area",
+      "schools": 5.5,
+      "q": [
+        180, 130, 200, 190, 160, 220, 70, 80, 150, 170, 190, 290, 110, 90, 40,
+        80, 240, 250, 25, 100, 700, 600, 540, 470, 320, 250, 80, 70, 50, 35,
+        100, 90, 80, 70, 50, 40, 100, 90, 80, 70, 60, 35, 25, 23, 21, 18, 13, 9
+      ]
+    },
+    {
+      "sn": 144,
+      "group": "Group 2",
+      "zone": "Daawa",
+      "name": "Maamulka Magaalada Mooyaale",
+      "category": "New city · ETOL area",
+      "schools": 7.7,
+      "q": [
+        260, 180, 290, 270, 230, 310, 110, 110, 210, 240, 260, 400, 160, 120,
+        60, 110, 340, 360, 40, 140, 980, 840, 760, 660, 450, 350, 110, 100, 75,
+        50, 150, 130, 110, 100, 75, 55, 140, 120, 110, 100, 90, 50, 35, 32, 29,
+        25, 19, 13
+      ]
+    }
+  ]
+}

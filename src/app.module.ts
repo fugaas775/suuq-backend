@@ -81,6 +81,7 @@ import { AccountingModule } from './accounting/accounting.module';
 import { HospitalityModule } from './hospitality/hospitality.module';
 import { PropertyRentalModule } from './property-rental/property-rental.module';
 import { SchoolModule } from './school/school.module';
+import { DistributionModule } from './distribution/distribution.module';
 import { VehicleRegistryModule } from './vehicle-registry/vehicle-registry.module';
 import { PayrollModule } from './payroll/payroll.module';
 import { PurchasingModule } from './purchasing/purchasing.module';
@@ -278,6 +279,7 @@ import { ParkedOrdersModule } from './parked-orders/parked-orders.module';
     HospitalityModule,
     PropertyRentalModule,
     SchoolModule,
+    DistributionModule,
     VehicleRegistryModule,
     SellerWorkspaceModule,
     BillingModule,
