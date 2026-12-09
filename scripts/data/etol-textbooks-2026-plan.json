@@ -1,6 +1,6 @@
 {
   "plan": "ETOL Textbooks 2026 (KG–Grade 6)",
-  "description": "Somali Regional State Education Bureau — Curriculum Development and Implementation Directorate. Distribution of newly arrived ETOL textbooks by district and city administration, in two transport groups. Source: ETOL Distribution Plan v3.",
+  "description": "Somali Regional State Education Bureau — Curriculum Development and Implementation Directorate. Final distribution of newly arrived ETOL textbooks by district, city administration and refugee school, in two transport groups. Refugee schools are separate delivery sites; their host's figures exclude them. Source: ETOL Distribution Plan FINAL.",
   "titles": [
     {
       "sku": "ETOL26-IPP-KG1",
@@ -407,17 +407,45 @@
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Awbare",
-      "category": "Existing · Refugee · ETOL targeted",
+      "category": "Existing · Refugee · ETOL targeted · host schools, to district/city store",
       "schools": 45.5,
       "q": [
-        1570, 1080, 1720, 1640, 1370, 1850, 660, 680, 1280, 1450, 1580, 2400,
-        990, 750, 360, 670, 2010, 2140, 235, 850, 5840, 5010, 4540, 3930, 2710,
-        2090, 700, 620, 450, 300, 890, 770, 700, 620, 445, 335, 880, 760, 690,
-        610, 550, 310, 220, 191, 174, 152, 112, 77
+        1570, 1080, 1290, 1213, 1045, 1523, 397, 455, 850, 1023, 1255, 2073,
+        727, 525, 181, 336, 1685, 1813, 118, 625, 5410, 4583, 4215, 3603, 2447,
+        1865, 375, 311, 226, 151, 460, 386, 375, 311, 223, 169, 450, 381, 365,
+        306, 287, 156, 111, 97, 88, 77, 57, 40
       ]
     },
     {
       "sn": 3,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Sheed-dheer DICAC School",
+      "category": "Refugee school · delivered on site · host: Awbare",
+      "schools": null,
+      "q": [
+        0, 0, 260, 187, 145, 159, 128, 110, 260, 187, 145, 159, 128, 110, 108,
+        146, 145, 159, 57, 110, 260, 187, 145, 159, 128, 110, 145, 150, 109, 73,
+        260, 168, 145, 150, 108, 81, 260, 166, 145, 148, 128, 75, 66, 41, 38,
+        36, 27, 18
+      ]
+    },
+    {
+      "sn": 4,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Awbare Refugee School",
+      "category": "Refugee school · delivered on site · host: Awbare",
+      "schools": null,
+      "q": [
+        0, 0, 170, 240, 180, 168, 135, 115, 170, 240, 180, 168, 135, 115, 71,
+        188, 180, 168, 60, 115, 170, 240, 180, 168, 135, 115, 180, 159, 115, 76,
+        170, 216, 180, 159, 114, 85, 170, 213, 180, 156, 135, 79, 43, 53, 48,
+        39, 28, 19
+      ]
+    },
+    {
+      "sn": 5,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Baabile",
@@ -431,7 +459,7 @@
       ]
     },
     {
-      "sn": 4,
+      "sn": 6,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Gursum",
@@ -445,7 +473,7 @@
       ]
     },
     {
-      "sn": 5,
+      "sn": 7,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Goljano",
@@ -459,7 +487,7 @@
       ]
     },
     {
-      "sn": 6,
+      "sn": 8,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Qoraan",
@@ -473,7 +501,7 @@
       ]
     },
     {
-      "sn": 7,
+      "sn": 9,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Harawo",
@@ -487,7 +515,7 @@
       ]
     },
     {
-      "sn": 8,
+      "sn": 10,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Jijiga Waqooyi (Haroorays)",
@@ -500,7 +528,7 @@
       ]
     },
     {
-      "sn": 9,
+      "sn": 11,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Jijiga City Admin",
@@ -514,21 +542,35 @@
       ]
     },
     {
-      "sn": 10,
+      "sn": 12,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "K/Bayax City Admin",
-      "category": "Existing · Refugee · ETOL targeted",
+      "category": "Existing · Refugee · ETOL targeted · host schools, to district/city store",
       "schools": 9,
       "q": [
-        500, 350, 570, 540, 450, 660, 210, 220, 420, 480, 520, 790, 320, 250,
-        125, 240, 720, 760, 85, 300, 2080, 1790, 1620, 1400, 960, 740, 250, 220,
-        160, 105, 310, 270, 250, 220, 155, 120, 310, 270, 240, 210, 190, 110,
-        75, 68, 62, 54, 40, 27
+        435, 350, 285, 270, 230, 460, 105, 110, 210, 240, 300, 590, 160, 125,
+        63, 120, 500, 560, 43, 150, 1560, 1500, 1400, 1200, 789, 590, 125, 110,
+        80, 53, 155, 135, 125, 110, 78, 60, 155, 135, 120, 105, 95, 55, 38, 34,
+        31, 27, 20, 14
       ]
     },
     {
-      "sn": 11,
+      "sn": 13,
+      "group": "Group 1",
+      "zone": "Faafan",
+      "name": "Qabribayax DICAC School",
+      "category": "Refugee school · delivered on site · host: K/Bayax City Admin",
+      "schools": null,
+      "q": [
+        65, 0, 285, 270, 220, 200, 105, 110, 210, 240, 220, 200, 160, 125, 62,
+        120, 220, 200, 42, 150, 520, 290, 220, 200, 171, 150, 125, 110, 80, 52,
+        155, 135, 125, 110, 77, 60, 155, 135, 120, 105, 95, 55, 37, 34, 31, 27,
+        20, 13
+      ]
+    },
+    {
+      "sn": 14,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Togwajale City Admin",
@@ -542,7 +584,7 @@
       ]
     },
     {
-      "sn": 12,
+      "sn": 15,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Shabeley",
@@ -555,7 +597,7 @@
       ]
     },
     {
-      "sn": 13,
+      "sn": 16,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Harshin",
@@ -568,7 +610,7 @@
       ]
     },
     {
-      "sn": 14,
+      "sn": 17,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Tuliguuleed",
@@ -581,7 +623,7 @@
       ]
     },
     {
-      "sn": 15,
+      "sn": 18,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Buladari",
@@ -594,7 +636,7 @@
       ]
     },
     {
-      "sn": 16,
+      "sn": 19,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Daarimi",
@@ -607,7 +649,7 @@
       ]
     },
     {
-      "sn": 17,
+      "sn": 20,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Biyada",
@@ -620,7 +662,7 @@
       ]
     },
     {
-      "sn": 18,
+      "sn": 21,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Cobasha",
@@ -633,7 +675,7 @@
       ]
     },
     {
-      "sn": 19,
+      "sn": 22,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Maamulka Magaalada Lafaciise",
@@ -647,7 +689,7 @@
       ]
     },
     {
-      "sn": 20,
+      "sn": 23,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Maamulka Magaalada Harta-sheekha",
@@ -661,7 +703,7 @@
       ]
     },
     {
-      "sn": 21,
+      "sn": 24,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Maamulka Magaalada Bariisley",
@@ -675,7 +717,7 @@
       ]
     },
     {
-      "sn": 22,
+      "sn": 25,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Maamulka Magaalada Shabeley",
@@ -688,7 +730,7 @@
       ]
     },
     {
-      "sn": 23,
+      "sn": 26,
       "group": "Group 1",
       "zone": "Faafan",
       "name": "Jigjiga Boarding School",
@@ -701,7 +743,7 @@
       ]
     },
     {
-      "sn": 24,
+      "sn": 27,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Shiniile",
@@ -715,7 +757,7 @@
       ]
     },
     {
-      "sn": 25,
+      "sn": 28,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Ayshaca",
@@ -729,7 +771,7 @@
       ]
     },
     {
-      "sn": 26,
+      "sn": 29,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Ma'ayso",
@@ -743,7 +785,7 @@
       ]
     },
     {
-      "sn": 27,
+      "sn": 30,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Dambal",
@@ -757,7 +799,7 @@
       ]
     },
     {
-      "sn": 28,
+      "sn": 31,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Hadhagala",
@@ -771,7 +813,7 @@
       ]
     },
     {
-      "sn": 29,
+      "sn": 32,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Gablalu",
@@ -784,7 +826,7 @@
       ]
     },
     {
-      "sn": 30,
+      "sn": 33,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Gota/Biki",
@@ -798,7 +840,7 @@
       ]
     },
     {
-      "sn": 31,
+      "sn": 34,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Dhuunyar",
@@ -811,7 +853,7 @@
       ]
     },
     {
-      "sn": 32,
+      "sn": 35,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Daymeed",
@@ -824,7 +866,7 @@
       ]
     },
     {
-      "sn": 33,
+      "sn": 36,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Afdam",
@@ -837,7 +879,7 @@
       ]
     },
     {
-      "sn": 34,
+      "sn": 37,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Erer",
@@ -850,7 +892,7 @@
       ]
     },
     {
-      "sn": 35,
+      "sn": 38,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Maamulka Magaalada Erer",
@@ -863,7 +905,7 @@
       ]
     },
     {
-      "sn": 36,
+      "sn": 39,
       "group": "Group 1",
       "zone": "Siti",
       "name": "Maamulka Magaalada Marmaarsa",
@@ -876,7 +918,7 @@
       ]
     },
     {
-      "sn": 37,
+      "sn": 40,
       "group": "Group 1",
       "zone": "Erer",
       "name": "Xamaro",
@@ -890,7 +932,7 @@
       ]
     },
     {
-      "sn": 38,
+      "sn": 41,
       "group": "Group 1",
       "zone": "Erer",
       "name": "Lagahida",
@@ -904,7 +946,7 @@
       ]
     },
     {
-      "sn": 39,
+      "sn": 42,
       "group": "Group 1",
       "zone": "Erer",
       "name": "Salaxaad",
@@ -918,7 +960,7 @@
       ]
     },
     {
-      "sn": 40,
+      "sn": 43,
       "group": "Group 1",
       "zone": "Erer",
       "name": "Qubi",
@@ -931,7 +973,7 @@
       ]
     },
     {
-      "sn": 41,
+      "sn": 44,
       "group": "Group 1",
       "zone": "Erer",
       "name": "Yaxoob",
@@ -945,7 +987,7 @@
       ]
     },
     {
-      "sn": 42,
+      "sn": 45,
       "group": "Group 1",
       "zone": "Erer",
       "name": "Waangay",
@@ -958,7 +1000,7 @@
       ]
     },
     {
-      "sn": 43,
+      "sn": 46,
       "group": "Group 1",
       "zone": "Erer",
       "name": "Fik",
@@ -971,7 +1013,7 @@
       ]
     },
     {
-      "sn": 44,
+      "sn": 47,
       "group": "Group 1",
       "zone": "Erer",
       "name": "Mayu Muluko",
@@ -984,7 +1026,7 @@
       ]
     },
     {
-      "sn": 45,
+      "sn": 48,
       "group": "Group 1",
       "zone": "Erer",
       "name": "Maamulka Magaalada Fiiq",
@@ -997,7 +1039,7 @@
       ]
     },
     {
-      "sn": 46,
+      "sn": 49,
       "group": "Group 1",
       "zone": "Erer",
       "name": "Fik Boarding School",
@@ -1010,7 +1052,7 @@
       ]
     },
     {
-      "sn": 47,
+      "sn": 50,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Dhagaxbuur",
@@ -1024,7 +1066,7 @@
       ]
     },
     {
-      "sn": 48,
+      "sn": 51,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Dhagaxmadow",
@@ -1038,7 +1080,7 @@
       ]
     },
     {
-      "sn": 49,
+      "sn": 52,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Birqod",
@@ -1052,7 +1094,7 @@
       ]
     },
     {
-      "sn": 50,
+      "sn": 53,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Araarso",
@@ -1066,7 +1108,7 @@
       ]
     },
     {
-      "sn": 51,
+      "sn": 54,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Daroor",
@@ -1080,7 +1122,7 @@
       ]
     },
     {
-      "sn": 52,
+      "sn": 55,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Yoocaale",
@@ -1094,7 +1136,7 @@
       ]
     },
     {
-      "sn": 53,
+      "sn": 56,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Bilcil-Bur",
@@ -1108,7 +1150,7 @@
       ]
     },
     {
-      "sn": 54,
+      "sn": 57,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Dig",
@@ -1122,7 +1164,7 @@
       ]
     },
     {
-      "sn": 55,
+      "sn": 58,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Dh/Bur City",
@@ -1136,7 +1178,7 @@
       ]
     },
     {
-      "sn": 56,
+      "sn": 59,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Aware",
@@ -1149,7 +1191,7 @@
       ]
     },
     {
-      "sn": 57,
+      "sn": 60,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Gashamo",
@@ -1162,7 +1204,7 @@
       ]
     },
     {
-      "sn": 58,
+      "sn": 61,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Gunagado",
@@ -1175,7 +1217,7 @@
       ]
     },
     {
-      "sn": 59,
+      "sn": 62,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Garanuugle",
@@ -1188,7 +1230,7 @@
       ]
     },
     {
-      "sn": 60,
+      "sn": 63,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Maamulka Magaalada Awaare",
@@ -1201,7 +1243,7 @@
       ]
     },
     {
-      "sn": 61,
+      "sn": 64,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Maamulka Magaalada Gaashaamo",
@@ -1214,7 +1256,7 @@
       ]
     },
     {
-      "sn": 62,
+      "sn": 65,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Maamulka Magaalada Gunagado",
@@ -1227,7 +1269,7 @@
       ]
     },
     {
-      "sn": 63,
+      "sn": 66,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Maamulka Magaalada Dhagaxmadow",
@@ -1241,7 +1283,7 @@
       ]
     },
     {
-      "sn": 64,
+      "sn": 67,
       "group": "Group 1",
       "zone": "Jarar",
       "name": "Gashamo Boarding School",
@@ -1254,7 +1296,7 @@
       ]
     },
     {
-      "sn": 65,
+      "sn": 68,
       "group": "Group 1",
       "zone": "Nogob",
       "name": "Celweyne",
@@ -1268,7 +1310,7 @@
       ]
     },
     {
-      "sn": 66,
+      "sn": 69,
       "group": "Group 1",
       "zone": "Nogob",
       "name": "Dhuxun",
@@ -1282,7 +1324,7 @@
       ]
     },
     {
-      "sn": 67,
+      "sn": 70,
       "group": "Group 1",
       "zone": "Nogob",
       "name": "Xaraarey",
@@ -1296,7 +1338,7 @@
       ]
     },
     {
-      "sn": 68,
+      "sn": 71,
       "group": "Group 1",
       "zone": "Nogob",
       "name": "Cayuun",
@@ -1309,7 +1351,7 @@
       ]
     },
     {
-      "sn": 69,
+      "sn": 72,
       "group": "Group 1",
       "zone": "Nogob",
       "name": "Illo/Horshagax",
@@ -1323,7 +1365,7 @@
       ]
     },
     {
-      "sn": 70,
+      "sn": 73,
       "group": "Group 1",
       "zone": "Nogob",
       "name": "Garbo",
@@ -1336,7 +1378,7 @@
       ]
     },
     {
-      "sn": 71,
+      "sn": 74,
       "group": "Group 1",
       "zone": "Nogob",
       "name": "Sagag",
@@ -1349,7 +1391,7 @@
       ]
     },
     {
-      "sn": 72,
+      "sn": 75,
       "group": "Group 1",
       "zone": "Nogob",
       "name": "Maamulka Magaalada Garbo",
@@ -1362,7 +1404,7 @@
       ]
     },
     {
-      "sn": 73,
+      "sn": 76,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Warder",
@@ -1376,21 +1418,48 @@
       ]
     },
     {
-      "sn": 74,
+      "sn": 77,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Bookh",
-      "category": "Existing · Refugee · ETOL targeted",
+      "category": "Existing · Refugee · ETOL targeted · host schools, to district/city store",
       "schools": 20.15,
       "q": [
-        830, 570, 930, 880, 740, 1030, 350, 370, 690, 780, 850, 1290, 530, 400,
-        200, 370, 1120, 1190, 130, 470, 3260, 2800, 2540, 2190, 1510, 1160, 390,
-        340, 250, 165, 490, 430, 390, 340, 245, 185, 490, 420, 390, 340, 300,
-        170, 120, 107, 97, 85, 63, 43
+        415, 285, 466, 441, 371, 516, 176, 186, 346, 391, 426, 646, 266, 201,
+        101, 186, 561, 596, 66, 236, 1631, 1401, 1271, 1096, 756, 581, 196, 171,
+        126, 83, 246, 216, 196, 171, 124, 94, 246, 211, 196, 171, 151, 86, 61,
+        55, 49, 44, 32, 22
       ]
     },
     {
-      "sn": 75,
+      "sn": 78,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Galxamur Primary School",
+      "category": "Refugee school · delivered on site · host: Bookh",
+      "schools": null,
+      "q": [
+        0, 0, 14, 12, 11, 18, 6, 11, 10, 11, 12, 22, 10, 12, 3, 5, 16, 21, 2,
+        14, 50, 39, 38, 38, 29, 36, 5, 6, 4, 5, 7, 6, 5, 6, 4, 5, 7, 5, 5, 6, 5,
+        5, 1, 1, 1, 1, 1, 1
+      ]
+    },
+    {
+      "sn": 79,
+      "group": "Group 2",
+      "zone": "Doolo",
+      "name": "Bookh Refugee Schools",
+      "category": "Refugee school · delivered on site · host: Bookh",
+      "schools": null,
+      "q": [
+        415, 285, 450, 427, 358, 496, 168, 173, 334, 378, 412, 622, 254, 187,
+        96, 179, 543, 573, 62, 220, 1579, 1360, 1231, 1056, 725, 543, 189, 163,
+        120, 77, 237, 208, 189, 163, 117, 86, 237, 204, 189, 163, 144, 79, 58,
+        51, 47, 40, 30, 20
+      ]
+    },
+    {
+      "sn": 80,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Daratoole",
@@ -1403,7 +1472,7 @@
       ]
     },
     {
-      "sn": 76,
+      "sn": 81,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Lahel-Yucub",
@@ -1416,7 +1485,7 @@
       ]
     },
     {
-      "sn": 77,
+      "sn": 82,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Galxamur",
@@ -1430,7 +1499,7 @@
       ]
     },
     {
-      "sn": 78,
+      "sn": 83,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Dannood",
@@ -1443,7 +1512,7 @@
       ]
     },
     {
-      "sn": 79,
+      "sn": 84,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Geladin",
@@ -1456,7 +1525,7 @@
       ]
     },
     {
-      "sn": 80,
+      "sn": 85,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Duuban",
@@ -1469,7 +1538,7 @@
       ]
     },
     {
-      "sn": 81,
+      "sn": 86,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Shaxda Buuhoodle",
@@ -1482,7 +1551,7 @@
       ]
     },
     {
-      "sn": 82,
+      "sn": 87,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Maamulka Magaalada Wardheer",
@@ -1496,7 +1565,7 @@
       ]
     },
     {
-      "sn": 83,
+      "sn": 88,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Maamulka Magaalada Galaadi",
@@ -1509,7 +1578,7 @@
       ]
     },
     {
-      "sn": 84,
+      "sn": 89,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Maamulka Magaalada Mirqaaan",
@@ -1523,7 +1592,7 @@
       ]
     },
     {
-      "sn": 85,
+      "sn": 90,
       "group": "Group 2",
       "zone": "Doolo",
       "name": "Maamulka Magaalada Yucub",
@@ -1536,7 +1605,7 @@
       ]
     },
     {
-      "sn": 86,
+      "sn": 91,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Qabri-Dahar",
@@ -1550,7 +1619,7 @@
       ]
     },
     {
-      "sn": 87,
+      "sn": 92,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Dhooboweyn",
@@ -1564,7 +1633,7 @@
       ]
     },
     {
-      "sn": 88,
+      "sn": 93,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Marsin",
@@ -1578,7 +1647,7 @@
       ]
     },
     {
-      "sn": 89,
+      "sn": 94,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Boodalay",
@@ -1592,7 +1661,7 @@
       ]
     },
     {
-      "sn": 90,
+      "sn": 95,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Higlooley",
@@ -1606,7 +1675,7 @@
       ]
     },
     {
-      "sn": 91,
+      "sn": 96,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Laasdhankeyr",
@@ -1620,7 +1689,7 @@
       ]
     },
     {
-      "sn": 92,
+      "sn": 97,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Goglo",
@@ -1633,7 +1702,7 @@
       ]
     },
     {
-      "sn": 93,
+      "sn": 98,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Ceel Ogaden",
@@ -1647,7 +1716,7 @@
       ]
     },
     {
-      "sn": 94,
+      "sn": 99,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "K/Dahar City Admin",
@@ -1661,7 +1730,7 @@
       ]
     },
     {
-      "sn": 95,
+      "sn": 100,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Sheygoosh",
@@ -1674,7 +1743,7 @@
       ]
     },
     {
-      "sn": 96,
+      "sn": 101,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Shilabo",
@@ -1687,7 +1756,7 @@
       ]
     },
     {
-      "sn": 97,
+      "sn": 102,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Caleen",
@@ -1700,7 +1769,7 @@
       ]
     },
     {
-      "sn": 98,
+      "sn": 103,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Maamulka Magaalada Shilaabo",
@@ -1713,7 +1782,7 @@
       ]
     },
     {
-      "sn": 99,
+      "sn": 104,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Maamulka Magaalada Sheygoosh",
@@ -1726,7 +1795,7 @@
       ]
     },
     {
-      "sn": 100,
+      "sn": 105,
       "group": "Group 2",
       "zone": "Qoraxey",
       "name": "Sheygosh Boarding School",
@@ -1739,7 +1808,7 @@
       ]
     },
     {
-      "sn": 101,
+      "sn": 106,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Godey worede",
@@ -1753,7 +1822,7 @@
       ]
     },
     {
-      "sn": 102,
+      "sn": 107,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Cadaadley",
@@ -1767,7 +1836,7 @@
       ]
     },
     {
-      "sn": 103,
+      "sn": 108,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Qalafo",
@@ -1780,7 +1849,7 @@
       ]
     },
     {
-      "sn": 104,
+      "sn": 109,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Mustaxiil",
@@ -1794,7 +1863,7 @@
       ]
     },
     {
-      "sn": 105,
+      "sn": 110,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Imay Bari (East Imay)",
@@ -1808,7 +1877,7 @@
       ]
     },
     {
-      "sn": 106,
+      "sn": 111,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Feer-feer",
@@ -1822,7 +1891,7 @@
       ]
     },
     {
-      "sn": 107,
+      "sn": 112,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Eleele",
@@ -1836,7 +1905,7 @@
       ]
     },
     {
-      "sn": 108,
+      "sn": 113,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Godey City Admin",
@@ -1850,7 +1919,7 @@
       ]
     },
     {
-      "sn": 109,
+      "sn": 114,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Dhanan",
@@ -1863,7 +1932,7 @@
       ]
     },
     {
-      "sn": 110,
+      "sn": 115,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Beercaano",
@@ -1876,7 +1945,7 @@
       ]
     },
     {
-      "sn": 111,
+      "sn": 116,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Abaqorow",
@@ -1889,7 +1958,7 @@
       ]
     },
     {
-      "sn": 112,
+      "sn": 117,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Bayaxaaw",
@@ -1902,7 +1971,7 @@
       ]
     },
     {
-      "sn": 113,
+      "sn": 118,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Ceel-Barde//God-dheere",
@@ -1915,7 +1984,7 @@
       ]
     },
     {
-      "sn": 114,
+      "sn": 119,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Burqayar",
@@ -1928,7 +1997,7 @@
       ]
     },
     {
-      "sn": 115,
+      "sn": 120,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Maamulka Magaalada Qalaafo",
@@ -1942,7 +2011,7 @@
       ]
     },
     {
-      "sn": 116,
+      "sn": 121,
       "group": "Group 2",
       "zone": "Shabeelle",
       "name": "Maamulka Magaalada Dhanaan",
@@ -1955,7 +2024,7 @@
       ]
     },
     {
-      "sn": 117,
+      "sn": 122,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Ceelkari",
@@ -1969,7 +2038,7 @@
       ]
     },
     {
-      "sn": 118,
+      "sn": 123,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Baarey",
@@ -1983,7 +2052,7 @@
       ]
     },
     {
-      "sn": 119,
+      "sn": 124,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Imay Galbeed (West Imay)",
@@ -1997,7 +2066,7 @@
       ]
     },
     {
-      "sn": 120,
+      "sn": 125,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Dollo-Bay",
@@ -2011,7 +2080,7 @@
       ]
     },
     {
-      "sn": 121,
+      "sn": 126,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Raaso",
@@ -2025,7 +2094,7 @@
       ]
     },
     {
-      "sn": 122,
+      "sn": 127,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Gog-god",
@@ -2039,7 +2108,7 @@
       ]
     },
     {
-      "sn": 123,
+      "sn": 128,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Qooxle",
@@ -2053,7 +2122,7 @@
       ]
     },
     {
-      "sn": 124,
+      "sn": 129,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Hargeelle",
@@ -2066,7 +2135,7 @@
       ]
     },
     {
-      "sn": 125,
+      "sn": 130,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Jarreti",
@@ -2079,7 +2148,7 @@
       ]
     },
     {
-      "sn": 126,
+      "sn": 131,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Shaakiso",
@@ -2092,7 +2161,7 @@
       ]
     },
     {
-      "sn": 127,
+      "sn": 132,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Maamulka Magaalada Hargeele",
@@ -2105,7 +2174,7 @@
       ]
     },
     {
-      "sn": 128,
+      "sn": 133,
       "group": "Group 2",
       "zone": "Afdheer",
       "name": "Maamulka Magaalada Raaso",
@@ -2119,7 +2188,7 @@
       ]
     },
     {
-      "sn": 129,
+      "sn": 134,
       "group": "Group 2",
       "zone": "Liibaan",
       "name": "Filtu",
@@ -2133,21 +2202,99 @@
       ]
     },
     {
-      "sn": 130,
+      "sn": 135,
       "group": "Group 2",
       "zone": "Liibaan",
       "name": "Dollo-Cado",
-      "category": "Existing · Refugee · ETOL targeted",
+      "category": "Existing · Refugee · ETOL targeted · host schools, to district/city store",
       "schools": 24.05,
       "q": [
-        1240, 850, 1400, 1330, 1110, 1590, 530, 550, 1030, 1180, 1280, 1940,
-        800, 610, 310, 570, 1740, 1840, 205, 730, 5030, 4320, 3920, 3380, 2340,
-        1800, 610, 530, 385, 255, 770, 660, 600, 530, 385, 290, 760, 660, 600,
-        520, 470, 265, 190, 165, 150, 131, 97, 66
+        1240, 850, 703, 668, 557, 797, 268, 280, 518, 592, 643, 1114, 403, 308,
+        158, 288, 873, 1014, 106, 368, 3783, 3158, 2868, 2554, 1746, 1249, 309,
+        268, 196, 130, 388, 333, 303, 268, 196, 148, 383, 333, 303, 262, 237,
+        136, 97, 86, 79, 69, 51, 35
       ]
     },
     {
-      "sn": 131,
+      "sn": 136,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Hiloweyn School 1",
+      "category": "Refugee school · delivered on site · host: Dollo-Cado",
+      "schools": null,
+      "q": [
+        0, 0, 156, 120, 118, 200, 76, 83, 115, 107, 136, 208, 115, 92, 34, 51,
+        185, 208, 29, 110, 279, 211, 224, 208, 171, 167, 64, 66, 55, 38, 86, 59,
+        63, 66, 55, 43, 85, 59, 63, 65, 67, 40, 21, 14, 15, 16, 13, 10
+      ]
+    },
+    {
+      "sn": 137,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Hiloweyn School 2",
+      "category": "Refugee school · delivered on site · host: Dollo-Cado",
+      "schools": null,
+      "q": [
+        0, 0, 104, 93, 87, 94, 38, 29, 76, 83, 100, 98, 57, 33, 23, 40, 137, 98,
+        14, 39, 186, 164, 166, 98, 86, 60, 48, 31, 27, 13, 57, 46, 47, 31, 27,
+        15, 56, 46, 47, 30, 34, 14, 14, 11, 11, 7, 7, 3
+      ]
+    },
+    {
+      "sn": 138,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Hiloweyn School 3",
+      "category": "Refugee school · delivered on site · host: Dollo-Cado",
+      "schools": null,
+      "q": [
+        0, 0, 96, 76, 65, 102, 40, 34, 71, 67, 75, 106, 61, 38, 21, 32, 102,
+        106, 15, 46, 172, 133, 124, 106, 91, 70, 35, 34, 29, 16, 53, 37, 35, 34,
+        29, 18, 52, 37, 35, 33, 36, 16, 13, 9, 8, 8, 7, 4
+      ]
+    },
+    {
+      "sn": 139,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Buur Aaminow School 1",
+      "category": "Refugee school · delivered on site · host: Dollo-Cado",
+      "schools": null,
+      "q": [
+        0, 0, 168, 173, 125, 134, 33, 60, 123, 153, 144, 140, 50, 67, 37, 74,
+        195, 140, 12, 80, 300, 303, 237, 140, 75, 122, 68, 44, 24, 28, 92, 86,
+        67, 44, 24, 32, 91, 86, 67, 44, 29, 29, 22, 21, 16, 11, 6, 7
+      ]
+    },
+    {
+      "sn": 140,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Buur Aaminow School 2",
+      "category": "Refugee school · delivered on site · host: Dollo-Cado",
+      "schools": null,
+      "q": [
+        0, 0, 61, 77, 74, 119, 33, 30, 45, 69, 85, 124, 51, 34, 13, 33, 116,
+        124, 13, 41, 110, 136, 141, 124, 76, 62, 40, 39, 24, 14, 33, 38, 40, 39,
+        24, 16, 33, 38, 40, 39, 30, 14, 8, 9, 10, 9, 6, 3
+      ]
+    },
+    {
+      "sn": 141,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Buur Aaminow School 3",
+      "category": "Refugee school · delivered on site · host: Dollo-Cado",
+      "schools": null,
+      "q": [
+        0, 0, 112, 123, 84, 144, 42, 34, 82, 109, 97, 150, 63, 38, 24, 52, 132,
+        150, 16, 46, 200, 215, 160, 150, 95, 70, 46, 48, 30, 16, 61, 61, 45, 48,
+        30, 18, 60, 61, 45, 47, 37, 16, 15, 15, 11, 11, 7, 4
+      ]
+    },
+    {
+      "sn": 142,
       "group": "Group 2",
       "zone": "Liibaan",
       "name": "Dheka suftu",
@@ -2161,7 +2308,7 @@
       ]
     },
     {
-      "sn": 132,
+      "sn": 143,
       "group": "Group 2",
       "zone": "Liibaan",
       "name": "Qarsadula",
@@ -2175,7 +2322,7 @@
       ]
     },
     {
-      "sn": 133,
+      "sn": 144,
       "group": "Group 2",
       "zone": "Liibaan",
       "name": "G/Baqaqsa",
@@ -2189,7 +2336,7 @@
       ]
     },
     {
-      "sn": 134,
+      "sn": 145,
       "group": "Group 2",
       "zone": "Liibaan",
       "name": "G/Dhamoole",
@@ -2203,21 +2350,60 @@
       ]
     },
     {
-      "sn": 135,
+      "sn": 146,
       "group": "Group 2",
       "zone": "Liibaan",
       "name": "Boqol Maayo",
-      "category": "Existing · Refugee · ETOL targeted",
+      "category": "Existing · Refugee · ETOL targeted · host schools, to district/city store",
       "schools": 16,
       "q": [
-        780, 530, 870, 830, 690, 990, 330, 340, 650, 730, 800, 1210, 500, 380,
-        190, 360, 1080, 1140, 125, 450, 3130, 2680, 2430, 2100, 1450, 1120, 370,
-        330, 240, 160, 470, 410, 370, 330, 235, 180, 470, 410, 370, 320, 290,
-        165, 115, 102, 93, 81, 60, 41
+        780, 530, 436, 509, 384, 686, 167, 172, 327, 409, 494, 906, 251, 192,
+        97, 182, 774, 836, 64, 233, 2612, 2359, 2124, 1796, 1184, 903, 186, 166,
+        122, 82, 236, 206, 186, 166, 118, 92, 236, 206, 186, 161, 147, 84, 58,
+        53, 48, 42, 31, 21
       ]
     },
     {
-      "sn": 136,
+      "sn": 147,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Boqolmaayo School 1",
+      "category": "Refugee school · delivered on site · host: Boqol Maayo",
+      "schools": null,
+      "q": [
+        0, 0, 159, 86, 94, 117, 57, 69, 119, 86, 94, 117, 87, 77, 34, 48, 94,
+        117, 21, 89, 190, 86, 94, 117, 93, 89, 56, 63, 41, 32, 86, 54, 56, 63,
+        41, 36, 86, 54, 56, 61, 50, 33, 21, 13, 14, 15, 10, 8
+      ]
+    },
+    {
+      "sn": 148,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Boqolmaayo School 2",
+      "category": "Refugee school · delivered on site · host: Boqol Maayo",
+      "schools": null,
+      "q": [
+        0, 0, 131, 105, 96, 80, 56, 66, 97, 105, 96, 80, 85, 74, 28, 58, 96, 80,
+        21, 85, 156, 105, 96, 80, 91, 85, 58, 43, 41, 31, 70, 67, 58, 43, 40,
+        35, 70, 67, 58, 42, 49, 32, 17, 16, 14, 10, 10, 8
+      ]
+    },
+    {
+      "sn": 149,
+      "group": "Group 2",
+      "zone": "Liibaan",
+      "name": "Koobe School 5",
+      "category": "Refugee school · delivered on site · host: Boqol Maayo",
+      "schools": null,
+      "q": [
+        0, 0, 144, 130, 116, 107, 50, 33, 107, 130, 116, 107, 77, 37, 31, 72,
+        116, 107, 19, 43, 172, 130, 116, 107, 82, 43, 70, 58, 36, 15, 78, 83,
+        70, 58, 36, 17, 78, 83, 70, 56, 44, 16, 19, 20, 17, 14, 9, 4
+      ]
+    },
+    {
+      "sn": 150,
       "group": "Group 2",
       "zone": "Liibaan",
       "name": "Xagar Moqor",
@@ -2230,7 +2416,7 @@
       ]
     },
     {
-      "sn": 137,
+      "sn": 151,
       "group": "Group 2",
       "zone": "Liibaan",
       "name": "Maamulka Magaalada Fiiltu",
@@ -2243,7 +2429,7 @@
       ]
     },
     {
-      "sn": 138,
+      "sn": 152,
       "group": "Group 2",
       "zone": "Liibaan",
       "name": "Maamulka Magaalada Doolo-Cado",
@@ -2257,7 +2443,7 @@
       ]
     },
     {
-      "sn": 139,
+      "sn": 153,
       "group": "Group 2",
       "zone": "Daawa",
       "name": "Mubarak",
@@ -2271,7 +2457,7 @@
       ]
     },
     {
-      "sn": 140,
+      "sn": 154,
       "group": "Group 2",
       "zone": "Daawa",
       "name": "Hudhat",
@@ -2285,7 +2471,7 @@
       ]
     },
     {
-      "sn": 141,
+      "sn": 155,
       "group": "Group 2",
       "zone": "Daawa",
       "name": "Moyale",
@@ -2299,7 +2485,7 @@
       ]
     },
     {
-      "sn": 142,
+      "sn": 156,
       "group": "Group 2",
       "zone": "Daawa",
       "name": "Qadaadumo",
@@ -2313,7 +2499,7 @@
       ]
     },
     {
-      "sn": 143,
+      "sn": 157,
       "group": "Group 2",
       "zone": "Daawa",
       "name": "Bacaad-Weyne",
@@ -2326,7 +2512,7 @@
       ]
     },
     {
-      "sn": 144,
+      "sn": 158,
       "group": "Group 2",
       "zone": "Daawa",
       "name": "Maamulka Magaalada Mooyaale",

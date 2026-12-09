@@ -455,14 +455,26 @@ export class DistributionService {
       const created: DistributionConsignment[] = [];
 
       for (const load of loads) {
-        const previous = await consignmentsRepo.count({
-          where: { planId, recipientId: load.recipient.id },
-        });
+        // The number carries the recipient's serial, and a corrected plan may
+        // renumber the serials (refugee schools were slotted in under their
+        // hosts). A number an earlier note already holds is stepped past
+        // rather than refused.
+        let sequence =
+          (await consignmentsRepo.count({
+            where: { planId, recipientId: load.recipient.id },
+          })) + 1;
+        const numberFor = (n: number) =>
+          `DN-${planId}-${String(load.recipient.serialNo).padStart(3, '0')}-${n}`;
+        while (
+          await consignmentsRepo.count({
+            where: { consignmentNumber: numberFor(sequence) },
+          })
+        ) {
+          sequence += 1;
+        }
         const consignment = await consignmentsRepo.save(
           consignmentsRepo.create({
-            consignmentNumber: `DN-${planId}-${String(
-              load.recipient.serialNo,
-            ).padStart(3, '0')}-${previous + 1}`,
+            consignmentNumber: numberFor(sequence),
             planId,
             recipientId: load.recipient.id,
             branchId,
