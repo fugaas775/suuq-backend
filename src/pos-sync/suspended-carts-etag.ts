@@ -17,9 +17,19 @@ export function suspendedCartsListEtag(input: {
   latest: Date | string | number | null | undefined;
   page: number;
   perPage: number;
+  /**
+   * Set only when the scope holds a pupil's National ID FAN: the office is
+   * served the number and everyone else its mask, so the two are different
+   * documents and one's tag must never answer "not modified" to the other
+   * (a shared tablet: the office signs out, a teacher signs in). Absent, the
+   * tag is exactly what it always was.
+   */
+  viewer?: 'full' | 'masked' | null;
 }): string {
   const count = Number(input.count ?? 0) || 0;
-  return `W/"sc-${count}-${toMillis(input.latest)}-${input.page}-${input.perPage}"`;
+  const viewer =
+    input.viewer === 'full' ? '-f' : input.viewer === 'masked' ? '-m' : '';
+  return `W/"sc-${count}-${toMillis(input.latest)}-${input.page}-${input.perPage}${viewer}"`;
 }
 
 function toMillis(value: Date | string | number | null | undefined): number {

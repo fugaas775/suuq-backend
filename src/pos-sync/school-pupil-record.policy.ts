@@ -1,4 +1,8 @@
 import { isSchoolOwner } from '../school/school-branch-owner.util';
+import {
+  normalizeNationalIdFan,
+  normalizeNationalStudentNo,
+} from './school-pupil-identity.policy';
 /**
  * A pupil's own record is the office's — not the fee desk's.
  *
@@ -33,11 +37,17 @@ export const PUPIL_RECORD_FIELDS = [
   'schoolScholarshipAmount',
   'schoolScholarshipReason',
   'schoolStatus',
+  // Who the pupil is to the state — see school-pupil-identity.policy.
+  'schoolNationalStudentNo',
+  'schoolNationalIdFan',
+  'schoolSex',
+  'schoolBirthDate',
+  'schoolBirthYear',
 ] as const;
 
 const NUMERIC = new Set(['schoolScholarshipRate', 'schoolScholarshipAmount']);
-const DATE_ONLY = new Set(['hotelCheckInAt']);
-const FOLDED = new Set(['schoolBillingCycle', 'schoolStatus']);
+const DATE_ONLY = new Set(['hotelCheckInAt', 'schoolBirthDate']);
+const FOLDED = new Set(['schoolBillingCycle', 'schoolStatus', 'schoolSex']);
 
 type Snapshot = Record<string, unknown>;
 
@@ -51,6 +61,19 @@ function norm(field: string, value: unknown): string {
       : '';
   }
   if (typeof value === 'object') return JSON.stringify(value);
+  // The identity numbers in their one spelling, so the same number re-sent
+  // with a space or in lower case is not a change. A value with nothing of
+  // its kind in it falls through and compares as the text it is.
+  if (field === 'schoolNationalStudentNo')
+    return normalizeNationalStudentNo(value);
+  if (field === 'schoolNationalIdFan') {
+    const digits = normalizeNationalIdFan(value);
+    if (digits) return digits;
+  }
+  if (field === 'schoolBirthYear') {
+    const year = String(value).trim();
+    if (/^\d+(\.0+)?$/.test(year)) return String(Math.trunc(Number(year)));
+  }
   let text = String(value).trim().replace(/\s+/g, ' ');
   if (DATE_ONLY.has(field)) text = text.slice(0, 10);
   if (FOLDED.has(field)) text = text.toUpperCase();
@@ -185,6 +208,11 @@ const FIELD_WORDS: Record<string, string> = {
   schoolScholarshipAmount: 'scholarship',
   schoolScholarshipReason: 'scholarship',
   schoolStatus: 'status',
+  schoolNationalStudentNo: 'national student number',
+  schoolNationalIdFan: 'National ID number',
+  schoolSex: 'sex',
+  schoolBirthDate: 'date of birth',
+  schoolBirthYear: 'date of birth',
   scholarship: 'scholarship',
 };
 

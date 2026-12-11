@@ -196,9 +196,16 @@ describe('PosRegisterService.discardSuspendedCart (own carts only)', () => {
 
 describe('PosRegisterController.discardSuspendedCart', () => {
   const call = (grant: unknown) => {
-    const service = { discardSuspendedCart: jest.fn() };
+    const service = {
+      discardSuspendedCart: jest.fn(),
+      // The answer passes through the FAN mask on its way out (see
+      // PosRegisterService.pupilIdentityFor); nothing here carries one.
+      pupilIdentityFor: jest.fn(
+        async (_b: unknown, _a: unknown, p: unknown) => p,
+      ),
+    };
     const controller = new PosRegisterController(service as any);
-    controller.discardSuspendedCart(
+    void controller.discardSuspendedCart(
       5,
       { branchId: 9 },
       {
@@ -662,9 +669,14 @@ describe('PosRegisterService.updateSuspendedCart (limited writers)', () => {
 
 describe('PosRegisterController.updateSuspendedCart', () => {
   const call = (grant: unknown) => {
-    const service = { updateSuspendedCart: jest.fn() };
+    const service = {
+      updateSuspendedCart: jest.fn(),
+      pupilIdentityFor: jest.fn(
+        async (_b: unknown, _a: unknown, p: unknown) => p,
+      ),
+    };
     const controller = new PosRegisterController(service as any);
-    controller.updateSuspendedCart(
+    void controller.updateSuspendedCart(
       5,
       { branchId: 9 },
       {

@@ -182,6 +182,28 @@ describe('school-guardian.util', () => {
     expect(view.total).toBe(2500);
   });
 
+  it('keeps the pupil’s state identity — FAN, student number, sex, birth — out of the family’s copy', () => {
+    const view = guardianFolioView(
+      pupil({
+        schoolNationalStudentNo: 'STU124796195',
+        schoolNationalIdFan: '6304298217087136',
+        schoolSex: 'F',
+        schoolBirthDate: '2015-03-04',
+        schoolBirthYear: 2015,
+      }),
+    );
+    for (const k of [
+      'schoolNationalStudentNo',
+      'schoolNationalIdFan',
+      'schoolSex',
+      'schoolBirthDate',
+      'schoolBirthYear',
+    ])
+      expect(view.cartSnapshot).not.toHaveProperty(k);
+    expect(JSON.stringify(view)).not.toContain('6304298217087136');
+    expect(view.cartSnapshot.hotelGuestName).toBe('Faadumo Cali');
+  });
+
   it('strips the actor stamps INSIDE the record too — the cashier on a refund — and keeps the teacher on a report', () => {
     const view = guardianFolioView(
       pupil({

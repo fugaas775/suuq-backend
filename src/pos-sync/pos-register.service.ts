@@ -41,6 +41,17 @@ import {
   schoolAdmissionNoOf,
   schoolPupilShapeProblem,
 } from './school-roll.policy';
+import {
+  carriesNationalIdFan,
+  fanLastFour,
+  keepOmittedPupilIdentity,
+  maskPupilIdentity,
+  normalizePupilIdentity,
+  pupilIdentityProblem,
+  restoreMaskedFan,
+  schoolNationalIdFanOf,
+  schoolNationalStudentNoOf,
+} from './school-pupil-identity.policy';
 import { ClosePosRegisterSessionDto } from './dto/close-pos-register-session.dto';
 import { CreatePosRegisterSessionDto } from './dto/create-pos-register-session.dto';
 import { CreatePosSuspendedCartDto } from './dto/create-pos-suspended-cart.dto';
@@ -427,6 +438,11 @@ export class PosRegisterService {
     query: ListPosSuspendedCartsQueryDto,
     ifNoneMatch?: string | string[] | null,
     classCodes: string[] | null = null,
+    /**
+     * Who is reading. Only the office is served a pupil's National ID FAN in
+     * full (mayReadPupilIdentity); absent — nobody known — it is masked.
+     */
+    viewer: { id?: number | null; roles?: string[] | null } | null = null,
   ): Promise<{
     etag: string;
     notModified: boolean;
@@ -436,12 +452,31 @@ export class PosRegisterService {
     const version = await this.suspendedCartsScope(query, classCodes)
       .select('COUNT(cart.id)', 'count')
       .addSelect('MAX(cart.updatedAt)', 'latest')
-      .getRawOne<{ count?: string | number; latest?: Date | string | null }>();
+      // How many rows of the scope carry a FAN. Zero on every branch that is
+      // not a school — and then the reader is never looked up and the tag is
+      // the one it always was.
+      .addSelect(
+        `COUNT(cart.id) FILTER (WHERE coalesce(cart."cartSnapshot" ->> 'schoolNationalIdFan', '') <> '')`,
+        'fans',
+      )
+      .getRawOne<{
+        count?: string | number;
+        latest?: Date | string | null;
+        fans?: string | number | null;
+      }>();
+    // The office's page and everyone else's are different documents once a
+    // FAN is on it, so the tag says which one it names: a teacher taking over
+    // the office's tablet is never told the office's copy is still current.
+    const mayReadFans =
+      Number(version?.fans ?? 0) > 0
+        ? await this.mayReadPupilIdentity(query.branchId, viewer)
+        : null;
     const etag = suspendedCartsListEtag({
       count: version?.count ?? 0,
       latest: version?.latest ?? null,
       page,
       perPage,
+      viewer: mayReadFans == null ? null : mayReadFans ? 'full' : 'masked',
     });
     if (etagMatches(ifNoneMatch, etag)) {
       return { etag, notModified: true, page: null };
@@ -449,8 +484,49 @@ export class PosRegisterService {
     return {
       etag,
       notModified: false,
-      page: await this.findSuspendedCarts(query, classCodes),
+      // `mayReadFans` null: no FAN at the version read — one written since is
+      // still judged, on the page itself.
+      page: await this.pupilIdentityFor(
+        query.branchId,
+        viewer,
+        await this.findSuspendedCarts(query, classCodes),
+        mayReadFans,
+      ),
     };
+  }
+
+  /**
+   * May this actor read a pupil's National ID FAN in full? Exactly those who
+   * may edit the whole record — the owner, a platform admin, a MANAGER, the
+   * office (ENROL_STUDENT). The fee desk, the logins desk, a teacher and
+   * anyone unknown are served it masked.
+   */
+  async mayReadPupilIdentity(
+    branchId: number,
+    actor: { id?: number | null; roles?: string[] | null } | null | undefined,
+    em?: EntityManager,
+  ): Promise<boolean> {
+    if (!actor) return false;
+    return (await this.pupilEditScopeOf(branchId, actor, em)) === 'ALL';
+  }
+
+  /**
+   * A folio, or a page of them, as THIS reader is served it — every route
+   * that answers a POS user with a held cart passes its answer through here.
+   * Costs nothing when no FAN is in it, which is every branch but a school.
+   * `known` is a mayReadPupilIdentity answer the caller already holds.
+   */
+  async pupilIdentityFor<T>(
+    branchId: number,
+    actor: { id?: number | null; roles?: string[] | null } | null | undefined,
+    payload: T,
+    known: boolean | null = null,
+    em?: EntityManager,
+  ): Promise<T> {
+    if (!carriesNationalIdFan(payload)) return payload;
+    const full =
+      known ?? (await this.mayReadPupilIdentity(branchId, actor, em));
+    return full ? payload : maskPupilIdentity(payload);
   }
 
   /** One row, any status, only when it sits on `branchId` — see the GET route. */
@@ -521,6 +597,20 @@ export class PosRegisterService {
       if (existing) {
         return this.toSuspendedCartResponse(existing);
       }
+    }
+
+    // A masked FAN is a reader's copy, never a number: dropped. And a pupil's
+    // identity fields are stored in their one spelling (the numbers without
+    // spaces, the sex as M / F) — see school-pupil-identity.policy.
+    if (dto.cartSnapshot && typeof dto.cartSnapshot === 'object') {
+      let sent = restoreMaskedFan(
+        null,
+        dto.cartSnapshot as Record<string, unknown>,
+      );
+      if (isSchoolPupilFolio({ cartSnapshot: sent })) {
+        sent = normalizePupilIdentity(sent);
+      }
+      dto.cartSnapshot = sent;
     }
 
     // A new pupil on the roll is an enrolment, and enrolling is the office's
@@ -1073,7 +1163,10 @@ export class PosRegisterService {
       throw new ConflictException({
         code: 'FOLIO_PAYMENT_CHANGED',
         message: `Order #${cart.id}: this order's payment changed — refresh and try again.`,
-        details: { current: this.toSuspendedCartResponse(cart) },
+        // A limited writer is never the office: any FAN goes out masked.
+        details: {
+          current: maskPupilIdentity(this.toSuspendedCartResponse(cart)),
+        },
       });
     }
 
@@ -1258,7 +1351,15 @@ export class PosRegisterService {
               code: 'FOLIO_CHANGED',
               message:
                 'This record changed since it was read — it has been reloaded; check it and save again.',
-              details: { current: this.toSuspendedCartResponse(cart) },
+              details: {
+                current: await this.pupilIdentityFor(
+                  cart.branchId,
+                  actor,
+                  this.toSuspendedCartResponse(cart),
+                  null,
+                  em,
+                ),
+              },
             });
           }
         }
@@ -1290,7 +1391,14 @@ export class PosRegisterService {
         // had to create a replacement row and discard the original, churning the id
         // (and with it every folioId reference) on each edit.
         if (dto.cartSnapshot && typeof dto.cartSnapshot === 'object') {
-          let incoming = dto.cartSnapshot as Record<string, unknown>;
+          // A masked FAN is the caller's own copy echoed back — everyone but
+          // the office is served it masked, and the till re-sends the whole
+          // snapshot on a fee save. The stored number is put back before
+          // anything compares the two, whoever the caller is.
+          let incoming = restoreMaskedFan(
+            cart.cartSnapshot as Record<string, unknown> | null,
+            dto.cartSnapshot as Record<string, unknown>,
+          );
 
           // A row that was NOT a pupil and now is one is an enrolment, the
           // same as a create: park an ordinary basket, then PATCH a name and
@@ -1326,6 +1434,13 @@ export class PosRegisterService {
             // through PATCH school/marks and school/marks/reports, which lock
             // this row and merge into it.
             const stored = (cart.cartSnapshot ?? {}) as Record<string, unknown>;
+
+            // An identity field LEFT OUT keeps its stored value, for everyone
+            // (keepOmittedPupilIdentity): a till on an older build rebuilds
+            // the snapshot without them, and the office's save from one would
+            // wipe the pupil's numbers. Only an explicit blank clears one.
+            incoming = keepOmittedPupilIdentity(stored, incoming);
+
             const rest = { ...incoming };
             delete rest.schoolAcademicRecord;
             incoming = Object.prototype.hasOwnProperty.call(
@@ -1367,7 +1482,7 @@ export class PosRegisterService {
               if (touched) {
                 const beyond = deltaBeyondScope(
                   delta,
-                  await this.pupilEditScopeOf(cart, actor, em),
+                  await this.pupilEditScopeOf(cart.branchId, actor, em),
                 );
                 if (beyond.changed.length) {
                   throw new ForbiddenException({
@@ -1387,11 +1502,15 @@ export class PosRegisterService {
           // The same three rules as a create, with this row excused from the
           // collision check: a settle re-saves the pupil's own snapshot, and a
           // pupil cannot collide with themselves.
+          if (isSchoolPupilFolio({ cartSnapshot: incoming })) {
+            incoming = normalizePupilIdentity(incoming);
+          }
           await this.assertSchoolRollAccepts(
             cart.branchId,
             incoming,
             Number(cart.id),
             em,
+            (cart.cartSnapshot ?? {}) as Record<string, unknown>,
           );
           cart.cartSnapshot = incoming;
         }
@@ -1521,7 +1640,7 @@ export class PosRegisterService {
 
   /** ALL for the office, a manager, the owner or a platform admin; GUARDIAN_PHONE for the logins desk — read off the roster. */
   private async pupilEditScopeOf(
-    cart: PosSuspendedCart,
+    branchId: number,
     actor: { id?: number | null; roles?: string[] | null },
     em?: EntityManager,
   ) {
@@ -1530,13 +1649,13 @@ export class PosRegisterService {
       ? em.getRepository(BranchStaffAssignment)
       : this.staffAssignmentsRepository;
     const branch = await branches.findOne({
-      where: { id: cart.branchId },
+      where: { id: branchId },
       select: { id: true, ownerId: true, retailTenantId: true },
     });
     const assignment =
       actor.id != null
         ? await assignments.findOne({
-            where: { branchId: cart.branchId, userId: actor.id },
+            where: { branchId, userId: actor.id },
           })
         : null;
     return pupilEditScope({
@@ -1593,14 +1712,23 @@ export class PosRegisterService {
    *      The refusal names the row it collides with, so the office can open
    *      the child that is already there instead of retyping them.
    *
-   * Only ever reaches the database for a pupil folio carrying an admission
-   * number, so every other format pays nothing for it.
+   * 4. The same for the Ministry's student number and the National ID FAN:
+   *      neither may already be on another live row. The FAN refusal shows
+   *      its last four digits only.
+   * 5. An identity field that is being SET must be well formed
+   *      (`pupilIdentityProblem`); `stored` is the row as it stands, so a
+   *      value already on file is never the thing refused.
+   *
+   * Only ever reaches the database for a pupil folio carrying one of the
+   * three numbers — one query for each it carries — so every other format
+   * pays nothing for it.
    */
   private async assertSchoolRollAccepts(
     branchId: number,
     snapshot: Record<string, unknown>,
     exceptId: number | null,
     em?: EntityManager,
+    stored: Record<string, unknown> | null = null,
   ): Promise<void> {
     const cart = { cartSnapshot: snapshot };
     if (isEmptySchoolBasket(cart)) {
@@ -1611,38 +1739,67 @@ export class PosRegisterService {
     const shape = schoolPupilShapeProblem(cart);
     if (shape) throw new BadRequestException(shape);
 
-    const admissionNo = schoolAdmissionNoOf(cart);
-    if (!admissionNo) return;
+    if (isSchoolPupilFolio(cart) && snapshot.consumerOrder !== true) {
+      const identity = pupilIdentityProblem(stored, snapshot);
+      if (identity) throw new BadRequestException(identity);
+    }
 
     const carts = em
       ? em.getRepository(PosSuspendedCart)
       : this.suspendedCartsRepository;
-    const qb = carts
-      .createQueryBuilder('c')
-      .select(['c.id', 'c.cartSnapshot'])
-      .where('c."branchId" = :branchId', { branchId })
-      .andWhere('c.status = :status', {
-        status: PosSuspendedCartStatus.SUSPENDED,
-      })
-      .andWhere(
-        `upper(coalesce(c."cartSnapshot" ->> 'serviceFormat', '')) = 'SCHOOL'`,
-      )
-      .andWhere(`coalesce(c."cartSnapshot" ->> 'paid', '') <> 'voided'`)
-      .andWhere(
-        `lower(btrim(coalesce(c."cartSnapshot" ->> 'schoolAdmissionNo', ''))) = :admissionNo`,
-        { admissionNo },
-      );
-    if (exceptId != null) {
-      qb.andWhere('c.id <> :exceptId', { exceptId });
-    }
-    const clash = await qb.getOne();
-    if (!clash) return;
+    /** Refuses when `column` already holds `value` on another live row. */
+    const refuseIfOnRoll = async (
+      column: string,
+      param: string,
+      value: string,
+      what: string,
+    ): Promise<void> => {
+      if (!value) return;
+      const qb = carts
+        .createQueryBuilder('c')
+        .select(['c.id', 'c.cartSnapshot'])
+        .where('c."branchId" = :branchId', { branchId })
+        .andWhere('c.status = :status', {
+          status: PosSuspendedCartStatus.SUSPENDED,
+        })
+        .andWhere(
+          `upper(coalesce(c."cartSnapshot" ->> 'serviceFormat', '')) = 'SCHOOL'`,
+        )
+        .andWhere(`coalesce(c."cartSnapshot" ->> 'paid', '') <> 'voided'`)
+        .andWhere(`${column} = :${param}`, { [param]: value });
+      if (exceptId != null) {
+        qb.andWhere('c.id <> :exceptId', { exceptId });
+      }
+      const clash = await qb.getOne();
+      if (!clash) return;
 
-    const theirs = (clash.cartSnapshot ?? {}) as Record<string, unknown>;
-    const name = String(theirs.hotelGuestName ?? '').trim() || 'a pupil';
-    const cls = String(theirs.hotelRoomNumber ?? '').trim();
-    throw new ConflictException(
-      `Admission no. ${String(snapshot.schoolAdmissionNo).trim()} is already on the roll — ${name}${cls ? ` in ${cls}` : ''} (record #${Number(clash.id)}). Open that record instead of enrolling them again.`,
+      const theirs = (clash.cartSnapshot ?? {}) as Record<string, unknown>;
+      const name = String(theirs.hotelGuestName ?? '').trim() || 'a pupil';
+      const cls = String(theirs.hotelRoomNumber ?? '').trim();
+      throw new ConflictException(
+        `${what} is already on the roll — ${name}${cls ? ` in ${cls}` : ''} (record #${Number(clash.id)}). Open that record instead of enrolling them again.`,
+      );
+    };
+
+    await refuseIfOnRoll(
+      `lower(btrim(coalesce(c."cartSnapshot" ->> 'schoolAdmissionNo', '')))`,
+      'admissionNo',
+      schoolAdmissionNoOf(cart),
+      `Admission no. ${String(snapshot.schoolAdmissionNo ?? '').trim()}`,
+    );
+    const studentNo = schoolNationalStudentNoOf(cart);
+    await refuseIfOnRoll(
+      `upper(regexp_replace(coalesce(c."cartSnapshot" ->> 'schoolNationalStudentNo', ''), '\\s', '', 'g'))`,
+      'nationalStudentNo',
+      studentNo,
+      `National student no. ${studentNo}`,
+    );
+    const fan = schoolNationalIdFanOf(cart);
+    await refuseIfOnRoll(
+      `regexp_replace(coalesce(c."cartSnapshot" ->> 'schoolNationalIdFan', ''), '\\D', '', 'g')`,
+      'nationalIdFan',
+      fan,
+      `National ID FAN ending ${fanLastFour(fan)}`,
     );
   }
 

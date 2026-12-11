@@ -3,6 +3,14 @@
  */
 import { canonicalAssessment } from '../school/school-marks.service';
 import { sameSubjectSpelling } from '../school/school-marks.policy';
+import { PUPIL_IDENTITY_FIELDS } from '../pos-sync/school-pupil-identity.policy';
+
+/**
+ * The office's record of who the pupil is to the state — the Ministry's
+ * student number, the National ID FAN, sex and birth. Not the family portal's
+ * to hand out: a parent's or a student's login is a phone number and a PIN.
+ */
+const OFFICE_ONLY_IDENTITY = new Set<string>(PUPIL_IDENTITY_FIELDS);
 
 const text = (v: unknown) => String(v ?? '').trim();
 
@@ -247,6 +255,7 @@ export function guardianFolioView(row: {
   const cartSnapshot: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(snap)) {
     if (isActorStamp(key)) continue;
+    if (OFFICE_ONLY_IDENTITY.has(key)) continue;
     // Marks a home-room teacher entered and the office has not approved yet
     // are the school's working copy, not the family's report card.
     if (key === 'schoolAcademicRecord') {

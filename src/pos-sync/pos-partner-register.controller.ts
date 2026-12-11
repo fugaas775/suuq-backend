@@ -41,6 +41,7 @@ import {
 import { TransitionPosSuspendedCartDto } from './dto/transition-pos-suspended-cart.dto';
 import { PosRegisterSessionStatus } from './entities/pos-register-session.entity';
 import { PosSuspendedCartStatus } from './entities/pos-suspended-cart.entity';
+import { maskPupilIdentity } from './school-pupil-identity.policy';
 import { PosRegisterService } from './pos-register.service';
 
 const PARTNER_REGISTER_UNAUTHORIZED_RESPONSE = {
@@ -279,7 +280,7 @@ export class PosPartnerRegisterController {
       },
     },
   })
-  findSuspendedCarts(
+  async findSuspendedCarts(
     @Query() query: ListPosSuspendedCartsQueryDto,
     @Req() req: any,
   ) {
@@ -288,7 +289,11 @@ export class PosPartnerRegisterController {
       query.branchId,
     );
 
-    return this.posRegisterService.findSuspendedCarts(query);
+    // A partner credential is never the school office: any pupil's National
+    // ID FAN on these four routes goes out masked.
+    return maskPupilIdentity(
+      await this.posRegisterService.findSuspendedCarts(query),
+    );
   }
 
   @Post('partner-suspended-carts')
@@ -352,16 +357,18 @@ export class PosPartnerRegisterController {
       },
     },
   })
-  suspendCart(@Body() dto: CreatePosSuspendedCartDto, @Req() req: any) {
+  async suspendCart(@Body() dto: CreatePosSuspendedCartDto, @Req() req: any) {
     this.partnerCredentialsService.assertCredentialBranchAccess(
       req.partnerCredential,
       dto.branchId,
     );
 
-    return this.posRegisterService.suspendCart(dto, {
-      id: null,
-      email: null,
-    });
+    return maskPupilIdentity(
+      await this.posRegisterService.suspendCart(dto, {
+        id: null,
+        email: null,
+      }),
+    );
   }
 
   @Post('partner-suspended-carts/:id/resume')
@@ -381,7 +388,7 @@ export class PosPartnerRegisterController {
   })
   @ApiUnauthorizedResponse(PARTNER_REGISTER_UNAUTHORIZED_RESPONSE)
   @ApiCreatedResponse({ type: PosSuspendedCartResponseDto })
-  resumeSuspendedCart(
+  async resumeSuspendedCart(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: TransitionPosSuspendedCartDto,
     @Req() req: any,
@@ -391,10 +398,12 @@ export class PosPartnerRegisterController {
       dto.branchId,
     );
 
-    return this.posRegisterService.resumeSuspendedCart(id, dto, {
-      id: null,
-      email: null,
-    });
+    return maskPupilIdentity(
+      await this.posRegisterService.resumeSuspendedCart(id, dto, {
+        id: null,
+        email: null,
+      }),
+    );
   }
 
   @Post('partner-suspended-carts/:id/discard')
@@ -414,7 +423,7 @@ export class PosPartnerRegisterController {
   })
   @ApiUnauthorizedResponse(PARTNER_REGISTER_UNAUTHORIZED_RESPONSE)
   @ApiCreatedResponse({ type: PosSuspendedCartResponseDto })
-  discardSuspendedCart(
+  async discardSuspendedCart(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: TransitionPosSuspendedCartDto,
     @Req() req: any,
@@ -424,9 +433,11 @@ export class PosPartnerRegisterController {
       dto.branchId,
     );
 
-    return this.posRegisterService.discardSuspendedCart(id, dto, {
-      id: null,
-      email: null,
-    });
+    return maskPupilIdentity(
+      await this.posRegisterService.discardSuspendedCart(id, dto, {
+        id: null,
+        email: null,
+      }),
+    );
   }
 }

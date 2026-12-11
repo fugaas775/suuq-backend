@@ -218,6 +218,87 @@ describe('school-pupil-record.policy', () => {
     );
   });
 
+  describe('the identity fields — student number, National ID FAN, sex, birth', () => {
+    const onFile = {
+      ...stored,
+      schoolNationalStudentNo: 'STU124796195',
+      schoolNationalIdFan: '6304298217087136',
+      schoolSex: 'F',
+      schoolBirthDate: '2015-03-04',
+      schoolBirthYear: 2015,
+    };
+
+    it('sees no change in the same values spelled another way', () => {
+      expect(
+        pupilRecordDelta(onFile, {
+          ...onFile,
+          schoolNationalStudentNo: ' stu 1247 96195 ',
+          schoolNationalIdFan: '6304 2982-1708 7136',
+          schoolSex: 'f',
+          schoolBirthDate: '2015-03-04T00:00:00.000Z',
+          schoolBirthYear: '2015',
+        }),
+      ).toEqual({ changed: [], filled: [], dropped: [] });
+    });
+
+    it('counts a different value as changed — the cashier is refused it', () => {
+      expect(
+        changedPupilFields(onFile, {
+          ...onFile,
+          schoolNationalStudentNo: 'STU999999999',
+          schoolNationalIdFan: '1111222233334444',
+          schoolSex: 'M',
+          schoolBirthDate: '2015-03-05',
+          schoolBirthYear: 2014,
+        }),
+      ).toEqual([
+        'schoolNationalStudentNo',
+        'schoolNationalIdFan',
+        'schoolSex',
+        'schoolBirthDate',
+        'schoolBirthYear',
+      ]);
+      // Clearing one is a change too: only the office may.
+      expect(
+        changedPupilFields(onFile, { ...onFile, schoolNationalIdFan: null }),
+      ).toEqual(['schoolNationalIdFan']);
+    });
+
+    it('tells a blank filled in and a field left out apart, as for every pupil field', () => {
+      const { schoolSex, ...withoutSex } = onFile;
+      expect(schoolSex).toBe('F');
+      expect(
+        pupilRecordDelta(
+          { ...onFile, schoolNationalIdFan: '' },
+          { ...withoutSex, schoolNationalIdFan: '6304298217087136' },
+        ),
+      ).toEqual({
+        changed: [],
+        filled: ['schoolNationalIdFan'],
+        dropped: ['schoolSex'],
+      });
+      // A value with no digit in it is still something filled in, not nothing.
+      expect(
+        pupilRecordDelta(stored, { ...stored, schoolNationalIdFan: 'abcd' })
+          .filled,
+      ).toEqual(['schoolNationalIdFan']);
+    });
+
+    it('names them in the school’s words', () => {
+      expect(
+        pupilRecordRefusal([
+          'schoolNationalStudentNo',
+          'schoolNationalIdFan',
+          'schoolSex',
+          'schoolBirthDate',
+          'schoolBirthYear',
+        ]),
+      ).toContain(
+        '(national student number, National ID number, sex, date of birth)',
+      );
+    });
+  });
+
   it('gives the logins desk the guardian phone and nothing else', () => {
     const {
       deltaBeyondScope,

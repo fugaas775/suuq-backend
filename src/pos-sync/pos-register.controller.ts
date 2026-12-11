@@ -75,6 +75,20 @@ const PATCH_ANY_CART_PERMISSIONS = [
   'POST_FEE_CHARGE',
 ] as const;
 
+/**
+ * Who is reading a held cart, for the one thing that depends on it: a pupil's
+ * National ID FAN is served in full only to the office (see
+ * PosRegisterService.mayReadPupilIdentity). No user on the request: nobody
+ * known, and the FAN is masked.
+ */
+function viewerOf(req: any): { id: number | null; roles: string[] } | null {
+  if (req?.user?.id == null) return null;
+  return {
+    id: req.user.id,
+    roles: Array.isArray(req.user.roles) ? req.user.roles : [],
+  };
+}
+
 @ApiTags('POS Register')
 @Controller('pos/v1/register')
 export class PosRegisterController {
@@ -167,6 +181,9 @@ export class PosRegisterController {
       query,
       req?.headers?.['if-none-match'],
       classCodes,
+      // Who is reading decides whether a pupil's National ID FAN is served
+      // in full or masked — and so which of the two pages the tag names.
+      viewerOf(req),
     );
     res.setHeader('ETag', result.etag);
     if (result.notModified) {
@@ -205,12 +222,16 @@ export class PosRegisterController {
     @Query() query: GetPosSuspendedCartQueryDto,
     @Req() req,
   ) {
-    return this.posRegisterService.findSuspendedCartOnBranch(
-      id,
+    return this.posRegisterService.pupilIdentityFor(
       query.branchId,
-      await this.posRegisterService.teacherClassScope(
+      viewerOf(req),
+      await this.posRegisterService.findSuspendedCartOnBranch(
+        id,
         query.branchId,
-        req?.user,
+        await this.posRegisterService.teacherClassScope(
+          query.branchId,
+          req?.user,
+        ),
       ),
     );
   }
@@ -236,13 +257,17 @@ export class PosRegisterController {
   @RequireRetailModules(RetailOsModule.POS_CORE)
   @RetailBranchContext('body.branchId')
   @ApiOkResponse({ type: PosSuspendedCartResponseDto })
-  suspendCart(@Body() dto: CreatePosSuspendedCartDto, @Req() req) {
-    return this.posRegisterService.suspendCart(dto, {
-      id: req.user?.id ?? null,
-      email: req.user?.email ?? null,
-      // Enrolling a pupil is the office's — see suspendCart.
-      roles: Array.isArray(req.user?.roles) ? req.user.roles : [],
-    });
+  async suspendCart(@Body() dto: CreatePosSuspendedCartDto, @Req() req) {
+    return this.posRegisterService.pupilIdentityFor(
+      dto.branchId,
+      viewerOf(req),
+      await this.posRegisterService.suspendCart(dto, {
+        id: req.user?.id ?? null,
+        email: req.user?.email ?? null,
+        // Enrolling a pupil is the office's — see suspendCart.
+        roles: Array.isArray(req.user?.roles) ? req.user.roles : [],
+      }),
+    );
   }
 
   @Patch('suspended-carts/:id')
@@ -300,23 +325,30 @@ export class PosRegisterController {
   // something that is not a pupil (another format, or no name) is the first
   // half of a withdrawal, and it needs the withdrawer's right — see
   // PosRegisterService.updateSuspendedCart.
-  updateSuspendedCart(
+  async updateSuspendedCart(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdatePosSuspendedCartDto,
     @Req() req,
   ) {
-    return this.posRegisterService.updateSuspendedCart(id, dto, {
-      id: req.user?.id ?? null,
-      email: req.user?.email ?? null,
-      // A platform admin edits a pupil's record like the owner (see
-      // school-pupil-record.policy); the roles are how the service knows.
-      roles: Array.isArray(req.user?.roles) ? req.user.roles : [],
-      limitedWriter: grantedOnlyLowTier(req, PATCH_ANY_CART_PERMISSIONS)
-        ? {
-            mayMarkKitchen: grantedPermission(req, 'MARK_KITCHEN_TICKET_READY'),
-          }
-        : null,
-    });
+    return this.posRegisterService.pupilIdentityFor(
+      dto.branchId,
+      viewerOf(req),
+      await this.posRegisterService.updateSuspendedCart(id, dto, {
+        id: req.user?.id ?? null,
+        email: req.user?.email ?? null,
+        // A platform admin edits a pupil's record like the owner (see
+        // school-pupil-record.policy); the roles are how the service knows.
+        roles: Array.isArray(req.user?.roles) ? req.user.roles : [],
+        limitedWriter: grantedOnlyLowTier(req, PATCH_ANY_CART_PERMISSIONS)
+          ? {
+              mayMarkKitchen: grantedPermission(
+                req,
+                'MARK_KITCHEN_TICKET_READY',
+              ),
+            }
+          : null,
+      }),
+    );
   }
 
   @Post('suspended-carts/:id/resume')
@@ -336,15 +368,19 @@ export class PosRegisterController {
   @RequireRetailModules(RetailOsModule.POS_CORE)
   @RetailBranchContext('body.branchId')
   @ApiOkResponse({ type: PosSuspendedCartResponseDto })
-  resumeSuspendedCart(
+  async resumeSuspendedCart(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: TransitionPosSuspendedCartDto,
     @Req() req,
   ) {
-    return this.posRegisterService.resumeSuspendedCart(id, dto, {
-      id: req.user?.id ?? null,
-      email: req.user?.email ?? null,
-    });
+    return this.posRegisterService.pupilIdentityFor(
+      dto.branchId,
+      viewerOf(req),
+      await this.posRegisterService.resumeSuspendedCart(id, dto, {
+        id: req.user?.id ?? null,
+        email: req.user?.email ?? null,
+      }),
+    );
   }
 
   @Post('suspended-carts/:id/ack-kitchen-cancellations')
@@ -359,11 +395,16 @@ export class PosRegisterController {
   @RequireRetailModules(RetailOsModule.POS_CORE)
   @RetailBranchContext('body.branchId')
   @ApiOkResponse({ type: PosSuspendedCartResponseDto })
-  ackKitchenCancellations(
+  async ackKitchenCancellations(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: TransitionPosSuspendedCartDto,
+    @Req() req,
   ) {
-    return this.posRegisterService.ackKitchenCancellations(id, dto);
+    return this.posRegisterService.pupilIdentityFor(
+      dto.branchId,
+      viewerOf(req),
+      await this.posRegisterService.ackKitchenCancellations(id, dto),
+    );
   }
 
   @Post('suspended-carts/:id/discard')
@@ -382,15 +423,19 @@ export class PosRegisterController {
   @RequireRetailModules(RetailOsModule.POS_CORE)
   @RetailBranchContext('body.branchId')
   @ApiOkResponse({ type: PosSuspendedCartResponseDto })
-  discardSuspendedCart(
+  async discardSuspendedCart(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: TransitionPosSuspendedCartDto,
     @Req() req,
   ) {
-    return this.posRegisterService.discardSuspendedCart(id, dto, {
-      id: req.user?.id ?? null,
-      email: req.user?.email ?? null,
-      ownCartsOnly: grantedOnlyLowTier(req, DISCARD_ANY_CART_PERMISSIONS),
-    });
+    return this.posRegisterService.pupilIdentityFor(
+      dto.branchId,
+      viewerOf(req),
+      await this.posRegisterService.discardSuspendedCart(id, dto, {
+        id: req.user?.id ?? null,
+        email: req.user?.email ?? null,
+        ownCartsOnly: grantedOnlyLowTier(req, DISCARD_ANY_CART_PERMISSIONS),
+      }),
+    );
   }
 }

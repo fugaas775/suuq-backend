@@ -37,6 +37,19 @@ describe('suspendedCartsListEtag', () => {
     ).not.toBe(empty);
   });
 
+  it('says which reader it names only when it is told one', () => {
+    const base = { count: 3, latest: null, page: 1, perPage: 500 };
+    const plain = suspendedCartsListEtag(base);
+    expect(plain).toBe('W/"sc-3-0-1-500"');
+    expect(suspendedCartsListEtag({ ...base, viewer: null })).toBe(plain);
+    const full = suspendedCartsListEtag({ ...base, viewer: 'full' });
+    const masked = suspendedCartsListEtag({ ...base, viewer: 'masked' });
+    expect(full).toBe('W/"sc-3-0-1-500-f"');
+    expect(masked).toBe('W/"sc-3-0-1-500-m"');
+    expect(etagMatches(full, masked)).toBe(false);
+    expect(etagMatches(plain, masked)).toBe(false);
+  });
+
   it('moves when a row is edited, added or taken out', () => {
     const base = {
       latest: new Date('2026-10-28T06:00:00Z'),
