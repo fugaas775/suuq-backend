@@ -36,26 +36,14 @@ export interface SchoolTimetablePeriod {
   times: Record<string, SchoolTimetableTimes>;
   /**
    * The classes this period is for. Empty (or absent, on documents saved
-   * before it existed) = every class. A school's evening TUTORIAL runs for
-   * the two exam grades only — SMAQ's 6aad and 8th, who sit the regional
-   * examination — and a period every other class showed as two empty rows
-   * a night was a period nobody could tell from a vacancy.
+   * before it existed) = every class.
    */
   classCodes?: string[];
   /**
-   * Paid ON TOP of salary for each lesson taught in this period — the
-   * tutorial rate (ETB 300 a period at SMAQ). Null = an ordinary lesson,
-   * covered by the monthly salary. Read by payroll's tutorial run, which pays
-   * each lesson the lesson register marks taught, once.
+   * Always null. Paid (tutorial) periods ended 2026-12-12; the two keys stay
+   * on the type only because documents saved before then carry them.
    */
   payPerPeriod?: number | null;
-  /**
-   * The first day a paid period runs ('YYYY-MM-DD'). Tutorial pay lays the
-   * week back over a month to say what SHOULD have been taught; without a
-   * start, a tutorial added mid-month read every earlier weekday as an
-   * unmarked lesson — and an office "clearing" them would pay for lessons
-   * that never happened. Null = no start recorded.
-   */
   startsOn?: string | null;
 }
 

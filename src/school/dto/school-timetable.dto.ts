@@ -139,27 +139,6 @@ export class SchoolTimetablePeriodDto {
   @IsString({ each: true })
   @MaxLength(64, { each: true })
   classCodes?: string[];
-
-  @ApiPropertyOptional({
-    example: 300,
-    description:
-      'Paid on top of salary for each lesson taught in this period (a tutorial). Null = covered by salary.',
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  @Max(1_000_000)
-  payPerPeriod?: number | null;
-
-  @ApiPropertyOptional({
-    example: '2026-10-19',
-    description: 'First day a paid period runs. Null = no start recorded.',
-  })
-  @IsOptional()
-  @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  startsOn?: string | null;
 }
 
 export class SchoolTimetableShiftDto {

@@ -221,21 +221,6 @@ export class SchoolTimetableService {
       const classCodes = [
         ...new Set((p.classCodes || []).map((c) => canonicalClass(c))),
       ];
-      const rate =
-        p.payPerPeriod == null || p.payPerPeriod === ('' as unknown)
-          ? null
-          : Math.round(Number(p.payPerPeriod) * 100) / 100;
-      if (rate != null && !(rate >= 0)) {
-        throw new BadRequestException(
-          `Period "${code}" has an invalid pay per period.`,
-        );
-      }
-      if (kind === 'BREAK' && rate) {
-        throw new BadRequestException(
-          `${code} is a break — nobody is paid to teach on it.`,
-        );
-      }
-
       out.push({
         code,
         label: p.label ? String(p.label).trim() || null : null,
@@ -246,8 +231,10 @@ export class SchoolTimetableService {
         days,
         times,
         classCodes,
-        payPerPeriod: rate ? rate : null,
-        startsOn: rate && p.startsOn ? String(p.startsOn) : null,
+        // Paid (tutorial) periods were ended 2026-12-12: nothing on the bell
+        // carries a rate any more, whatever an old client still sends.
+        payPerPeriod: null,
+        startsOn: null,
       });
     });
     return out.sort((a, b) => a.sortOrder - b.sortOrder);
@@ -370,7 +357,7 @@ export class SchoolTimetableService {
       }
 
       const classCode = canonicalClass(raw.classCode);
-      // A period kept for some classes (the exam grades' evening tutorial)
+      // A period kept for some classes
       // takes no lesson for any other — the class's grid does not even show
       // the row, so a lesson there would be one nobody could see or mark.
       if (

@@ -554,7 +554,7 @@ describe('SchoolTimetableService', () => {
   });
 });
 
-describe('SchoolTimetableService — a tutorial period for some classes, paid per period', () => {
+describe('SchoolTimetableService — a period for some classes; no period is paid', () => {
   const TUTORIAL = [
     ...PERIODS,
     {
@@ -568,7 +568,7 @@ describe('SchoolTimetableService — a tutorial period for some classes, paid pe
     },
   ];
 
-  it('keeps the classes (registry spelling) and the rate, and an ordinary period carries neither', async () => {
+  it('keeps the classes (registry spelling) and stores no rate, whatever an old client sends', async () => {
     const { svc } = makeService();
     const doc = await svc.put(
       {
@@ -595,8 +595,9 @@ describe('SchoolTimetableService — a tutorial period for some classes, paid pe
     );
     const t1 = doc.periods.find((p) => p.code === 'T1');
     expect(t1.classCodes).toEqual(['3aad', '7th']);
-    expect(t1.payPerPeriod).toBe(300);
-    expect(t1.startsOn).toBe('2026-10-19');
+    // Paid (tutorial) periods ended 2026-12-12.
+    expect(t1.payPerPeriod).toBeNull();
+    expect(t1.startsOn).toBeNull();
     const p1 = doc.periods.find((p) => p.code === 'P1');
     expect(p1.classCodes).toEqual([]);
     expect(p1.payPerPeriod).toBeNull();
@@ -636,18 +637,8 @@ describe('SchoolTimetableService — a tutorial period for some classes, paid pe
     ).rejects.toThrow(BadRequestException);
   });
 
-  it('refuses a paid break, and one teacher in both tutorial classes at once', async () => {
+  it('refuses one teacher in both of the period’s classes at once', async () => {
     const { svc } = makeService();
-    await expect(
-      svc.put(
-        {
-          branchId: 115,
-          periods: [{ code: 'Break', kind: 'BREAK', payPerPeriod: 300 }],
-          slots: [],
-        } as any,
-        null,
-      ),
-    ).rejects.toThrow('Break is a break — nobody is paid to teach on it.');
     await expect(
       svc.put(
         {
