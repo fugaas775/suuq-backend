@@ -318,7 +318,65 @@ export class SchoolClassService {
       .addOrderBy('c.code', 'ASC')
       .take(500)
       .getMany();
-    return { items: rows.map((r) => this.toResponse(r)) };
+    const counts = await this.countEnrolledByClass(query.branchId);
+    return {
+      items: rows.map((r) => ({
+        ...this.toResponse(r),
+        // How many pupils sit in the class right now. Every surface that
+        // lists classes for READING hides the empty ones off this, including
+        // the ones that never load the roll (Branch Staff, the timetable).
+        // Left off altogether when the count could not be read, which the
+        // client takes as "unknown, show the class".
+        ...(counts
+          ? {
+              studentCount:
+                counts.get(
+                  String(r.code || '')
+                    .trim()
+                    .toLowerCase(),
+                ) ?? 0,
+            }
+          : {}),
+      })),
+    };
+  }
+
+  /**
+   * Live pupils per class code (lower-cased), the grouped form of
+   * `countEnrolled`. Null when the read fails: a registry that cannot say how
+   * full its classes are must still list them.
+   */
+  private async countEnrolledByClass(
+    branchId: number,
+  ): Promise<Map<string, number> | null> {
+    try {
+      const raw: Array<{ code: string | null; n: string | number }> =
+        await this.cartRepo
+          .createQueryBuilder('c')
+          .select(`LOWER(TRIM(c."cartSnapshot"->>'hotelRoomNumber'))`, 'code')
+          .addSelect('COUNT(*)', 'n')
+          .where('c."branchId" = :branchId', { branchId })
+          .andWhere('c.status = :status', {
+            status: PosSuspendedCartStatus.SUSPENDED,
+          })
+          .andWhere(`COALESCE(c."cartSnapshot"->>'paid', '') <> 'voided'`)
+          .andWhere(`COALESCE(c."cartSnapshot"->>'hotelRoomNumber', '') <> ''`)
+          // A pupil marked as having left keeps the record and the class
+          // code, and sits in no class — the client's `isLiveStudentFolio`.
+          .andWhere(
+            `UPPER(COALESCE(c."cartSnapshot"->>'schoolStatus', '')) <> 'INACTIVE'`,
+          )
+          .groupBy(`LOWER(TRIM(c."cartSnapshot"->>'hotelRoomNumber'))`)
+          .getRawMany();
+      const out = new Map<string, number>();
+      for (const row of raw || []) {
+        const code = String(row?.code || '').trim();
+        if (code) out.set(code, Number(row.n) || 0);
+      }
+      return out;
+    } catch {
+      return null;
+    }
   }
 
   async create(dto: CreateSchoolClassDto) {

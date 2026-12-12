@@ -792,3 +792,50 @@ describe('SchoolClassService — a rename carries everything keyed by the code',
     expect(out.rekeyed).toBeUndefined();
   });
 });
+
+describe('SchoolClassService.list — how full each class is', () => {
+  const stamp = new Date('2026-12-12T00:00:00Z');
+  const cls = (code: string) => ({
+    id: 1,
+    branchId: 128,
+    code,
+    status: SchoolClassStatus.ACTIVE,
+    createdAt: stamp,
+    updatedAt: stamp,
+  });
+  const chain = (terminal: Record<string, any>) => {
+    const qb: any = new Proxy(
+      {},
+      { get: (_t, key: string) => terminal[key] ?? (() => qb) },
+    );
+    return qb;
+  };
+  const build = (classes: any[], getRawMany: () => Promise<any[]>) =>
+    new SchoolClassService(
+      {
+        createQueryBuilder: () => chain({ getMany: async () => classes }),
+      } as any,
+      { createQueryBuilder: () => chain({ getRawMany }) } as any,
+      {} as any,
+    );
+
+  it('counts pupils per class, folding case, and says 0 for an empty one', async () => {
+    const service = build([cls('Grade 3A'), cls('Grade 9')], async () => [
+      { code: 'grade 3a', n: '31' },
+    ]);
+    const out: any = await service.list({ branchId: 128 });
+    expect(out.items.map((i: any) => [i.code, i.studentCount])).toEqual([
+      ['Grade 3A', 31],
+      ['Grade 9', 0],
+    ]);
+  });
+
+  it('still lists the classes, without a count, when the roll cannot be read', async () => {
+    const service = build([cls('Grade 3A')], async () => {
+      throw new Error('db down');
+    });
+    const out: any = await service.list({ branchId: 128 });
+    expect(out.items).toHaveLength(1);
+    expect('studentCount' in out.items[0]).toBe(false);
+  });
+});
