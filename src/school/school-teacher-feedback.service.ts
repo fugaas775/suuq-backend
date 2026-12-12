@@ -22,6 +22,27 @@ const MAX_SPAN_DAYS = 124;
 const text = (v: unknown) => String(v ?? '').trim();
 const fold = (v: unknown) => text(v).toLowerCase();
 
+type StatusCount = { ref: string; status: string; n: string | number };
+
+/** One person's marks by status: how many days (or lessons) of each. */
+function tally(rows: StatusCount[], employeeId: number) {
+  const out = { marked: 0, present: 0, late: 0, absent: 0, excused: 0 };
+  for (const r of rows) {
+    if (String(r.ref) !== String(employeeId)) continue;
+    const n = Number(r.n) || 0;
+    out.marked += n;
+    const key = String(r.status).toLowerCase();
+    if (
+      key === 'present' ||
+      key === 'late' ||
+      key === 'absent' ||
+      key === 'excused'
+    )
+      out[key] += n;
+  }
+  return out;
+}
+
 /** Today on the school's wall calendar (EAT). */
 const eatToday = () =>
   new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -80,7 +101,12 @@ export class SchoolTeacherFeedbackService {
       to,
       openDays: 0,
       exam: { term: null as string | null, assessment: null as string | null },
-      teachers: [] as ReturnType<typeof teacherFacts>[],
+      teachers: [] as Array<
+        ReturnType<typeof teacherFacts> & {
+          attendance: ReturnType<typeof tally>;
+          lessons: ReturnType<typeof tally>;
+        }
+      >,
     };
     if (mine && !who.employee) return empty;
 
@@ -91,49 +117,76 @@ export class SchoolTeacherFeedbackService {
       return rows;
     };
 
-    const [staff, registry, timetable, takenRows, planRows, folios, watchRows] =
-      await Promise.all([
-        this.employees.find({ where: { branchId } }),
-        this.classes.find({ where: { branchId } }),
-        this.timetables.findOne({ where: { branchId } }),
-        // The pupils' registers: one row per class per day it was taken.
-        q<{ day: string; classCode: string }>(
-          `SELECT DISTINCT a."attendanceDate"::text AS day, LOWER(TRIM(a."classCode")) AS "classCode"
+    const [
+      staff,
+      registry,
+      timetable,
+      takenRows,
+      planRows,
+      folios,
+      watchRows,
+      dayRows,
+      lessonRows,
+    ] = await Promise.all([
+      this.employees.find({ where: { branchId } }),
+      this.classes.find({ where: { branchId } }),
+      this.timetables.findOne({ where: { branchId } }),
+      // The pupils' registers: one row per class per day it was taken.
+      q<{ day: string; classCode: string }>(
+        `SELECT DISTINCT a."attendanceDate"::text AS day, LOWER(TRIM(a."classCode")) AS "classCode"
              FROM pos_branch_attendance a
             WHERE a."branchId" = $1 AND a."subjectType" = 'STUDENT'
               AND a."attendanceDate" BETWEEN $2::date AND $3::date
               AND COALESCE(a."classCode", '') <> ''`,
-          [branchId, from, to],
-        ),
-        q<{
-          employeeId: number;
-          day: string;
-          period: string;
-          classCode: string;
-        }>(
-          `SELECT p."employeeId", p."lessonDate"::text AS day, UPPER(p."periodCode") AS period, LOWER(TRIM(p."classCode")) AS "classCode"
+        [branchId, from, to],
+      ),
+      q<{
+        employeeId: number;
+        day: string;
+        period: string;
+        classCode: string;
+      }>(
+        `SELECT p."employeeId", p."lessonDate"::text AS day, UPPER(p."periodCode") AS period, LOWER(TRIM(p."classCode")) AS "classCode"
              FROM pos_school_lesson_plans p
             WHERE p."branchId" = $1 AND p."lessonDate" BETWEEN $2::date AND $3::date`,
-          [branchId, from, to],
-        ),
-        // Live pupils only — the same count the class registry keeps.
-        q<{ classCode: string; record: unknown }>(
-          `SELECT c."cartSnapshot"->>'hotelRoomNumber' AS "classCode", c."cartSnapshot"->'schoolAcademicRecord' AS record
+        [branchId, from, to],
+      ),
+      // Live pupils only — the same count the class registry keeps.
+      q<{ classCode: string; record: unknown }>(
+        `SELECT c."cartSnapshot"->>'hotelRoomNumber' AS "classCode", c."cartSnapshot"->'schoolAcademicRecord' AS record
              FROM pos_suspended_carts c
             WHERE c."branchId" = $1 AND c.status = 'SUSPENDED'
               AND COALESCE(c."cartSnapshot"->>'paid', '') <> 'voided'
               AND COALESCE(c."cartSnapshot"->>'hotelRoomNumber', '') <> ''
               AND UPPER(COALESCE(c."cartSnapshot"->>'schoolStatus', '')) <> 'INACTIVE'`,
-          [branchId],
-        ),
-        q<{ userId: number; n: string }>(
-          `SELECT w."userId", COUNT(*) AS n
+        [branchId],
+      ),
+      q<{ userId: number; n: string }>(
+        `SELECT w."userId", COUNT(*) AS n
              FROM pos_school_video_watches w
             WHERE w."branchId" = $1 AND w."watchedAt" >= $2::date AND w."watchedAt" < ($3::date + 1)
             GROUP BY w."userId"`,
-          [branchId, from, to],
-        ).catch(() => [] as Array<{ userId: number; n: string }>),
-      ]);
+        [branchId, from, to],
+      ).catch(() => [] as Array<{ userId: number; n: string }>),
+      // Their OWN attendance — the staff day register and the lesson
+      // register — so the report a teacher reads is whole (2026-12-13).
+      q<StatusCount>(
+        `SELECT a."subjectRef" AS ref, a.status, COUNT(*) AS n
+             FROM pos_branch_attendance a
+            WHERE a."branchId" = $1 AND a."subjectType" = 'STAFF'
+              AND a."attendanceDate" BETWEEN $2::date AND $3::date
+            GROUP BY 1, 2`,
+        [branchId, from, to],
+      ),
+      q<StatusCount>(
+        `SELECT l."subjectRef" AS ref, l.status, COUNT(*) AS n
+             FROM pos_branch_lesson_attendance l
+            WHERE l."branchId" = $1 AND l."subjectType" = 'STAFF'
+              AND l."attendanceDate" BETWEEN $2::date AND $3::date
+            GROUP BY 1, 2`,
+        [branchId, from, to],
+      ),
+    ]);
 
     // A class with nobody in it has no register to take and no lesson to plan.
     const occupied = new Set(
@@ -177,18 +230,27 @@ export class SchoolTeacherFeedbackService {
             .filter((p) => Number(p.employeeId) === id)
             .map((p) => `${p.day}|${p.period}|${fold(p.classCode)}`),
         );
-        return teacherFacts({
-          employee: { id, fullName: e.fullName, jobTitle: e.jobTitle ?? null },
-          slots,
-          homerooms: lived
-            .filter((c) => Number(c.homeroomEmployeeId) === id)
-            .map((c) => c.code),
-          open,
-          taken,
-          plans,
-          exam: exam.cells,
-          watched: e.userId != null ? watchedBy.get(Number(e.userId)) || 0 : 0,
-        });
+        return {
+          attendance: tally(dayRows, id),
+          lessons: tally(lessonRows, id),
+          ...teacherFacts({
+            employee: {
+              id,
+              fullName: e.fullName,
+              jobTitle: e.jobTitle ?? null,
+            },
+            slots,
+            homerooms: lived
+              .filter((c) => Number(c.homeroomEmployeeId) === id)
+              .map((c) => c.code),
+            open,
+            taken,
+            plans,
+            exam: exam.cells,
+            watched:
+              e.userId != null ? watchedBy.get(Number(e.userId)) || 0 : 0,
+          }),
+        };
       })
       // On the heads' board only people the facts say something about: a
       // cleaner with no class, no lesson and no paper has no feedback here.
