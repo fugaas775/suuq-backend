@@ -84,8 +84,12 @@ export class SchoolTeacherFeedbackService {
     };
     if (mine && !who.employee) return empty;
 
-    const q = <T>(sql: string, params: unknown[]) =>
-      this.timetables.manager.query(sql, params);
+    // Typed on the way out: `manager.query` answers `any`, and a lint pass
+    // that strips a cast from it leaves every row below `unknown`.
+    const q = async <T>(sql: string, params: unknown[]): Promise<T[]> => {
+      const rows: T[] = await this.timetables.manager.query(sql, params);
+      return rows;
+    };
 
     const [staff, registry, timetable, takenRows, planRows, folios, watchRows] =
       await Promise.all([
