@@ -167,4 +167,46 @@ describe('SchoolExamTimetableService', () => {
     expect(out[0].sittings.map((s) => s.subject)).toEqual(['English', 'Maths']);
     expect(await svc.publishedFor(115, null)).toEqual([]);
   });
+
+  it('stops showing a family an exam once its last paper for their class is behind today', async () => {
+    const day = (offset: number) =>
+      new Date(Date.now() + 3 * 3600_000 + offset * 86_400_000)
+        .toISOString()
+        .slice(0, 10);
+    const sit = (date: string, subject: string) => ({
+      ...base.sittings[0],
+      date,
+      subject,
+    });
+    const { svc } = make();
+    await svc.create(
+      {
+        ...base,
+        title: 'Over',
+        status: 'PUBLISHED',
+        startsOn: day(-9),
+        sittings: [sit(day(-9), 'English'), sit(day(-1), 'Maths')],
+      } as any,
+      1,
+    );
+    await svc.create(
+      {
+        ...base,
+        title: 'Ends today',
+        status: 'PUBLISHED',
+        startsOn: day(-2),
+        sittings: [sit(day(-2), 'English'), sit(day(0), 'Maths')],
+      } as any,
+      1,
+    );
+    const code = base.sittings[0].classCode;
+    const family = await svc.publishedFor(115, code, { upcomingOnly: true });
+    expect(family.map((e) => e.title)).toEqual(['Ends today']);
+    // …with all of its papers, the sat ones too: the week reads whole.
+    expect(family[0].sittings).toHaveLength(2);
+    // The marks sheet still reads every exam.
+    expect(
+      (await svc.publishedFor(115, code)).map((e) => e.title).sort(),
+    ).toEqual(['Ends today', 'Over']);
+  });
 });

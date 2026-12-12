@@ -49,10 +49,25 @@ export class SchoolExamTimetableService {
     return { items: rows.map((r) => this.toResponse(r)) };
   }
 
-  /** What a family is shown: PUBLISHED exams, this class's sittings only. */
-  async publishedFor(branchId: number, classCode: string | null | undefined) {
+  /**
+   * PUBLISHED exams, this class's sittings only.
+   *
+   * `upcomingOnly` is the family's view (2026-12-12): an exam whose last
+   * paper for this class was sat before today is over, and a portal still
+   * showing it reads as an exam still to come. The marks sheet asks without
+   * it — which papers were examined is exactly what it needs of a past exam.
+   * "Today" is the school's wall calendar (EAT).
+   */
+  async publishedFor(
+    branchId: number,
+    classCode: string | null | undefined,
+    { upcomingOnly = false }: { upcomingOnly?: boolean } = {},
+  ) {
     const want = fold(classCode);
     if (!want) return [];
+    const today = new Date(Date.now() + 3 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
     const rows = await this.exams.find({
       where: { branchId, status: 'PUBLISHED' },
       order: { startsOn: 'DESC', id: 'DESC' },
@@ -65,7 +80,12 @@ export class SchoolExamTimetableService {
         notes: r.notes ?? null,
         sittings: (r.sittings || []).filter((s) => fold(s.classCode) === want),
       }))
-      .filter((r) => r.sittings.length > 0);
+      .filter((r) => r.sittings.length > 0)
+      .filter(
+        (r) =>
+          !upcomingOnly ||
+          r.sittings.some((s) => String(s.date || '').slice(0, 10) >= today),
+      );
   }
 
   async create(dto: SaveSchoolExamTimetableDto, userId: number | null) {

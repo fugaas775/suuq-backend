@@ -1415,7 +1415,9 @@ export class SchoolGuardianService {
         : Promise.resolve(null),
       // The class's PUBLISHED exam timetables (Mid Exam I and the like).
       this.examTimetables
-        ? this.examTimetables.publishedFor(branchId, p.classCode)
+        ? this.examTimetables.publishedFor(branchId, p.classCode, {
+            upcomingOnly: true,
+          })
         : Promise.resolve([]),
     ]);
 
