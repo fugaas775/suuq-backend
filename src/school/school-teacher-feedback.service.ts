@@ -22,7 +22,12 @@ const MAX_SPAN_DAYS = 124;
 const text = (v: unknown) => String(v ?? '').trim();
 const fold = (v: unknown) => text(v).toLowerCase();
 
-type StatusCount = { ref: string; status: string; n: string | number };
+type StatusCount = {
+  ref: string;
+  status: string;
+  n: string | number;
+  day?: string;
+};
 
 /** One person's marks by status: how many days (or lessons) of each. */
 function tally(rows: StatusCount[], employeeId: number) {
@@ -171,11 +176,11 @@ export class SchoolTeacherFeedbackService {
       // Their OWN attendance — the staff day register and the lesson
       // register — so the report a teacher reads is whole (2026-12-13).
       q<StatusCount>(
-        `SELECT a."subjectRef" AS ref, a.status, COUNT(*) AS n
+        `SELECT a."subjectRef" AS ref, a.status, a."attendanceDate"::text AS day, COUNT(*) AS n
              FROM pos_branch_attendance a
             WHERE a."branchId" = $1 AND a."subjectType" = 'STAFF'
               AND a."attendanceDate" BETWEEN $2::date AND $3::date
-            GROUP BY 1, 2`,
+            GROUP BY 1, 2, 3`,
         [branchId, from, to],
       ),
       q<StatusCount>(
@@ -193,10 +198,14 @@ export class SchoolTeacherFeedbackService {
       folios.map((f) => fold(f.classCode)).filter(Boolean),
     );
     const lived = registry.filter((c) => occupied.has(fold(c.code)));
+    /* Days that are OVER. Today is not: at 08:15 the afternoon shift has
+       not taken a register it is not yet due to take, and a lesson at 14:00
+       has not been "taught without a plan". */
+    const today = eatToday();
     const open = openSchoolDays(
       takenRows.filter((r) => occupied.has(fold(r.classCode))),
       lived.length,
-    );
+    ).filter((day) => day < today);
     const taken = new Set(
       takenRows.map((r) => `${r.day}|${fold(r.classCode)}`),
     );
@@ -247,6 +256,18 @@ export class SchoolTeacherFeedbackService {
             taken,
             plans,
             exam: exam.cells,
+            examSat: exam.cells.length > 0,
+            away: new Set<string>(
+              dayRows
+                .filter(
+                  (r) =>
+                    String(r.ref) === String(id) &&
+                    ['ABSENT', 'EXCUSED'].includes(
+                      String(r.status).toUpperCase(),
+                    ),
+                )
+                .map((r) => String(r.day || '').slice(0, 10)),
+            ),
             watched:
               e.userId != null ? watchedBy.get(Number(e.userId)) || 0 : 0,
           }),
@@ -271,7 +292,11 @@ export class SchoolTeacherFeedbackService {
     };
   }
 
-  /** A member of staff opened a video lesson. Once per person per video. */
+  /**
+   * A member of staff opened a video lesson. One row per person per video,
+   * stamped with the LATEST time they opened it — so a month's count is the
+   * videos used that month, and watching one again counts again.
+   */
   async videoWatched(
     dto: { branchId: number; videoId: string },
     actor: ScopeActor,
@@ -284,7 +309,7 @@ export class SchoolTeacherFeedbackService {
     await this.timetables.manager.query(
       `INSERT INTO pos_school_video_watches ("branchId", "userId", "videoId")
        VALUES ($1, $2, $3)
-       ON CONFLICT ("branchId", "userId", "videoId") DO NOTHING`,
+       ON CONFLICT ("branchId", "userId", "videoId") DO UPDATE SET "watchedAt" = now()`,
       [branchId, userId, videoId],
     );
     return { recorded: true };

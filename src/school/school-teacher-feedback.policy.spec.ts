@@ -199,3 +199,91 @@ describe('teacher feedback — one teacher over the window', () => {
     expect(facts.exam).toEqual([]);
   });
 });
+
+describe('teacher feedback — what the review of 2026-12-13 put right', () => {
+  const rec = (term: string, name: string, score: number, draft = false) => ({
+    reports: [
+      {
+        term,
+        ...(draft ? { draft: true } : {}),
+        subjects: [
+          {
+            subject: 'Mathematics',
+            assessments: [{ name, score, outOf: 15 }],
+          },
+        ],
+      },
+    ],
+  });
+
+  it('scores approved marks only — a draft sheet is not a result yet', () => {
+    const out = examResults([
+      { classCode: '8th', record: rec('2019-S1', 'Mid-exam 1', 12) },
+      { classCode: '8th', record: rec('2019-S1', 'Mid-exam 1', 1, true) },
+    ]);
+    expect(out.cells).toEqual([
+      expect.objectContaining({ sat: 1, average: 80, passed: 1 }),
+    ]);
+  });
+
+  it('keeps the last exam when a new term has only a quiz in it', () => {
+    const out = examResults([
+      { classCode: '8th', record: rec('2019-S1', 'Mid-exam 1', 12) },
+      { classCode: '7th', record: rec('2019-S2', 'Quiz 1', 3) },
+    ]);
+    expect(out.term).toBe('2019-S1');
+    expect(out.assessment).toBe('Mid-exam 1');
+    expect(out.cells).toHaveLength(1);
+  });
+
+  const slots = [
+    {
+      day: 1,
+      period: 'P1',
+      classCode: '8th',
+      subject: 'Science',
+      employeeId: 7,
+    },
+    {
+      day: 2,
+      period: 'P1',
+      classCode: '8th',
+      subject: 'Science',
+      employeeId: 7,
+    },
+  ];
+  const base = {
+    employee: { id: 7, fullName: 'Ahmed' },
+    slots,
+    homerooms: ['8th'],
+    open: ['2026-12-07', '2026-12-08'],
+    taken: new Set<string>(),
+    plans: new Set<string>(),
+    exam: [] as any[],
+    watched: 0,
+  };
+
+  it('asks no register and no plan of a day they were on leave or absent', () => {
+    const facts = teacherFacts({ ...base, away: new Set(['2026-12-08']) });
+    expect(facts.registers[0]).toMatchObject({
+      openDays: 1,
+      missed: ['2026-12-07'],
+    });
+    expect(facts.plans).toEqual({ expected: 1, written: 0, missing: 1 });
+  });
+
+  it('names a subject the exam has no result for, when the school has sat one', () => {
+    const cell = {
+      classCode: '8th',
+      subject: 'General Studies',
+      sat: 9,
+      average: 60,
+      passed: 6,
+    };
+    expect(
+      teacherFacts({ ...base, exam: [cell], examSat: true }).examUnmatched,
+    ).toEqual([{ classCode: '8th', subject: 'Science' }]);
+    // Before any exam there is nothing to be missing from.
+    expect(teacherFacts({ ...base, examSat: false }).examUnmatched).toEqual([]);
+  });
+});

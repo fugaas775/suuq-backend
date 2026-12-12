@@ -93,45 +93,60 @@ export function examResults(
     classCode: fold(f.classCode),
     reports: normalizeAcademicRecord(f.record).reports,
   }));
-  const term =
-    parsed
-      .flatMap((p) => p.reports.map((r) => r.term))
-      .sort()
-      .pop() || null;
-  if (!term) return { term: null, assessment: null, cells: [] };
+  /* Approved marks only: a sheet a teacher is half-way through keying — typos
+     and all — is not a result until the heads have published it. */
+  const published = parsed.map((p) => ({
+    classCode: p.classCode,
+    reports: p.reports.filter((r) => !r.draft),
+  }));
+  const terms = [
+    ...new Set(published.flatMap((p) => p.reports.map((r) => r.term))),
+  ]
+    .sort()
+    .reverse();
+  if (!terms.length) return { term: null, assessment: null, cells: [] };
 
   type Agg = { sat: number; sum: number; passed: number; subject: string };
-  const byAssessment = new Map<string, { label: string; n: number }>();
-  const cells = new Map<string, Agg>();
-  for (const p of parsed) {
-    if (!p.classCode) continue;
-    const report = p.reports.find((r) => r.term === term);
-    if (!report) continue;
-    for (const s of report.subjects) {
-      const subject = canonicalSubject(s.subject);
-      for (const a of s.assessments) {
-        const label = canonicalAssessment(a.name);
-        if (!/exam|imtixaan|final/i.test(label)) continue;
-        const outOf = Number(a.outOf);
-        if (!(outOf > 0) || !Number.isFinite(a.score)) continue;
-        const key = fold(label);
-        const seen = byAssessment.get(key) || { label, n: 0 };
-        seen.n += 1;
-        byAssessment.set(key, seen);
-        const cellKey = `${key}|${p.classCode}|${subjectSpellingKey(subject)}`;
-        const agg = cells.get(cellKey) || {
-          sat: 0,
-          sum: 0,
-          passed: 0,
-          subject,
-        };
-        const pct = (a.score / outOf) * 100;
-        agg.sat += 1;
-        agg.sum += pct;
-        if (pct >= PASS_PERCENT - 1e-9) agg.passed += 1;
-        cells.set(cellKey, agg);
+  /* The newest term that HAS an exam. One class keying a quiz for the next
+     semester must not make every teacher's last exam vanish. */
+  let term = terms[0];
+  let byAssessment = new Map<string, { label: string; n: number }>();
+  let cells = new Map<string, Agg>();
+  for (const candidate of terms) {
+    byAssessment = new Map();
+    cells = new Map();
+    for (const p of published) {
+      if (!p.classCode) continue;
+      const report = p.reports.find((r) => r.term === candidate);
+      if (!report) continue;
+      for (const s of report.subjects) {
+        const subject = canonicalSubject(s.subject);
+        for (const a of s.assessments) {
+          const label = canonicalAssessment(a.name);
+          if (!/exam|imtixaan|final/i.test(label)) continue;
+          const outOf = Number(a.outOf);
+          if (!(outOf > 0) || !Number.isFinite(a.score)) continue;
+          const key = fold(label);
+          const seen = byAssessment.get(key) || { label, n: 0 };
+          seen.n += 1;
+          byAssessment.set(key, seen);
+          const cellKey = `${key}|${p.classCode}|${subjectSpellingKey(subject)}`;
+          const agg = cells.get(cellKey) || {
+            sat: 0,
+            sum: 0,
+            passed: 0,
+            subject,
+          };
+          const pct = (a.score / outOf) * 100;
+          agg.sat += 1;
+          agg.sum += pct;
+          if (pct >= PASS_PERCENT - 1e-9) agg.passed += 1;
+          cells.set(cellKey, agg);
+        }
       }
     }
+    term = candidate;
+    if (byAssessment.size) break;
   }
   const chosen = [...byAssessment.entries()].sort(
     (a, b) => b[1].n - a[1].n || b[0].localeCompare(a[0]),
@@ -177,6 +192,12 @@ export type TeacherFacts = {
   exam: ExamCell[];
   /** Distinct video lessons opened in the window. */
   videos: { watched: number };
+  /**
+   * Classes and subjects on their timetable the exam has no result for —
+   * most often a subject spelled one way on the timetable and another on the
+   * marks sheet. Said aloud, so a missing result is not read as "no exam".
+   */
+  examUnmatched: Array<{ classCode: string; subject: string }>;
 };
 
 /**
@@ -196,6 +217,8 @@ export function teacherFacts({
   plans,
   exam,
   watched,
+  away = new Set<string>(),
+  examSat = false,
 }: {
   employee: { id: number; fullName: string; jobTitle?: string | null };
   slots: FeedbackSlot[];
@@ -205,24 +228,33 @@ export function teacherFacts({
   plans: Set<string>;
   exam: ExamCell[];
   watched: number;
+  /** Days the staff register has them ABSENT or EXCUSED (leave, illness). */
+  away?: Set<string>;
+  /** Whether the school has an exam with results at all. */
+  examSat?: boolean;
 }): TeacherFacts {
   const id = Number(employee.id);
   const mine = slots.filter((s) => Number(s.employeeId) === id);
 
+  /* The days asked of THIS person: a day they were on leave or absent is
+     answered for by their attendance, not counted again as a register not
+     taken and five lessons with no plan. */
+  const theirDays = open.filter((day) => !away.has(day));
+
   const registers = homerooms.map((code) => {
     const c = fold(code);
-    const missed = open.filter((day) => !taken.has(`${day}|${c}`));
+    const missed = theirDays.filter((day) => !taken.has(`${day}|${c}`));
     return {
       classCode: code,
-      openDays: open.length,
-      takenDays: open.length - missed.length,
+      openDays: theirDays.length,
+      takenDays: theirDays.length - missed.length,
       missed,
     };
   });
 
   let expected = 0;
   let written = 0;
-  for (const day of open) {
+  for (const day of theirDays) {
     const weekday = isoWeekdayOf(day);
     for (const s of mine) {
       if (Number(s.day) !== weekday) continue;
@@ -253,6 +285,21 @@ export function teacherFacts({
         a.subject.localeCompare(b.subject),
     );
 
+  const pairs = new Map<string, { classCode: string; subject: string }>();
+  for (const s of mine) {
+    const key = `${fold(s.classCode)}|${subjectSpellingKey(s.subject)}`;
+    if (!pairs.has(key))
+      pairs.set(key, { classCode: s.classCode, subject: s.subject });
+  }
+  const unmatched = [...pairs.values()].filter(
+    (pair) =>
+      !theirs.some(
+        (c) =>
+          c.classCode === fold(pair.classCode) &&
+          sameSubjectSpelling(pair.subject, c.subject),
+      ),
+  );
+
   return {
     employeeId: id,
     fullName: employee.fullName,
@@ -261,5 +308,6 @@ export function teacherFacts({
     plans: { expected, written, missing: Math.max(0, expected - written) },
     exam: theirs,
     videos: { watched },
+    examUnmatched: examSat ? unmatched : [],
   };
 }
