@@ -29,8 +29,11 @@ import {
   ListSchoolStaffWarningsQueryDto,
   SchoolStaffWarningSummaryQueryDto,
   WithdrawSchoolStaffWarningDto,
+  SchoolTeacherFeedbackQueryDto,
+  SchoolVideoWatchedDto,
 } from './dto/school-staff-warning.dto';
 import { SchoolStaffWarningService } from './school-staff-warning.service';
+import { SchoolTeacherFeedbackService } from './school-teacher-feedback.service';
 
 const GUARDS = [
   JwtAuthGuard,
@@ -58,7 +61,10 @@ const TEACHER_PERMISSIONS = [
 @Roles(...ROLES)
 @RequireRetailModules(RetailOsModule.POS_CORE)
 export class SchoolStaffWarningController {
-  constructor(private readonly svc: SchoolStaffWarningService) {}
+  constructor(
+    private readonly svc: SchoolStaffWarningService,
+    private readonly feedbackSvc: SchoolTeacherFeedbackService,
+  ) {}
 
   private actor(req: AuthenticatedRequest) {
     const u = (req.user ?? {}) as {
@@ -87,6 +93,31 @@ export class SchoolStaffWarningController {
     @Req() req: AuthenticatedRequest,
   ) {
     return this.svc.summary(query.branchId, this.actor(req));
+  }
+
+  /**
+   * Teacher feedback: exam results per subject, the class register, lesson
+   * plans and video lessons over a window. The heads read everyone's; a
+   * teacher reads their own with `mine=1`.
+   */
+  @Get('feedback')
+  @RetailBranchContext('query.branchId')
+  @RequirePosPermissions(...TEACHER_PERMISSIONS)
+  feedback(
+    @Query() query: SchoolTeacherFeedbackQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.feedbackSvc.read(query, this.actor(req));
+  }
+
+  @Post('feedback/video-watched')
+  @RetailBranchContext('body.branchId')
+  @RequirePosPermissions(...TEACHER_PERMISSIONS)
+  videoWatched(
+    @Body() dto: SchoolVideoWatchedDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.feedbackSvc.videoWatched(dto, this.actor(req));
   }
 
   @Post()

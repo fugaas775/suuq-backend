@@ -35,6 +35,7 @@ import { SchoolLeaveService } from './school-leave.service';
 import { SchoolLeaveController } from './school-leave.controller';
 import { SchoolStaffWarning } from './entities/school-staff-warning.entity';
 import { SchoolStaffWarningService } from './school-staff-warning.service';
+import { SchoolTeacherFeedbackService } from './school-teacher-feedback.service';
 import { SchoolStaffWarningController } from './school-staff-warning.controller';
 import { SchoolStaffNotice } from './entities/school-staff-notice.entity';
 import { SchoolStaffNoticeService } from './school-staff-notice.service';
@@ -106,6 +107,7 @@ import { SchoolStaffNoticeController } from './school-staff-notice.controller';
     SchoolRoomService,
     SchoolLeaveService,
     SchoolStaffWarningService,
+    SchoolTeacherFeedbackService,
     SchoolStaffNoticeService,
     SchoolTextbookService,
     SchoolMarksService,

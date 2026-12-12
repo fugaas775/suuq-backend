@@ -95,6 +95,11 @@ export class SchoolStaffWarningService {
     return { actorId, employee, head, name };
   }
 
+  /** Who the caller is on this branch — for the services that share the heads' rule. */
+  who(branchId: number, actor: ScopeActor | null | undefined) {
+    return this.whoIs(branchId, actor);
+  }
+
   private refuseNotHead(): never {
     throw new ForbiddenException({
       code: 'SCHOOL_WARNING_NOT_HEAD',

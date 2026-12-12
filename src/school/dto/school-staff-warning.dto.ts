@@ -89,3 +89,32 @@ export class SchoolStaffWarningSummaryQueryDto {
   @IsInt()
   branchId!: number;
 }
+
+/** Teacher feedback over a window of days; `mine=1` reads the caller's own. */
+export class SchoolTeacherFeedbackQueryDto {
+  @Type(() => Number)
+  @IsInt()
+  branchId!: number;
+
+  @IsCalendarDay()
+  from!: string;
+
+  @IsOptional()
+  @IsCalendarDay()
+  to?: string;
+
+  @IsOptional()
+  @IsString()
+  mine?: string;
+}
+
+/** A member of staff opened a video lesson. */
+export class SchoolVideoWatchedDto {
+  @Type(() => Number)
+  @IsInt()
+  branchId!: number;
+
+  @IsString()
+  @MaxLength(120)
+  videoId!: string;
+}
