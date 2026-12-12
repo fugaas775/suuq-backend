@@ -160,6 +160,7 @@ export class SchoolTimetableService {
       null;
     if (!employee) return empty;
     const doc = await this.get(branchId);
+    const emptyClasses = await this.emptyClassCodes(branchId);
     const id = Number(employee.id);
     return {
       employee: {
@@ -170,8 +171,61 @@ export class SchoolTimetableService {
       title: doc.title,
       periods: doc.periods,
       shifts: doc.shifts,
-      slots: doc.slots.filter((slot) => Number(slot.employeeId) === id),
+      // A class with nobody in it has no lessons to teach (owner,
+      // 2026-12-12): its slots stay stored and come back with its first
+      // pupil, but they are not on the teacher's week, today's lessons, the
+      // plans to write or the lessons to mark.
+      slots: doc.slots.filter(
+        (slot) =>
+          Number(slot.employeeId) === id &&
+          !emptyClasses.has(
+            String(slot.classCode || '')
+              .trim()
+              .toLowerCase(),
+          ),
+      ),
     };
+  }
+
+  /**
+   * The registry classes with no live pupil in them, lower-cased.
+   *
+   * Empty — hide nothing — when the roll cannot be read, and while NO class
+   * has a pupil: a school laying out next year before it enrols must still
+   * see the week it is drawing. "Live" is the class registry's own count
+   * (`SchoolClassService.countEnrolledByClass`): suspended, not voided, not
+   * marked as having left.
+   */
+  private async emptyClassCodes(branchId: number): Promise<Set<string>> {
+    try {
+      const registry = await this.classes.find({ where: { branchId } });
+      if (!registry.length) return new Set();
+      const raw: Array<{ code: string | null }> = await this.repo.manager.query(
+        `SELECT DISTINCT LOWER(TRIM(c."cartSnapshot"->>'hotelRoomNumber')) AS code
+           FROM pos_suspended_carts c
+          WHERE c."branchId" = $1
+            AND c.status = 'SUSPENDED'
+            AND COALESCE(c."cartSnapshot"->>'paid', '') <> 'voided'
+            AND COALESCE(c."cartSnapshot"->>'hotelRoomNumber', '') <> ''
+            AND UPPER(COALESCE(c."cartSnapshot"->>'schoolStatus', '')) <> 'INACTIVE'`,
+        [branchId],
+      );
+      const occupied = new Set(
+        (raw || []).map((r) => String(r?.code || '').trim()).filter(Boolean),
+      );
+      if (!occupied.size) return new Set();
+      return new Set(
+        registry
+          .map((c) =>
+            String(c.code || '')
+              .trim()
+              .toLowerCase(),
+          )
+          .filter((code) => code && !occupied.has(code)),
+      );
+    } catch {
+      return new Set();
+    }
   }
 
   private normalizePeriods(

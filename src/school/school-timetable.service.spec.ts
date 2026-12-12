@@ -34,6 +34,7 @@ function makeService({
     { id: 40, fullName: 'Left Teacher', status: 'INACTIVE' },
   ],
   existing = null,
+  occupied = null as null | string[],
 }: any = {}) {
   const saved: any[] = [];
   const reads: any[] = [];
@@ -52,6 +53,12 @@ function makeService({
   // same repository, so every read and write stays observable.
   repo.manager = {
     transaction: async (fn: any) => fn({ getRepository: () => repo }),
+    // The live roll, as the classes that have a pupil in them. Null = the
+    // roll cannot be read (the query throws), which hides nothing.
+    query: async () => {
+      if (!occupied) throw new Error('no roll');
+      return occupied.map((code: string) => ({ code }));
+    },
   };
   const classes: any = { find: async () => registry };
   const staff: any = {
@@ -1005,6 +1012,23 @@ describe('SchoolTimetableService.mine', () => {
     });
     expect(mine.slots.map((s) => s.classCode)).toEqual(['3aad']);
     expect(mine.periods).toHaveLength(1);
+  });
+
+  it('leaves a class with nobody in it off the teacher’s week — and hides nothing while no class has a pupil', async () => {
+    const employees = [
+      { id: 5, fullName: 'Temesgen Eshetu', status: 'ACTIVE', userId: 2371 },
+    ];
+    // Pupils in 1aad only: 3aad, the class this teacher teaches, is empty.
+    const some = makeService({ existing, employees, occupied: ['1aad'] });
+    expect((await some.svc.mine(115, 2371)).slots).toEqual([]);
+    // Pupils in 3aad: the lesson is theirs to teach.
+    const taught = makeService({ existing, employees, occupied: ['3aad'] });
+    expect(
+      (await taught.svc.mine(115, 2371)).slots.map((s) => s.classCode),
+    ).toEqual(['3aad']);
+    // Nobody enrolled anywhere yet: the week being laid out stays visible.
+    const none = makeService({ existing, employees, occupied: [] });
+    expect((await none.svc.mine(115, 2371)).slots).toHaveLength(1);
   });
 
   it('prefers the active row when a login is joined to two, and answers empty for a stranger', async () => {
