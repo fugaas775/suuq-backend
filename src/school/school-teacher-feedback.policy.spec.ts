@@ -272,6 +272,20 @@ describe('teacher feedback — what the review of 2026-12-13 put right', () => {
     expect(facts.plans).toEqual({ expected: 1, written: 0, missing: 1 });
   });
 
+  it('answers for a home room only from the day it became theirs', () => {
+    const facts = teacherFacts({
+      ...base,
+      homeroomSince: { '8th': '2026-12-08' },
+    });
+    // The 7th was the previous teacher's day.
+    expect(facts.registers[0]).toMatchObject({
+      openDays: 1,
+      missed: ['2026-12-08'],
+    });
+    // No date kept (assigned before dates were kept): the whole window, as before.
+    expect(teacherFacts(base).registers[0].openDays).toBe(2);
+  });
+
   it('names a subject the exam has no result for, when the school has sat one', () => {
     const cell = {
       classCode: '8th',

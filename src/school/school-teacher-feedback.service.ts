@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -21,6 +22,17 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_SPAN_DAYS = 124;
 const text = (v: unknown) => String(v ?? '').trim();
 const fold = (v: unknown) => text(v).toLowerCase();
+
+type NoteRow = {
+  id: number | string;
+  employeeId: number | string;
+  employeeName: string | null;
+  body: string;
+  reply: string | null;
+  repliedByName: string | null;
+  repliedAt: string | Date | null;
+  createdAt: string | Date;
+};
 
 type StatusCount = {
   ref: string;
@@ -252,6 +264,17 @@ export class SchoolTeacherFeedbackService {
             homerooms: lived
               .filter((c) => Number(c.homeroomEmployeeId) === id)
               .map((c) => c.code),
+            homeroomSince: Object.fromEntries(
+              lived
+                .filter((c) => Number(c.homeroomEmployeeId) === id)
+                .map((c) => [
+                  fold(c.code),
+                  String(
+                    (c.metadata as { homeroomSince?: unknown } | null)
+                      ?.homeroomSince ?? '',
+                  ),
+                ]),
+            ),
             open,
             taken,
             plans,
@@ -313,5 +336,102 @@ export class SchoolTeacherFeedbackService {
       [branchId, userId, videoId],
     );
     return { recorded: true };
+  }
+
+  /* ── A teacher's note about their own report, and the office's answer ── */
+
+  private noteView(r: NoteRow) {
+    return {
+      id: Number(r.id),
+      employeeId: Number(r.employeeId),
+      employeeName: r.employeeName ?? null,
+      body: r.body,
+      reply: r.reply ?? null,
+      repliedByName: r.repliedByName ?? null,
+      repliedAt: r.repliedAt ? new Date(r.repliedAt).toISOString() : null,
+      createdAt: new Date(r.createdAt).toISOString(),
+    };
+  }
+
+  /** The caller's own notes (`mine`), or — for the heads — everybody's. */
+  async notes(query: { branchId: number; mine?: string }, actor: ScopeActor) {
+    const branchId = Number(query.branchId);
+    const who = await this.warnings.who(branchId, actor);
+    const mine = String(query.mine ?? '') === '1';
+    if (!mine && !who.head) {
+      throw new ForbiddenException({
+        code: 'SCHOOL_FEEDBACK_NOT_HEAD',
+        message:
+          'Only the Director, the Deputy Director, a manager or the owner reads every teacher’s notes.',
+      });
+    }
+    if (mine && !who.employee) return { items: [], open: 0 };
+    const rows: NoteRow[] = mine
+      ? await this.timetables.manager.query(
+          `SELECT * FROM pos_school_feedback_notes WHERE "branchId" = $1 AND "employeeId" = $2 ORDER BY "createdAt" DESC LIMIT 50`,
+          [branchId, Number(who.employee.id)],
+        )
+      : await this.timetables.manager.query(
+          `SELECT * FROM pos_school_feedback_notes WHERE "branchId" = $1 ORDER BY ("repliedAt" IS NOT NULL), "createdAt" DESC LIMIT 200`,
+          [branchId],
+        );
+    const items = rows.map((r) => this.noteView(r));
+    return { items, open: items.filter((n) => !n.repliedAt).length };
+  }
+
+  /** Write one. Only somebody on the staff list has a report to write about. */
+  async addNote(dto: { branchId: number; body: string }, actor: ScopeActor) {
+    const branchId = Number(dto.branchId);
+    const body = text(dto.body).slice(0, 2000);
+    if (body.length < 3) throw new BadRequestException('Say what is wrong.');
+    const who = await this.warnings.who(branchId, actor);
+    if (!who.employee) {
+      throw new BadRequestException(
+        'This login is not linked to a member of staff, so it has no report to write about.',
+      );
+    }
+    const rows: NoteRow[] = await this.timetables.manager.query(
+      `INSERT INTO pos_school_feedback_notes ("branchId", "employeeId", "employeeName", "userId", "body")
+       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+      [
+        branchId,
+        Number(who.employee.id),
+        who.employee.fullName ?? null,
+        who.actorId,
+        body,
+      ],
+    );
+    return this.noteView(rows[0]);
+  }
+
+  /** The office's answer. Heads only; an answer can be rewritten. */
+  async answerNote(
+    id: number,
+    dto: { branchId: number; reply: string },
+    actor: ScopeActor,
+  ) {
+    const branchId = Number(dto.branchId);
+    const reply = text(dto.reply).slice(0, 2000);
+    if (reply.length < 2) throw new BadRequestException('Write the answer.');
+    const who = await this.warnings.who(branchId, actor);
+    if (!who.head) {
+      throw new ForbiddenException({
+        code: 'SCHOOL_FEEDBACK_NOT_HEAD',
+        message:
+          'Only the Director, the Deputy Director, a manager or the owner answers a teacher’s note.',
+      });
+    }
+    const rows: NoteRow[] = await this.timetables.manager.query(
+      `UPDATE pos_school_feedback_notes SET "reply" = $3, "repliedByName" = $4, "repliedAt" = now()
+        WHERE "id" = $1 AND "branchId" = $2 RETURNING *`,
+      [Number(id), branchId, reply, who.name || null],
+    );
+    // node-postgres answers an UPDATE … RETURNING as [rows, count].
+    const row =
+      (Array.isArray(rows[0])
+        ? (rows[0] as unknown as NoteRow[])[0]
+        : rows[0]) ?? null;
+    if (!row) throw new NotFoundException('No such note.');
+    return this.noteView(row);
   }
 }

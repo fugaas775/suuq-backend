@@ -108,6 +108,39 @@ export class SchoolTeacherFeedbackQueryDto {
   mine?: string;
 }
 
+/** A teacher's notes about their own report; `mine=1` reads the caller's own. */
+export class SchoolFeedbackNotesQueryDto {
+  @Type(() => Number)
+  @IsInt()
+  branchId!: number;
+
+  @IsOptional()
+  @IsString()
+  mine?: string;
+}
+
+export class AddSchoolFeedbackNoteDto {
+  @Type(() => Number)
+  @IsInt()
+  branchId!: number;
+
+  @IsString()
+  @MinLength(3)
+  @MaxLength(2000)
+  body!: string;
+}
+
+export class AnswerSchoolFeedbackNoteDto {
+  @Type(() => Number)
+  @IsInt()
+  branchId!: number;
+
+  @IsString()
+  @MinLength(2)
+  @MaxLength(2000)
+  reply!: string;
+}
+
 /** A member of staff opened a video lesson. */
 export class SchoolVideoWatchedDto {
   @Type(() => Number)

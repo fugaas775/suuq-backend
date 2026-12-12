@@ -219,6 +219,7 @@ export function teacherFacts({
   watched,
   away = new Set<string>(),
   examSat = false,
+  homeroomSince = {},
 }: {
   employee: { id: number; fullName: string; jobTitle?: string | null };
   slots: FeedbackSlot[];
@@ -232,6 +233,11 @@ export function teacherFacts({
   away?: Set<string>;
   /** Whether the school has an exam with results at all. */
   examSat?: boolean;
+  /**
+   * The day each home room (lower-cased code) came to this teacher, where the
+   * registry kept one. Days before it were another teacher's to answer for.
+   */
+  homeroomSince?: Record<string, string | null | undefined>;
 }): TeacherFacts {
   const id = Number(employee.id);
   const mine = slots.filter((s) => Number(s.employeeId) === id);
@@ -243,11 +249,13 @@ export function teacherFacts({
 
   const registers = homerooms.map((code) => {
     const c = fold(code);
-    const missed = theirDays.filter((day) => !taken.has(`${day}|${c}`));
+    const since = text(homeroomSince[c]).slice(0, 10);
+    const days = since ? theirDays.filter((day) => day >= since) : theirDays;
+    const missed = days.filter((day) => !taken.has(`${day}|${c}`));
     return {
       classCode: code,
-      openDays: theirDays.length,
-      takenDays: theirDays.length - missed.length,
+      openDays: days.length,
+      takenDays: days.length - missed.length,
       missed,
     };
   });

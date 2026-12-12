@@ -54,6 +54,10 @@ export type ClassRekeyCounts = {
  * cannot see — two classes on the board, one set of pupils, and a fee that
  * depends on which row was read last.
  */
+/** Today on the school's wall calendar (EAT, UTC+3): 'YYYY-MM-DD'. */
+const eatToday = () =>
+  new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
 @Injectable()
 export class SchoolClassService {
   constructor(
@@ -415,6 +419,7 @@ export class SchoolClassService {
       roomId: dto.roomId == null ? null : Number(dto.roomId),
       homeroomEmployeeId: homeroom?.id ?? null,
       homeroomTeacherName: homeroom?.name ?? null,
+      ...(homeroom?.id ? { metadata: { homeroomSince: eatToday() } } : {}),
       status:
         status === SchoolClassStatus.INACTIVE
           ? SchoolClassStatus.INACTIVE
@@ -513,6 +518,15 @@ export class SchoolClassService {
     }
     const homeroom = await this.resolveHomeroom(dto.branchId, dto);
     if (homeroom !== undefined) {
+      /* WHEN the class changed hands is kept (teacher feedback, 2026-12-13):
+         the register a new home room teacher answers for starts the day they
+         are named, not thirty days before under somebody else. */
+      if (Number(row.homeroomEmployeeId ?? 0) !== Number(homeroom.id ?? 0)) {
+        row.metadata = {
+          ...(row.metadata ?? {}),
+          homeroomSince: homeroom.id ? eatToday() : null,
+        };
+      }
       row.homeroomEmployeeId = homeroom.id;
       row.homeroomTeacherName = homeroom.name;
     }

@@ -31,6 +31,9 @@ import {
   WithdrawSchoolStaffWarningDto,
   SchoolTeacherFeedbackQueryDto,
   SchoolVideoWatchedDto,
+  AddSchoolFeedbackNoteDto,
+  AnswerSchoolFeedbackNoteDto,
+  SchoolFeedbackNotesQueryDto,
 } from './dto/school-staff-warning.dto';
 import { SchoolStaffWarningService } from './school-staff-warning.service';
 import { SchoolTeacherFeedbackService } from './school-teacher-feedback.service';
@@ -108,6 +111,38 @@ export class SchoolStaffWarningController {
     @Req() req: AuthenticatedRequest,
   ) {
     return this.feedbackSvc.read(query, this.actor(req));
+  }
+
+  /** A teacher's notes to the office about their report, and the answers. */
+  @Get('feedback/notes')
+  @RetailBranchContext('query.branchId')
+  @RequirePosPermissions(...TEACHER_PERMISSIONS)
+  feedbackNotes(
+    @Query() query: SchoolFeedbackNotesQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.feedbackSvc.notes(query, this.actor(req));
+  }
+
+  @Post('feedback/notes')
+  @RetailBranchContext('body.branchId')
+  @RequirePosPermissions(...TEACHER_PERMISSIONS)
+  addFeedbackNote(
+    @Body() dto: AddSchoolFeedbackNoteDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.feedbackSvc.addNote(dto, this.actor(req));
+  }
+
+  @Patch('feedback/notes/:id/answer')
+  @RetailBranchContext('body.branchId')
+  @RequirePosPermissions(...TEACHER_PERMISSIONS)
+  answerFeedbackNote(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AnswerSchoolFeedbackNoteDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.feedbackSvc.answerNote(id, dto, this.actor(req));
   }
 
   @Post('feedback/video-watched')
