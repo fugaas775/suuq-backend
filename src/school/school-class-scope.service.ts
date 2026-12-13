@@ -15,6 +15,10 @@ import { SchoolClassService } from './school-class.service';
 import { SchoolTimetableService } from './school-timetable.service';
 import { actorNameFromEmail } from './school-actor-name.util';
 import {
+  staffAttendanceKeeping,
+  staffAttendanceRefusal,
+} from '../attendance/staff-attendance-keeper.policy';
+import {
   ClassScope,
   assignedClassCodes,
   classInScope,
@@ -98,6 +102,62 @@ export class SchoolClassScopeService {
       }),
       recordedBy,
     };
+  }
+
+  /**
+   * Who keeps this branch's staff register, and whether `actor` is one of
+   * them. See staff-attendance-keeper.policy: unrestricted until a login at
+   * the branch is named.
+   */
+  async staffAttendanceKeeping(
+    branchId: number,
+    actor: ScopeActor | null | undefined,
+  ): Promise<{ restricted: boolean; mine: boolean; keepers: string[] }> {
+    const [branch, rows] = await Promise.all([
+      this.branches.findOne({
+        where: { id: branchId },
+        select: { id: true, ownerId: true, retailTenantId: true },
+      }),
+      this.assignments.find({
+        where: { branchId, isActive: true },
+        relations: { user: true },
+      }),
+    ]);
+    const tenantOwnerId = await tenantOwnerOf(
+      this.branches.manager,
+      branch?.retailTenantId,
+    );
+    return staffAttendanceKeeping({
+      actorId: actor?.id ?? null,
+      ownerIds: [
+        (branch as { ownerId?: number } | null)?.ownerId ?? null,
+        tenantOwnerId,
+      ],
+      assignments: rows.map((a) => ({
+        userId: a.userId,
+        isActive: a.isActive,
+        capabilities: a.capabilities,
+        name:
+          (a.user as { displayName?: string | null } | null)?.displayName ||
+          actorNameFromEmail(
+            (a.user as { email?: string | null } | null)?.email,
+          ) ||
+          `user ${a.userId}`,
+      })),
+    });
+  }
+
+  /** Throws a 403 naming the keeper when `actor` may not write the staff register. */
+  async assertKeepsStaffAttendance(
+    branchId: number,
+    actor: ScopeActor | null | undefined,
+  ): Promise<void> {
+    const keeping = await this.staffAttendanceKeeping(branchId, actor);
+    if (keeping.mine) return;
+    throw new ForbiddenException({
+      code: 'STAFF_ATTENDANCE_KEEPER_ONLY',
+      message: staffAttendanceRefusal(keeping.keepers),
+    });
   }
 
   /** Throws a 403 naming the class when it is outside the person's scope. */

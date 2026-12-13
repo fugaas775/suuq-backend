@@ -70,9 +70,23 @@ export class AttendanceStaffController {
     return this.svc.summary(AttendanceSubjectType.STAFF, query);
   }
 
+  /**
+   * Who keeps this branch's staff register — so the sheet can say, before
+   * anyone fills it in, that it is somebody else's to mark.
+   */
+  @Get('staff/keeper')
+  @RetailBranchContext('query.branchId')
+  keeper(
+    @Query() query: ListAttendanceQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.scope.staffAttendanceKeeping(query.branchId, req?.user);
+  }
+
   @Post('staff/mark')
   @RetailBranchContext('body.branchId')
   async mark(@Body() dto: MarkAttendanceDto, @Req() req: AuthenticatedRequest) {
+    await this.scope.assertKeepsStaffAttendance(dto.branchId, req?.user);
     const scope = await this.scope.resolve(dto.branchId, req?.user);
     return this.svc.mark(
       AttendanceSubjectType.STAFF,
@@ -105,6 +119,7 @@ export class AttendanceStaffController {
     @Body() dto: MarkLessonAttendanceDto,
     @Req() req: AuthenticatedRequest,
   ) {
+    await this.scope.assertKeepsStaffAttendance(dto.branchId, req?.user);
     // The recorder's name, the same way the day register stamps it: the
     // staff register's spelling, else the account.
     const scope = await this.scope.resolve(dto.branchId, req?.user);
