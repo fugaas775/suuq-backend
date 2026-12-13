@@ -106,6 +106,12 @@ export class SchoolTeacherFeedbackQueryDto {
   @IsOptional()
   @IsString()
   mine?: string;
+
+  /** `1` = the trend's earlier window: skip the exam results. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(4)
+  lite?: string;
 }
 
 /** A teacher's notes about their own report; `mine=1` reads the caller's own. */

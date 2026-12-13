@@ -180,7 +180,7 @@ describe('teacher feedback — one teacher over the window', () => {
     expect(
       facts.exam.map((c) => `${c.classCode} ${c.subject} ${c.average}`),
     ).toEqual(['7th Maths 20', '8th Mathematics 80']);
-    expect(facts.videos).toEqual({ watched: 3 });
+    expect(facts.videos).toEqual({ watched: 3, tracked: true });
   });
 
   it('asks nothing of a person with no class and no lesson', () => {
@@ -284,6 +284,39 @@ describe('teacher feedback — what the review of 2026-12-13 put right', () => {
     });
     // No date kept (assigned before dates were kept): the whole window, as before.
     expect(teacherFacts(base).registers[0].openDays).toBe(2);
+  });
+
+  it('asks nothing of days before they joined, and does not call a reading period a missing result', () => {
+    const joined = teacherFacts({ ...base, since: '2026-12-08' });
+    expect(joined.registers[0].openDays).toBe(1);
+    expect(joined.plans.expected).toBe(1);
+    const cell = {
+      classCode: '8th',
+      subject: 'Maths',
+      sat: 9,
+      average: 60,
+      passed: 6,
+    };
+    const reading = teacherFacts({
+      ...base,
+      slots: [
+        {
+          day: 1,
+          period: 'P5',
+          classCode: '8th',
+          subject: 'Reading',
+          employeeId: 7,
+        },
+      ],
+      exam: [cell],
+      examSat: true,
+    });
+    expect(reading.examUnmatched).toEqual([]);
+    // No login: the video lessons are not theirs to be marked on.
+    expect(teacherFacts({ ...base, videosTracked: false }).videos).toEqual({
+      watched: 0,
+      tracked: false,
+    });
   });
 
   it('names a subject the exam has no result for, when the school has sat one', () => {

@@ -522,9 +522,32 @@ export class SchoolClassService {
          the register a new home room teacher answers for starts the day they
          are named, not thirty days before under somebody else. */
       if (Number(row.homeroomEmployeeId ?? 0) !== Number(homeroom.id ?? 0)) {
+        /* …and a class handed BACK to the teacher who had it (a mis-pick
+           corrected) gets their date back, or the correction would wipe
+           their register history — and could be used to. */
+        const meta = (row.metadata ?? {}) as {
+          homeroomSince?: string | null;
+          homeroomPrev?: { id: number; since: string | null } | null;
+        };
+        const prev = meta.homeroomPrev ?? null;
+        const returning =
+          homeroom.id != null &&
+          prev &&
+          Number(prev.id) === Number(homeroom.id);
         row.metadata = {
-          ...(row.metadata ?? {}),
-          homeroomSince: homeroom.id ? eatToday() : null,
+          ...meta,
+          homeroomPrev:
+            row.homeroomEmployeeId != null
+              ? {
+                  id: Number(row.homeroomEmployeeId),
+                  since: meta.homeroomSince ?? null,
+                }
+              : prev,
+          homeroomSince: !homeroom.id
+            ? null
+            : returning
+              ? prev.since
+              : eatToday(),
         };
       }
       row.homeroomEmployeeId = homeroom.id;

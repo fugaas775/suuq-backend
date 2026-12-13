@@ -60,6 +60,19 @@ function tally(rows: StatusCount[], employeeId: number) {
   return out;
 }
 
+/** The days one person carries a given mark on, oldest first. */
+function daysOf(rows: StatusCount[], employeeId: number, status: string) {
+  return rows
+    .filter(
+      (r) =>
+        String(r.ref) === String(employeeId) &&
+        String(r.status).toUpperCase() === status,
+    )
+    .map((r) => String(r.day || '').slice(0, 10))
+    .filter(Boolean)
+    .sort();
+}
+
 /** Today on the school's wall calendar (EAT). */
 const eatToday = () =>
   new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -99,13 +112,24 @@ export class SchoolTeacherFeedbackService {
   }
 
   async read(
-    query: { branchId: number; from?: string; to?: string; mine?: string },
+    query: {
+      branchId: number;
+      from?: string;
+      to?: string;
+      mine?: string;
+      lite?: string;
+    },
     actor: ScopeActor,
   ) {
     const branchId = Number(query.branchId);
     const { from, to } = this.window(query.from, query.to);
     const who = await this.warnings.who(branchId, actor);
     const mine = String(query.mine ?? '') === '1';
+    /* `lite` — the call for the window BEFORE, which only feeds the trend
+       arrow (attendance, register, plans). It skips every pupil's academic
+       record: read and parsed four times per report otherwise, for exam
+       cells the trend never uses. */
+    const lite = String(query.lite ?? '') === '1';
     if (!mine && !who.head) {
       throw new ForbiddenException({
         code: 'SCHOOL_FEEDBACK_NOT_HEAD',
@@ -122,6 +146,12 @@ export class SchoolTeacherFeedbackService {
         ReturnType<typeof teacherFacts> & {
           attendance: ReturnType<typeof tally>;
           lessons: ReturnType<typeof tally>;
+          attendanceDays: {
+            absent: string[];
+            late: string[];
+            excused: string[];
+          };
+          homework: { set: number };
         }
       >,
     };
@@ -144,6 +174,7 @@ export class SchoolTeacherFeedbackService {
       watchRows,
       dayRows,
       lessonRows,
+      homeworkRows,
     ] = await Promise.all([
       this.employees.find({ where: { branchId } }),
       this.classes.find({ where: { branchId } }),
@@ -170,7 +201,7 @@ export class SchoolTeacherFeedbackService {
       ),
       // Live pupils only — the same count the class registry keeps.
       q<{ classCode: string; record: unknown }>(
-        `SELECT c."cartSnapshot"->>'hotelRoomNumber' AS "classCode", c."cartSnapshot"->'schoolAcademicRecord' AS record
+        `SELECT c."cartSnapshot"->>'hotelRoomNumber' AS "classCode", ${lite ? 'NULL' : `c."cartSnapshot"->'schoolAcademicRecord'`} AS record
              FROM pos_suspended_carts c
             WHERE c."branchId" = $1 AND c.status = 'SUSPENDED'
               AND COALESCE(c."cartSnapshot"->>'paid', '') <> 'voided'
@@ -203,6 +234,15 @@ export class SchoolTeacherFeedbackService {
             GROUP BY 1, 2`,
         [branchId, from, to],
       ),
+      // Homework they set in the window — said as a good point, never scored.
+      q<{ employeeId: number; n: string }>(
+        `SELECT h."employeeId", COUNT(*) AS n
+             FROM pos_school_homework h
+            WHERE h."branchId" = $1 AND h."isActive" = true AND h."employeeId" IS NOT NULL
+              AND h."createdAt" >= $2::date AND h."createdAt" < ($3::date + 1)
+            GROUP BY h."employeeId"`,
+        [branchId, from, to],
+      ).catch(() => [] as Array<{ employeeId: number; n: string }>),
     ]);
 
     // A class with nobody in it has no register to take and no lesson to plan.
@@ -232,10 +272,29 @@ export class SchoolTeacherFeedbackService {
         subject: text(s.subject),
         employeeId: s.employeeId == null ? null : Number(s.employeeId),
       }));
-    const exam = examResults(folios);
+    const exam = lite
+      ? { term: null, assessment: null, cells: [] }
+      : examResults(folios);
     const watchedBy = new Map(
       watchRows.map((r) => [Number(r.userId), Number(r.n) || 0]),
     );
+
+    const homeworkBy = new Map<number, number>(
+      homeworkRows.map((r) => [Number(r.employeeId), Number(r.n) || 0]),
+    );
+    /* WHICH RECORDS ARE MISSING — for the office. A report read off registers
+       is only as good as the registers: a school day on which nobody marked
+       the staff register leaves every teacher's attendance resting on fewer
+       days, and nobody is told. Named here so the system, not a person, asks
+       for it. */
+    const staffMarkedDays = new Set(
+      dayRows.map((r) => String(r.day || '').slice(0, 10)).filter(Boolean),
+    );
+    const staffRegister = {
+      openDays: open.length,
+      markedDays: open.filter((day) => staffMarkedDays.has(day)).length,
+      missed: open.filter((day) => !staffMarkedDays.has(day)),
+    };
 
     const active = staff.filter(
       (e) => String(e.status).toUpperCase() !== 'INACTIVE',
@@ -254,6 +313,14 @@ export class SchoolTeacherFeedbackService {
         return {
           attendance: tally(dayRows, id),
           lessons: tally(lessonRows, id),
+          // The days behind the attendance figure, so the teacher can check
+          // each one against their own memory — and dispute the wrong one.
+          attendanceDays: {
+            absent: daysOf(dayRows, id, 'ABSENT'),
+            late: daysOf(dayRows, id, 'LATE'),
+            excused: daysOf(dayRows, id, 'EXCUSED'),
+          },
+          homework: { set: homeworkBy.get(id) || 0 },
           ...teacherFacts({
             employee: {
               id,
@@ -293,6 +360,14 @@ export class SchoolTeacherFeedbackService {
             ),
             watched:
               e.userId != null ? watchedBy.get(Number(e.userId)) || 0 : 0,
+            // No login, no way to open a video: not theirs to be marked on.
+            videosTracked: e.userId != null,
+            // Nothing is asked of days before they were on the staff list.
+            since: e.createdAt
+              ? new Date(new Date(e.createdAt).getTime() + 3 * 3600_000)
+                  .toISOString()
+                  .slice(0, 10)
+              : null,
           }),
         };
       })
@@ -311,6 +386,8 @@ export class SchoolTeacherFeedbackService {
       to,
       openDays: open.length,
       exam: { term: exam.term, assessment: exam.assessment },
+      // The heads' view only: a teacher is not asked to chase the office.
+      ...(mine ? {} : { records: { staffRegister } }),
       teachers,
     };
   }
@@ -385,7 +462,10 @@ export class SchoolTeacherFeedbackService {
     const body = text(dto.body).slice(0, 2000);
     if (body.length < 3) throw new BadRequestException('Say what is wrong.');
     const who = await this.warnings.who(branchId, actor);
-    if (!who.employee) {
+    if (
+      !who.employee ||
+      String(who.employee.status).toUpperCase() === 'INACTIVE'
+    ) {
       throw new BadRequestException(
         'This login is not linked to a member of staff, so it has no report to write about.',
       );
@@ -420,6 +500,18 @@ export class SchoolTeacherFeedbackService {
         message:
           'Only the Director, the Deputy Director, a manager or the owner answers a teacher’s note.',
       });
+    }
+    // A head who teaches does not answer their own note.
+    if (who.employee) {
+      const own: Array<{ id: number }> = await this.timetables.manager.query(
+        `SELECT id FROM pos_school_feedback_notes WHERE "id" = $1 AND "branchId" = $2 AND "employeeId" = $3`,
+        [Number(id), branchId, Number(who.employee.id)],
+      );
+      if (own.length) {
+        throw new ForbiddenException(
+          'This is your own note — another head answers it.',
+        );
+      }
     }
     const rows: NoteRow[] = await this.timetables.manager.query(
       `UPDATE pos_school_feedback_notes SET "reply" = $3, "repliedByName" = $4, "repliedAt" = now()

@@ -25,6 +25,10 @@ const text = (v: unknown) => String(v ?? '').trim();
 const fold = (v: unknown) => text(v).toLowerCase();
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
+/** Timetable periods no exam is set for. Keep in step with pos-s `schoolExamTimetable.js`. */
+const NOT_EXAMINED =
+  /^(break|lunch|assembly|tutorial|revision|study|free|library|reading|sport|sports|p\.?e\.?|physical education|club|clubs|prayer|salaad)\b/i;
+
 /** The mark a paper is passed at, as a share of what it was out of. */
 export const PASS_PERCENT = 50;
 
@@ -191,7 +195,7 @@ export type TeacherFacts = {
   /** The latest exam, for each class and subject they teach. */
   exam: ExamCell[];
   /** Distinct video lessons opened in the window. */
-  videos: { watched: number };
+  videos: { watched: number; tracked: boolean };
   /**
    * Classes and subjects on their timetable the exam has no result for —
    * most often a subject spelled one way on the timetable and another on the
@@ -220,6 +224,8 @@ export function teacherFacts({
   away = new Set<string>(),
   examSat = false,
   homeroomSince = {},
+  videosTracked = true,
+  since = null,
 }: {
   employee: { id: number; fullName: string; jobTitle?: string | null };
   slots: FeedbackSlot[];
@@ -238,6 +244,10 @@ export function teacherFacts({
    * registry kept one. Days before it were another teacher's to answer for.
    */
   homeroomSince?: Record<string, string | null | undefined>;
+  /** False for a member of staff with no login: they cannot open a video. */
+  videosTracked?: boolean;
+  /** The day they came onto the staff list; nothing is asked of days before it. */
+  since?: string | null;
 }): TeacherFacts {
   const id = Number(employee.id);
   const mine = slots.filter((s) => Number(s.employeeId) === id);
@@ -245,7 +255,10 @@ export function teacherFacts({
   /* The days asked of THIS person: a day they were on leave or absent is
      answered for by their attendance, not counted again as a register not
      taken and five lessons with no plan. */
-  const theirDays = open.filter((day) => !away.has(day));
+  const from = text(since).slice(0, 10);
+  const theirDays = open.filter(
+    (day) => !away.has(day) && (!from || day >= from),
+  );
 
   const registers = homerooms.map((code) => {
     const c = fold(code);
@@ -301,6 +314,9 @@ export function teacherFacts({
   }
   const unmatched = [...pairs.values()].filter(
     (pair) =>
+      // A period nobody sits a paper in is not a result gone missing (seen
+      // live: "No Mid-exam 1 result found for 6aad Reading").
+      !NOT_EXAMINED.test(text(pair.subject)) &&
       !theirs.some(
         (c) =>
           c.classCode === fold(pair.classCode) &&
@@ -315,7 +331,7 @@ export function teacherFacts({
     registers,
     plans: { expected, written, missing: Math.max(0, expected - written) },
     exam: theirs,
-    videos: { watched },
+    videos: { watched, tracked: videosTracked },
     examUnmatched: examSat ? unmatched : [],
   };
 }
