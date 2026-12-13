@@ -381,16 +381,57 @@ export class BranchStaffService {
         user: { id: true, displayName: true, posUsername: true },
       },
     });
+    /* The name on a tile is the STAFF record's, where the login is joined to
+       one. The lock screen showed the login's own name, and the two drift:
+       at SMAQ the login "Teacher X" belongs to the teacher the staff list
+       calls Khaalid, who was told to tap a name that is not his (owner
+       2026-12-13: "not aligned with the staff"). A login whose every staff
+       row is marked as left gets no tile — they no longer work here. A login
+       joined to nobody keeps its own name, as before. Read raw and guarded:
+       a roster that cannot read the staff list still lists the logins. */
+    const staffByUser = new Map<number, { name: string; left: boolean }>();
+    // A school's teachers only: a salon's stylists and a café's waiters are
+    // listed by this same read, under the names their tickets already carry.
+    const forSchool = normalizedCodes.includes('SCHOOL_TEACHER');
+    try {
+      if (!forSchool) throw new Error('not a school roster');
+      const rows: Array<{
+        userId: number;
+        fullName: string | null;
+        status: string | null;
+      }> = await this.assignmentsRepository.manager.query(
+        `SELECT "userId", "fullName", status FROM pos_branch_employees WHERE "branchId" = $1 AND "userId" IS NOT NULL`,
+        [branchId],
+      );
+      for (const row of rows) {
+        const id = Number(row.userId);
+        const active = String(row.status || '').toUpperCase() !== 'INACTIVE';
+        const seen = staffByUser.get(id);
+        // An active row wins over a row for the same person marked as left.
+        if (!seen || (seen.left && active)) {
+          staffByUser.set(id, {
+            name: String(row.fullName || '').trim(),
+            left: !active,
+          });
+        }
+      }
+    } catch {
+      staffByUser.clear();
+    }
     return assignments
       .filter((a) =>
         normalizedCodes.includes(
           String(a.posExperienceProfileCode || '').toUpperCase(),
         ),
       )
+      .filter((a) => !staffByUser.get(Number(a.userId))?.left)
       .map((a) => ({
         userId: a.userId,
         displayName:
-          a.user?.displayName?.trim() || a.user?.posUsername?.trim() || '',
+          staffByUser.get(Number(a.userId))?.name ||
+          a.user?.displayName?.trim() ||
+          a.user?.posUsername?.trim() ||
+          '',
         username: a.user?.posUsername?.trim() || '',
         // Lets the register lock screen show a waiter who has not been given a
         // PIN yet as a disabled tile, rather than hiding them and leaving the
