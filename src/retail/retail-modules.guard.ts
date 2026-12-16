@@ -8,6 +8,12 @@ import {
 import { Reflector } from '@nestjs/core';
 import { RETAIL_BRANCH_CONTEXT_KEY } from './decorators/retail-branch-context.decorator';
 import { RETAIL_MODULES_KEY } from './decorators/require-retail-modules.decorator';
+import { PAID_WORKSPACE_TILL_KEY } from './decorators/paid-workspace-till.decorator';
+import {
+  isReadOnlyHttpMethod,
+  POS_TILL_PAYMENT_REQUIRED_CODE,
+  POS_TILL_PAYMENT_REQUIRED_MESSAGE,
+} from './pos-unpaid-setup.policy';
 import { RetailModule } from './entities/tenant-module-entitlement.entity';
 import { RetailEntitlementsService } from './retail-entitlements.service';
 
@@ -46,6 +52,23 @@ export class RetailModulesGuard implements CanActivate {
         branchId,
         requiredModules,
       );
+
+    // A never-paid branch is open for setup, and the till is the one thing its
+    // payment unlocks: every write to an endpoint marked @PaidWorkspaceTill is
+    // refused until then. Reads pass, so a dashboard shows an empty day.
+    if (resolved.salesLocked && !isReadOnlyHttpMethod(req.method)) {
+      const isTill = this.reflector.getAllAndOverride<boolean>(
+        PAID_WORKSPACE_TILL_KEY,
+        [context.getHandler(), context.getClass()],
+      );
+      if (isTill) {
+        throw new ForbiddenException({
+          code: POS_TILL_PAYMENT_REQUIRED_CODE,
+          message: POS_TILL_PAYMENT_REQUIRED_MESSAGE,
+          branchId,
+        });
+      }
+    }
 
     req.retailTenant = resolved.tenant;
     req.retailEntitlements = resolved.entitlements;

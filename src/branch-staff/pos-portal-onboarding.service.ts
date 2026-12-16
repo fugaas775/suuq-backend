@@ -274,14 +274,17 @@ export class PosPortalOnboardingService {
     // granted this list is empty by design, and reading the status out of it
     // would report PAYMENT_REQUIRED for a workspace that is already open. Take
     // the status from the branch summaries, which describe every open branch.
-    const createdSummary = trial
-      ? (
-          await this.branchStaffService.getPosBranchSummariesForUser({
-            id: user.id,
-            roles: user.roles,
-          })
-        ).find((summary) => summary.branchId === branch.id)
-      : null;
+    //
+    // Read unconditionally now: a branch that was NOT granted the free period
+    // is open as well — for setup, with its till shut until it is paid for
+    // (pos-unpaid-setup.policy.ts) — and it too is absent from the candidates.
+    const createdSummary = (
+      await this.branchStaffService.getPosBranchSummariesForUser({
+        id: user.id,
+        roles: user.roles,
+      })
+    ).find((summary) => summary.branchId === branch.id);
+    const openForSetup = !trial && createdSummary?.salesLocked === true;
     const createdWorkspace = createdCandidates.find(
       (candidate) => candidate.branchId === branch.id,
     );
@@ -294,10 +297,17 @@ export class PosPortalOnboardingService {
     return {
       onboardingState: trial
         ? 'BRANCH_WORKSPACE_TRIAL_ACTIVE'
-        : 'BRANCH_WORKSPACE_ACTIVATION_REQUIRED',
+        : openForSetup
+          ? 'BRANCH_WORKSPACE_SETUP_OPEN'
+          : 'BRANCH_WORKSPACE_ACTIVATION_REQUIRED',
       message: trial
         ? `Your POS-S workspace is open and free until ${formatPosFreePeriodEndsAt()}.`
-        : 'Your POS-S workspace was created. Complete billing activation to open it.',
+        : openForSetup
+          ? 'Your POS-S workspace is open. Set up your products, services and staff now — start the 14-day trial or a subscription when you are ready to register sales in Suuq POS.'
+          : 'Your POS-S workspace was created. Complete billing activation to open it.',
+      // True while the branch is open for setup only: everything works except
+      // registering sales in Suuq POS, which the first payment unlocks.
+      salesLocked: openForSetup,
       workspace: {
         tenantId: tenant.id,
         tenantName: tenant.name,

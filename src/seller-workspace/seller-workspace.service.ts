@@ -434,10 +434,15 @@ export class SellerWorkspaceService {
           retailTenantId: branch.retailTenantId,
           retailTenantName: branch.retailTenantName,
           workspaceStatus: branch.workspaceStatus,
-          subscriptionStatus:
-            branch.subscriptionStatus ??
-            subscription?.status ??
-            TenantSubscriptionStatus.ACTIVE,
+          // Open for setup, never paid for: the till is shut until it is.
+          salesLocked: Boolean(branch.salesLocked),
+          // A never-paid branch may have no subscription row at all — it must
+          // not be reported ACTIVE by the fallback meant for paid branches.
+          subscriptionStatus: branch.salesLocked
+            ? (branch.subscriptionStatus ?? TenantSubscriptionStatus.TRIAL)
+            : (branch.subscriptionStatus ??
+              subscription?.status ??
+              TenantSubscriptionStatus.ACTIVE),
           planCode: branch.planCode ?? subscription?.planCode ?? null,
           managerCount: roster?.managerCount ?? 0,
           operatorCount: roster?.operatorCount ?? 0,

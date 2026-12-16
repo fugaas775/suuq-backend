@@ -124,4 +124,80 @@ describe('RetailModulesGuard', () => {
       } as any),
     ).rejects.toThrow(ForbiddenException);
   });
+
+  describe('a branch that has never been paid for (open for setup, till shut)', () => {
+    const contextFor = (req: any) =>
+      ({
+        getHandler: () => undefined,
+        getClass: () => undefined,
+        switchToHttp: () => ({ getRequest: () => req }),
+      }) as any;
+
+    beforeEach(() => {
+      retailEntitlementsService.assertBranchHasModules.mockResolvedValue({
+        tenant: { id: 5 },
+        entitlements: [{ module: RetailModule.POS_CORE }],
+        salesLocked: true,
+      });
+    });
+
+    it('refuses a write to a till endpoint, with the code the web app reads', async () => {
+      reflector.getAllAndOverride
+        .mockReturnValueOnce([RetailModule.POS_CORE]) // required modules
+        .mockReturnValueOnce(undefined) // branch context path
+        .mockReturnValueOnce(true); // @PaidWorkspaceTill
+
+      await expect(
+        guard.canActivate(
+          contextFor({ method: 'POST', body: { branchId: 8 } }),
+        ),
+      ).rejects.toMatchObject({
+        response: { code: 'POS_TILL_PAYMENT_REQUIRED', branchId: 8 },
+      });
+    });
+
+    it('lets a till endpoint be READ, so a dashboard shows an empty day', async () => {
+      reflector.getAllAndOverride
+        .mockReturnValueOnce([RetailModule.POS_CORE])
+        .mockReturnValueOnce(undefined)
+        .mockReturnValueOnce(true);
+
+      await expect(
+        guard.canActivate(
+          contextFor({ method: 'GET', query: { branchId: 8 } }),
+        ),
+      ).resolves.toBe(true);
+    });
+
+    it('lets every other write through — products, staff and settings are open', async () => {
+      reflector.getAllAndOverride
+        .mockReturnValueOnce([RetailModule.INVENTORY_CORE])
+        .mockReturnValueOnce(undefined)
+        .mockReturnValueOnce(undefined);
+
+      await expect(
+        guard.canActivate(
+          contextFor({ method: 'POST', body: { branchId: 8 } }),
+        ),
+      ).resolves.toBe(true);
+    });
+
+    it('does not touch a paid branch writing to the till', async () => {
+      retailEntitlementsService.assertBranchHasModules.mockResolvedValue({
+        tenant: { id: 5 },
+        entitlements: [{ module: RetailModule.POS_CORE }],
+        salesLocked: false,
+      });
+      reflector.getAllAndOverride
+        .mockReturnValueOnce([RetailModule.POS_CORE])
+        .mockReturnValueOnce(undefined)
+        .mockReturnValueOnce(true);
+
+      await expect(
+        guard.canActivate(
+          contextFor({ method: 'POST', body: { branchId: 8 } }),
+        ),
+      ).resolves.toBe(true);
+    });
+  });
 });

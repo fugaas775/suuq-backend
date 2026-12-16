@@ -191,6 +191,13 @@ export class CreatePosWorkspaceResponseDto {
   workspace!: PosWorkspaceSummaryDto;
 
   /**
+   * The branch opened for setup only — it has not been paid for, so nothing can
+   * be registered in Suuq POS yet. False for a paid or free-period branch.
+   */
+  @ApiPropertyOptional({ example: false })
+  salesLocked?: boolean;
+
+  /**
    * Present when the workspace opened on the free period. Null means the branch
    * still needs billing activation before it can open — because the promotion
    * has closed, or because this account already spent its one free workspace.

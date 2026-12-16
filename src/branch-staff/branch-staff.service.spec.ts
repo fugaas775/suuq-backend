@@ -957,6 +957,69 @@ describe('BranchStaffService', () => {
       );
     });
 
+    describe('a branch that has never been paid for', () => {
+      const neverPaid = {
+        subscription: null,
+        workspaceStatus: 'PAYMENT_REQUIRED',
+        salesLocked: true,
+      };
+
+      it('is listed as an open branch — for setup, with its till shut — and takes its first payment', async () => {
+        stubTrialBranch(neverPaid);
+
+        const [summary] = await service.getPosBranchSummariesForUser({ id: 7 });
+
+        expect(summary).toMatchObject({
+          branchId: 5,
+          workspaceStatus: 'PAYMENT_REQUIRED',
+          salesLocked: true,
+          canOpenNow: true,
+          canPayNow: true,
+          isTrialWorkspace: false,
+        });
+      });
+
+      it('is not ALSO an activation candidate — Seller HQ would list it twice', async () => {
+        stubTrialBranch(neverPaid);
+
+        const candidates =
+          await service.getPosWorkspaceActivationCandidatesForUser({ id: 7 });
+
+        expect(candidates).toEqual([]);
+      });
+
+      it('stays closed, and stays a candidate, when setup access is off', async () => {
+        // With POS_UNPAID_SETUP_ACCESS=off the status carries no salesLocked.
+        stubTrialBranch({ ...neverPaid, salesLocked: false });
+
+        expect(await service.getPosBranchSummariesForUser({ id: 7 })).toEqual(
+          [],
+        );
+        expect(
+          await service.getPosWorkspaceActivationCandidatesForUser({ id: 7 }),
+        ).toEqual([
+          expect.objectContaining({ branchId: 5, canOpenNow: false }),
+        ]);
+      });
+
+      it('marks a paid branch as not locked', async () => {
+        stubTrialBranch({
+          subscription: {
+            status: TenantSubscriptionStatus.ACTIVE,
+            planCode: 'POS_BRANCH_1M',
+            endsAt: new Date(Date.now() + 20 * 86_400_000),
+          },
+        });
+
+        const [summary] = await service.getPosBranchSummariesForUser({ id: 7 });
+
+        expect(summary).toMatchObject({
+          workspaceStatus: 'ACTIVE',
+          salesLocked: false,
+        });
+      });
+    });
+
     it('does not let an operator pay for the branch they work in', async () => {
       branchesRepository.find.mockResolvedValue([]);
       assignmentsRepository.find.mockResolvedValue([

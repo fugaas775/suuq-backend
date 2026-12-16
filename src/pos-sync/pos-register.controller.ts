@@ -25,6 +25,7 @@ import { RequirePosPermissions } from '../auth/decorators/require-pos-permission
 import { Roles } from '../common/decorators/roles.decorator';
 import { RetailBranchContext } from '../retail/decorators/retail-branch-context.decorator';
 import { RequireRetailModules } from '../retail/decorators/require-retail-modules.decorator';
+import { PaidWorkspaceTill } from '../retail/decorators/paid-workspace-till.decorator';
 import { RetailModule as RetailOsModule } from '../retail/entities/tenant-module-entitlement.entity';
 import { RetailModulesGuard } from '../retail/retail-modules.guard';
 import { ClosePosRegisterSessionDto } from './dto/close-pos-register-session.dto';
@@ -90,6 +91,7 @@ function viewerOf(req: any): { id: number | null; roles: string[] } | null {
 }
 
 @ApiTags('POS Register')
+@PaidWorkspaceTill()
 @Controller('pos/v1/register')
 export class PosRegisterController {
   constructor(private readonly posRegisterService: PosRegisterService) {}

@@ -19,6 +19,7 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { PartnerCredentialsService } from '../partner-credentials/partner-credentials.service';
 import { RetailBranchContext } from '../retail/decorators/retail-branch-context.decorator';
 import { RequireRetailModules } from '../retail/decorators/require-retail-modules.decorator';
+import { PaidWorkspaceTill } from '../retail/decorators/paid-workspace-till.decorator';
 import { RetailModule as RetailOsModule } from '../retail/entities/tenant-module-entitlement.entity';
 import { RetailModulesGuard } from '../retail/retail-modules.guard';
 import { CreatePosSyncJobDto } from './dto/create-pos-sync-job.dto';
@@ -38,6 +39,7 @@ const POS_SYNC_OPERATOR_ROLES = [
   UserRole.POS_MANAGER,
 ];
 
+@PaidWorkspaceTill()
 @Controller('pos/v1/sync/jobs')
 export class PosSyncController {
   constructor(

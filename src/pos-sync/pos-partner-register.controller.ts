@@ -23,6 +23,7 @@ import {
 } from '../partner-credentials/partner-credential-scoped.guard';
 import { RetailBranchContext } from '../retail/decorators/retail-branch-context.decorator';
 import { RequireRetailModules } from '../retail/decorators/require-retail-modules.decorator';
+import { PaidWorkspaceTill } from '../retail/decorators/paid-workspace-till.decorator';
 import { RetailModule as RetailOsModule } from '../retail/entities/tenant-module-entitlement.entity';
 import { RetailModulesGuard } from '../retail/retail-modules.guard';
 import { ClosePosRegisterSessionDto } from './dto/close-pos-register-session.dto';
@@ -73,6 +74,7 @@ const PARTNER_REGISTER_UNAUTHORIZED_RESPONSE = {
 } as const;
 
 @ApiTags('POS Partner Register')
+@PaidWorkspaceTill()
 @Controller('pos/v1/register')
 export class PosPartnerRegisterController {
   constructor(

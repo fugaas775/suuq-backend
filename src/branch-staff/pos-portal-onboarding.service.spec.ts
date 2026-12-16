@@ -445,6 +445,38 @@ describe('PosPortalOnboardingService', () => {
       expect(result.workspace.workspaceStatus).toBe('PAYMENT_REQUIRED');
     });
 
+    it('opens a branch that was not given the free period for SETUP, till shut, with nothing to pay at the door', async () => {
+      // The free grants closed on 21 November 2026, so this is every new
+      // signup now. The branch is listed among the open ones (salesLocked), not
+      // among the activation candidates, and the gate must let the owner in.
+      process.env.POS_FIRST_BRANCH_TRIAL_ENABLED = '1';
+      branchStaffService.getPosBranchSummariesForUser
+        .mockResolvedValueOnce([])
+        .mockResolvedValue([
+          {
+            branchId: 21,
+            branchName: 'Bole Bites',
+            workspaceStatus: 'PAYMENT_REQUIRED',
+            salesLocked: true,
+          },
+        ]);
+      branchStaffService.getPosWorkspaceActivationCandidatesForUser.mockResolvedValue(
+        [],
+      );
+      retailEntitlementsService.startPosSelfServeTrial.mockResolvedValue(null);
+
+      const result = await service.createWorkspaceForUser(OWNER, {
+        businessName: 'Bole Bites',
+      });
+
+      expect(result.onboardingState).toBe('BRANCH_WORKSPACE_SETUP_OPEN');
+      expect(result.salesLocked).toBe(true);
+      expect(result.trial).toBeNull();
+      // The money is still owed — only what it locks has changed.
+      expect(result.workspace.workspaceStatus).toBe('PAYMENT_REQUIRED');
+      expect(result.message).toMatch(/Suuq POS/);
+    });
+
     it('opens a first branch free without the env flag being set', async () => {
       // The flag shipped OFF so a stale client could not bill an owner for what
       // it had just given them free. Every live client checks the returned

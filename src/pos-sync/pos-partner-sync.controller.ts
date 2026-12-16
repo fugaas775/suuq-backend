@@ -9,6 +9,7 @@ import { PartnerCredentialsService } from '../partner-credentials/partner-creden
 import { PartnerPosSyncWriteGuard } from '../partner-credentials/partner-credential-scoped.guard';
 import { RetailBranchContext } from '../retail/decorators/retail-branch-context.decorator';
 import { RequireRetailModules } from '../retail/decorators/require-retail-modules.decorator';
+import { PaidWorkspaceTill } from '../retail/decorators/paid-workspace-till.decorator';
 import { RetailModule as RetailOsModule } from '../retail/entities/tenant-module-entitlement.entity';
 import { RetailModulesGuard } from '../retail/retail-modules.guard';
 import { IngestPosSyncDto } from './dto/ingest-pos-sync.dto';
@@ -45,6 +46,7 @@ const PARTNER_SYNC_UNAUTHORIZED_RESPONSE = {
 } as const;
 
 @ApiTags('POS Partner Sync')
+@PaidWorkspaceTill()
 @Controller('pos/v1/sync/jobs')
 export class PosPartnerSyncController {
   constructor(

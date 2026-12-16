@@ -24,7 +24,10 @@ import { BranchStaffInvite } from './entities/branch-staff-invite.entity';
 import { Branch } from '../branches/entities/branch.entity';
 import { BranchHomeConfig } from '../branches/entities/branch-home-config.type';
 import { EmailService } from '../email/email.service';
-import { RetailEntitlementsService } from '../retail/retail-entitlements.service';
+import {
+  isBranchWorkspaceOpen,
+  RetailEntitlementsService,
+} from '../retail/retail-entitlements.service';
 import { RetailTenant } from '../retail/entities/retail-tenant.entity';
 import { RetailModule } from '../retail/entities/tenant-module-entitlement.entity';
 import {
@@ -69,7 +72,16 @@ export interface PosBranchSummary {
   retailTenantId: number | null;
   retailTenantName: string | null;
   modules: RetailModule[];
-  workspaceStatus: 'ACTIVE';
+  /**
+   * ACTIVE, or PAYMENT_REQUIRED for a branch that has never been paid for and
+   * is open for setup with its till shut — see `salesLocked`.
+   */
+  workspaceStatus: 'ACTIVE' | 'PAYMENT_REQUIRED';
+  /**
+   * The branch opens, but nothing can be registered in Suuq POS until it is
+   * paid for (pos-unpaid-setup.policy.ts). The web app hides the till on it.
+   */
+  salesLocked: boolean;
   subscriptionStatus: TenantSubscriptionStatus | null;
   planCode: string | null;
   /** End of the current subscription period; drives the free-trial countdown. */
@@ -692,9 +704,15 @@ export class BranchStaffService {
     const scopedBranches = Array.from(byBranchId.values()).map((summary) => {
       const workspace = workspaceByBranchId.get(summary.branchId);
 
-      if (!workspace || workspace.workspaceStatus !== 'ACTIVE') {
+      if (!workspace || !isBranchWorkspaceOpen(workspace)) {
         return null;
       }
+
+      const salesLocked = workspace.salesLocked === true;
+      const canManageWorkspace =
+        summary.isOwner ||
+        summary.isTenantOwner ||
+        summary.role === BranchStaffRole.MANAGER;
 
       const modules = workspace.entitlements
         .map((entry) => entry.module)
@@ -709,7 +727,10 @@ export class BranchStaffService {
         retailTenantId: workspace.tenant?.id ?? summary.retailTenantId,
         retailTenantName: workspace.tenant?.name ?? summary.retailTenantName,
         modules,
-        workspaceStatus: workspace.workspaceStatus,
+        workspaceStatus: salesLocked
+          ? ('PAYMENT_REQUIRED' as const)
+          : ('ACTIVE' as const),
+        salesLocked,
         subscriptionStatus: workspace.subscription?.status ?? null,
         planCode: workspace.subscription?.planCode ?? null,
         // Lets POS-S count down a free trial (see pos-self-serve-trial.policy)
@@ -723,11 +744,14 @@ export class BranchStaffService {
         // ACTIVE only while it is still live — so a trial row here is by
         // construction a convertible one. Owners and managers may pay for it
         // early; operators may not.
+        //
+        // A never-paid branch is the other open-but-unpaid case: it is here
+        // (open for setup) rather than among the activation candidates, so its
+        // first payment rides the same flag.
         canPayNow:
-          isPosSelfServeTrialSubscription(workspace.subscription) &&
-          (summary.isOwner ||
-            summary.isTenantOwner ||
-            summary.role === BranchStaffRole.MANAGER),
+          (salesLocked ||
+            isPosSelfServeTrialSubscription(workspace.subscription)) &&
+          canManageWorkspace,
         canOpenNow: true,
       };
     });
@@ -773,7 +797,10 @@ export class BranchStaffService {
         // branch appearing in both returns two DTO rows for one branchId.
         // Early payment for a trial rides `canPayNow` on the branch summary
         // instead — see getPayableActivationCandidate.
-        if (workspace.workspaceStatus === 'ACTIVE') {
+        //
+        // A never-paid branch open for setup is dropped for the same reason: it
+        // is listed among the open branches, and pays through `canPayNow` there.
+        if (isBranchWorkspaceOpen(workspace)) {
           return null;
         }
 
@@ -1229,6 +1256,7 @@ export class BranchStaffService {
         retailTenantName: null,
         modules: [],
         workspaceStatus: 'ACTIVE',
+        salesLocked: false,
         subscriptionStatus: null,
         planCode: null,
         subscriptionEndsAt: null,
@@ -1291,6 +1319,7 @@ export class BranchStaffService {
           retailTenantName: tenant.name,
           modules: [],
           workspaceStatus: 'ACTIVE',
+          salesLocked: false,
           subscriptionStatus: null,
           planCode: null,
           subscriptionEndsAt: null,
@@ -1389,6 +1418,7 @@ export class BranchStaffService {
         retailTenantName: existing?.retailTenantName ?? null,
         modules: existing?.modules ?? [],
         workspaceStatus: existing?.workspaceStatus ?? 'ACTIVE',
+        salesLocked: existing?.salesLocked ?? false,
         subscriptionStatus: existing?.subscriptionStatus ?? null,
         planCode: existing?.planCode ?? null,
         subscriptionEndsAt: existing?.subscriptionEndsAt ?? null,

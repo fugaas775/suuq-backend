@@ -23,6 +23,7 @@ import {
 } from '../partner-credentials/partner-credential-scoped.guard';
 import { RetailBranchContext } from '../retail/decorators/retail-branch-context.decorator';
 import { RequireRetailModules } from '../retail/decorators/require-retail-modules.decorator';
+import { PaidWorkspaceTill } from '../retail/decorators/paid-workspace-till.decorator';
 import { RetailModule as RetailOsModule } from '../retail/entities/tenant-module-entitlement.entity';
 import { RetailModulesGuard } from '../retail/retail-modules.guard';
 import { IngestPosCheckoutDto } from './dto/ingest-pos-checkout.dto';
@@ -66,6 +67,7 @@ const PARTNER_CHECKOUT_UNAUTHORIZED_RESPONSE = {
 } as const;
 
 @ApiTags('POS Partner Checkouts')
+@PaidWorkspaceTill()
 @Controller('pos/v1/checkouts')
 export class PosPartnerCheckoutController {
   constructor(

@@ -53,6 +53,7 @@ import {
   POS_SELF_SERVE_TRIAL_PLAN_CODE,
 } from './pos-self-serve-trial.policy';
 import { FreeWorkspaceGrantService } from '../free-workspace/free-workspace-grant.service';
+import { isUnpaidSetupWorkspaceStatus } from './pos-unpaid-setup.policy';
 import {
   getPosPaidGraceDays,
   isInPaidGrace,
@@ -76,7 +77,26 @@ type BranchWorkspaceStatus = {
   entitlements: TenantModuleEntitlement[];
   hasPosModule: boolean;
   workspaceStatus: PosWorkspaceStatus;
+  /**
+   * Never paid for: the branch is open for setup, but its till is shut (see
+   * pos-unpaid-setup.policy.ts). `workspaceStatus` stays PAYMENT_REQUIRED —
+   * the truth about the money does not change, only what it locks.
+   */
+  salesLocked?: boolean;
 };
+
+/**
+ * May this branch be entered at all? A paid (or free-period) branch, or one
+ * that has never been paid for and is open for setup with its till shut.
+ */
+export function isBranchWorkspaceOpen(workspace: {
+  workspaceStatus: string;
+  salesLocked?: boolean;
+}): boolean {
+  return (
+    workspace.workspaceStatus === 'ACTIVE' || workspace.salesLocked === true
+  );
+}
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -588,6 +608,8 @@ export class RetailEntitlementsService {
     branch: Branch;
     tenant: RetailTenant;
     entitlements: TenantModuleEntitlement[];
+    /** True for a never-paid branch: open for setup, till shut. */
+    salesLocked: boolean;
   }> {
     if (modules.length === 0) {
       throw new BadRequestException('At least one retail module is required');
@@ -601,7 +623,7 @@ export class RetailEntitlementsService {
       );
     }
 
-    if (workspace.workspaceStatus !== 'ACTIVE') {
+    if (!isBranchWorkspaceOpen(workspace)) {
       throw new ForbiddenException(
         `Retail tenant ${workspace.tenant.id} does not have an active POS workspace for branch ${branchId}`,
       );
@@ -622,6 +644,7 @@ export class RetailEntitlementsService {
       branch: workspace.branch,
       tenant: workspace.tenant,
       entitlements,
+      salesLocked: workspace.salesLocked === true,
     };
   }
 
@@ -648,6 +671,8 @@ export class RetailEntitlementsService {
     branch: Branch;
     tenant: RetailTenant;
     entitlements: TenantModuleEntitlement[];
+    /** True for a never-paid branch: open for setup, till shut. */
+    salesLocked: boolean;
   }> {
     const workspace = await this.getBranchWorkspaceStatus(branchId);
 
@@ -657,7 +682,7 @@ export class RetailEntitlementsService {
       );
     }
 
-    if (workspace.workspaceStatus !== 'ACTIVE') {
+    if (!isBranchWorkspaceOpen(workspace)) {
       throw new ForbiddenException(
         `Retail tenant ${workspace.tenant.id} does not have an active subscription for branch ${branchId}`,
       );
@@ -667,6 +692,7 @@ export class RetailEntitlementsService {
       branch: workspace.branch,
       tenant: workspace.tenant,
       entitlements: workspace.entitlements,
+      salesLocked: workspace.salesLocked === true,
     };
   }
 
@@ -905,6 +931,7 @@ export class RetailEntitlementsService {
         entitlements,
         hasPosModule,
         workspaceStatus: 'PAYMENT_REQUIRED',
+        salesLocked: isUnpaidSetupWorkspaceStatus('PAYMENT_REQUIRED'),
       };
     }
 
@@ -925,17 +952,24 @@ export class RetailEntitlementsService {
         ? { ...subscription, status: effectiveSubscriptionStatus }
         : subscription;
 
+    // A live self-serve trial opens the branch; a lapsed one was already
+    // rewritten to EXPIRED above, so it falls through to the paywall.
+    const workspaceStatus: PosWorkspaceStatus = isLivePosSelfServeTrial(
+      subscription,
+      now,
+    )
+      ? 'ACTIVE'
+      : subscriptionStatusMap[effectiveSubscriptionStatus];
+
     return {
       branch,
       tenant,
       subscription: nextSubscription,
       entitlements,
       hasPosModule,
-      // A live self-serve trial opens the branch; a lapsed one was already
-      // rewritten to EXPIRED above, so it falls through to the paywall.
-      workspaceStatus: isLivePosSelfServeTrial(subscription, now)
-        ? 'ACTIVE'
-        : subscriptionStatusMap[effectiveSubscriptionStatus],
+      workspaceStatus,
+      // A TRIAL row that is not a live free period has never been paid for.
+      salesLocked: isUnpaidSetupWorkspaceStatus(workspaceStatus),
     };
   }
 

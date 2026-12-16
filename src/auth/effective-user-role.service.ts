@@ -17,7 +17,11 @@ import {
   TenantSubscription,
   TenantSubscriptionStatus,
 } from '../retail/entities/tenant-subscription.entity';
-import { isLivePosSelfServeTrial } from '../retail/pos-self-serve-trial.policy';
+import {
+  isLivePosSelfServeTrial,
+  isPosSelfServeTrialPlan,
+} from '../retail/pos-self-serve-trial.policy';
+import { isUnpaidSetupAccessEnabled } from '../retail/pos-unpaid-setup.policy';
 import { UserRole } from './roles.enum';
 
 @Injectable()
@@ -120,17 +124,12 @@ export class EffectiveUserRoleService {
     if (tenantIds.length > 0) {
       const [activeSubscriptions, posEntitlements] = await Promise.all([
         subscriptionRepository.find({
-          where: {
-            tenantId: In(tenantIds),
-            status: In([
-              TenantSubscriptionStatus.ACTIVE,
-              // TRIAL is read too, not because every TRIAL row opens a
-              // workspace, but because the auto-provisioned free period is
-              // stored as one. The columns `isLivePosSelfServeTrial` reads have
-              // to come back with it.
-              TenantSubscriptionStatus.TRIAL,
-            ]),
-          },
+          // Every status is read, not only the ones that open a workspace: a
+          // tenant that has NEVER been paid for is open for setup, and telling
+          // it from one whose subscription lapsed needs the lapsed rows too.
+          // TRIAL rows also carry the auto-provisioned free period, which
+          // `isLivePosSelfServeTrial` reads.
+          where: { tenantId: In(tenantIds) },
           select: {
             tenantId: true,
             status: true,
@@ -194,6 +193,29 @@ export class EffectiveUserRoleService {
           isLivePosSelfServeTrial(subscription, now)
         ) {
           activeTenantIds.add(subscription.tenantId);
+        }
+      }
+
+      // A tenant nobody has ever paid for is open for setup (its till alone is
+      // shut — pos-unpaid-setup.policy.ts), so its staff are owed their roles
+      // exactly as a paid tenant's are: without them a manager adding products
+      // 403s on every `@Roles`-guarded `/retail/v1/ops` route. "Never paid" is
+      // no subscription row at all, or only TRIAL rows that are not the free
+      // period. Anything that has run and lapsed keeps its paywall.
+      if (isUnpaidSetupAccessEnabled()) {
+        const tenantsWithHistory = new Set<number>();
+        for (const subscription of activeSubscriptions) {
+          const neverPaidRow =
+            subscription.status === TenantSubscriptionStatus.TRIAL &&
+            !isPosSelfServeTrialPlan(subscription);
+          if (!neverPaidRow) {
+            tenantsWithHistory.add(subscription.tenantId);
+          }
+        }
+        for (const tenantId of tenantIds) {
+          if (!tenantsWithHistory.has(tenantId)) {
+            activeTenantIds.add(tenantId);
+          }
         }
       }
 

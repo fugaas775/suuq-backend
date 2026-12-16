@@ -225,22 +225,59 @@ describe('EffectiveUserRoleService', () => {
       expect(roles).toEqual([]);
     });
 
-    it('gets nothing from a hand-set TRIAL row that is not the free period', async () => {
-      // Only the free-period plan codes open a branch unpaid; a bare TRIAL row
-      // keeps its pay-first meaning, exactly as getBranchWorkspaceStatus reads
-      // it.
-      subscriptionRepository.find.mockResolvedValue([
-        {
-          tenantId: 31,
-          status: TenantSubscriptionStatus.TRIAL,
-          planCode: 'SOME_PAID_PLAN',
-          endsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        },
-      ]);
+    describe('on a branch that has never been paid for', () => {
+      const previous = process.env.POS_UNPAID_SETUP_ACCESS;
+      afterEach(() => {
+        if (previous === undefined) delete process.env.POS_UNPAID_SETUP_ACCESS;
+        else process.env.POS_UNPAID_SETUP_ACCESS = previous;
+      });
 
-      const roles = await service.resolveRoles({ id: 903, roles: [] });
+      const neverPaidTrialRow = {
+        tenantId: 31,
+        status: TenantSubscriptionStatus.TRIAL,
+        planCode: 'SOME_PAID_PLAN',
+        endsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      };
 
-      expect(roles).toEqual([]);
+      it('keeps their role — the branch is open for setup, only its till is shut', async () => {
+        subscriptionRepository.find.mockResolvedValue([neverPaidTrialRow]);
+
+        const roles = await service.resolveRoles({ id: 903, roles: [] });
+
+        expect(roles).toEqual([UserRole.POS_OPERATOR]);
+      });
+
+      it('keeps their role when the tenant has no subscription row at all', async () => {
+        subscriptionRepository.find.mockResolvedValue([]);
+
+        const roles = await service.resolveRoles({ id: 904, roles: [] });
+
+        expect(roles).toEqual([UserRole.POS_OPERATOR]);
+      });
+
+      it('gets nothing once a paid subscription has expired — that is a renewal, not a setup', async () => {
+        subscriptionRepository.find.mockResolvedValue([
+          {
+            tenantId: 31,
+            status: TenantSubscriptionStatus.EXPIRED,
+            planCode: 'POS_BRANCH_1M',
+            endsAt: new Date(Date.now() - 1000),
+          },
+        ]);
+
+        const roles = await service.resolveRoles({ id: 905, roles: [] });
+
+        expect(roles).toEqual([]);
+      });
+
+      it('gets nothing when setup access is switched off', async () => {
+        process.env.POS_UNPAID_SETUP_ACCESS = 'off';
+        subscriptionRepository.find.mockResolvedValue([neverPaidTrialRow]);
+
+        const roles = await service.resolveRoles({ id: 906, roles: [] });
+
+        expect(roles).toEqual([]);
+      });
     });
   });
 });

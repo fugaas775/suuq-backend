@@ -325,6 +325,12 @@ export class SellerWorkspaceBranchWorkspaceDto {
   @ApiProperty({ description: 'Open on the auto-provisioned free trial.' })
   isTrialWorkspace!: boolean;
 
+  @ApiPropertyOptional({
+    description:
+      'Open for setup only: the branch has never been paid for, so nothing can be registered in Suuq POS until it is.',
+  })
+  salesLocked?: boolean;
+
   @ApiPropertyOptional({ nullable: true, type: Date })
   subscriptionEndsAt!: Date | null;
 

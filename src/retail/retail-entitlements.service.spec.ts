@@ -862,6 +862,90 @@ describe('RetailEntitlementsService', () => {
       expect(result.subscription).toBeNull();
       expect(result.workspaceStatus).toBe('PAYMENT_REQUIRED');
     });
+
+    describe('a branch that has never been paid for', () => {
+      const previous = process.env.POS_UNPAID_SETUP_ACCESS;
+      afterEach(() => {
+        if (previous === undefined) delete process.env.POS_UNPAID_SETUP_ACCESS;
+        else process.env.POS_UNPAID_SETUP_ACCESS = previous;
+      });
+
+      it('is open for setup with its till shut — and still says PAYMENT_REQUIRED', async () => {
+        stubTenantAndBranch(8);
+        tenantSubscriptionsRepository.findOne.mockResolvedValue(null);
+
+        const result = await service.getBranchWorkspaceStatus(8);
+
+        expect(result.workspaceStatus).toBe('PAYMENT_REQUIRED');
+        expect(result.salesLocked).toBe(true);
+        // Every module check passes, and tells its caller the till is shut.
+        await expect(
+          service.assertBranchHasModules(8, [RetailModule.POS_CORE]),
+        ).resolves.toMatchObject({ salesLocked: true });
+        await expect(
+          service.getActiveBranchRetailAccess(8),
+        ).resolves.toMatchObject({ salesLocked: true });
+      });
+
+      it('is closed outright when setup access is switched off', async () => {
+        process.env.POS_UNPAID_SETUP_ACCESS = 'off';
+        stubTenantAndBranch(8);
+        tenantSubscriptionsRepository.findOne.mockResolvedValue(null);
+
+        const result = await service.getBranchWorkspaceStatus(8);
+
+        expect(result.salesLocked).toBe(false);
+        await expect(
+          service.assertBranchHasModules(8, [RetailModule.POS_CORE]),
+        ).rejects.toThrow(ForbiddenException);
+      });
+
+      it('does not open a branch whose subscription EXPIRED — that one renews', async () => {
+        stubTenantAndBranch(8);
+        tenantSubscriptionsRepository.findOne.mockImplementation(
+          async ({ where }: any) =>
+            where.branchId === 8
+              ? {
+                  id: 72,
+                  tenantId: 5,
+                  branchId: 8,
+                  status: TenantSubscriptionStatus.EXPIRED,
+                  planCode: 'POS_BRANCH_1M',
+                  endsAt: new Date(Date.now() - 40 * 86_400_000),
+                }
+              : null,
+        );
+
+        const result = await service.getBranchWorkspaceStatus(8);
+
+        expect(result.workspaceStatus).toBe('EXPIRED');
+        expect(result.salesLocked).toBe(false);
+        await expect(
+          service.assertBranchHasModules(8, [RetailModule.POS_CORE]),
+        ).rejects.toThrow(ForbiddenException);
+      });
+
+      it('reports a paid branch as not locked', async () => {
+        stubTenantAndBranch(8);
+        tenantSubscriptionsRepository.findOne.mockImplementation(
+          async ({ where }: any) =>
+            where.branchId === 8
+              ? {
+                  id: 73,
+                  tenantId: 5,
+                  branchId: 8,
+                  status: TenantSubscriptionStatus.ACTIVE,
+                  planCode: 'POS_BRANCH_1M',
+                  endsAt: new Date(Date.now() + 20 * 86_400_000),
+                }
+              : null,
+        );
+
+        await expect(
+          service.assertBranchHasModules(8, [RetailModule.POS_CORE]),
+        ).resolves.toMatchObject({ salesLocked: false });
+      });
+    });
   });
   describe('admin trial visibility', () => {
     const TRIAL_PLAN = 'POS_BRANCH_TRIAL_14D';
