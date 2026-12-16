@@ -18,6 +18,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../auth/roles.enum';
 import { RequireRetailModules } from '../retail/decorators/require-retail-modules.decorator';
+import { PaidWorkspaceTill } from '../retail/decorators/paid-workspace-till.decorator';
 import { RetailBranchContext } from '../retail/decorators/retail-branch-context.decorator';
 import { RetailModule as RetailOsModule } from '../retail/entities/tenant-module-entitlement.entity';
 import { RetailModulesGuard } from '../retail/retail-modules.guard';
@@ -182,6 +183,7 @@ export class VehicleRegistryController {
    * Confirm the plate physically went on the car — a different act from issuing
    * it, performed by whoever watched it happen.
    */
+  @PaidWorkspaceTill()
   @Post('registrations/:id/plate-fitted')
   @RetailBranchContext('body.branchId')
   @RequirePosPermissions(PosVehiclePermission.VEHICLE_ISSUE)
@@ -212,6 +214,7 @@ export class VehicleRegistryController {
    * the registrar's act, not a counter clerk's. The clerk registers the
    * vehicle; obtaining the number is a level above them.
    */
+  @PaidWorkspaceTill()
   @Post('registrations/:id/request-plate-number')
   @RetailBranchContext('body.branchId')
   @RequirePosPermissions(PosVehiclePermission.VEHICLE_PLATE_STOCK)
@@ -236,6 +239,7 @@ export class VehicleRegistryController {
    * number, it distributes the block the Bureau was granted, and deciding which
    * waiting vehicle gets one is a registrar's call rather than a clerk's.
    */
+  @PaidWorkspaceTill()
   @Post('registrations/:id/assign-plate-number')
   @RetailBranchContext('body.branchId')
   @RequirePosPermissions(PosVehiclePermission.VEHICLE_PLATE_STOCK)
@@ -334,6 +338,7 @@ export class VehicleRegistryController {
    * First half of payment-then-issue: take the details, reserve the plate,
    * issue nothing. Returns the fee lines for the till.
    */
+  @PaidWorkspaceTill()
   @Post('registrations/draft')
   @RetailBranchContext('body.branchId')
   @RequirePosPermissions(PosVehiclePermission.VEHICLE_ISSUE)
@@ -349,6 +354,7 @@ export class VehicleRegistryController {
    * window. The checkout id is the proof the fee was paid; the authority to
    * issue is separate from the authority to take payment.
    */
+  @PaidWorkspaceTill()
   @Post('registrations/:id/issue')
   @RetailBranchContext('body.branchId')
   @RequirePosPermissions(PosVehiclePermission.VEHICLE_ISSUE)

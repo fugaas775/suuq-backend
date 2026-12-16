@@ -125,6 +125,27 @@ const GOOGLE_OAUTH_DEFAULT_RETURN_ORIGINS = [
   'http://localhost:5173',
 ];
 
+/**
+ * Which branch a sign-in lands on.
+ *
+ * Branches that open with their trading locked — never paid for, or lapsed —
+ * are part of the session now, and must not turn a sign-in that used to walk
+ * straight into the owner's one working branch into a branch picker. So the
+ * question is asked of the PAID branches first: exactly one of those is the
+ * default, and the locked ones stay a click away in the branch switcher. Only
+ * an account with nothing paid falls back to counting every branch.
+ */
+export function resolveDefaultBranchSelection(
+  branches: Array<{ branchId: number; salesLocked?: boolean }>,
+): { defaultBranchId: number | null; requiresBranchSelection: boolean } {
+  const paid = branches.filter((branch) => !branch.salesLocked);
+  const pool = paid.length ? paid : branches;
+  return {
+    defaultBranchId: pool.length === 1 ? pool[0].branchId : null,
+    requiresBranchSelection: pool.length > 1,
+  };
+}
+
 @ApiTags('POS Portal Auth')
 @Controller('pos-portal/auth')
 export class PosPortalAuthController {
@@ -1271,8 +1292,7 @@ export class PosPortalAuthController {
     return {
       branches,
       ...supplierSelection,
-      defaultBranchId: branches.length === 1 ? branches[0].branchId : null,
-      requiresBranchSelection: branches.length > 1,
+      ...resolveDefaultBranchSelection(branches),
       portalKey: 'pos',
     };
   }

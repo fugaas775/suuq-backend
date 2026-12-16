@@ -20,6 +20,7 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../auth/roles.enum';
 import { AuthenticatedRequest } from '../common/interfaces/authenticated-request.interface';
 import { RequireRetailModules } from '../retail/decorators/require-retail-modules.decorator';
+import { PaidWorkspaceTill } from '../retail/decorators/paid-workspace-till.decorator';
 import { RetailBranchContext } from '../retail/decorators/retail-branch-context.decorator';
 import { RetailModule as RetailOsModule } from '../retail/entities/tenant-module-entitlement.entity';
 import { RetailModulesGuard } from '../retail/retail-modules.guard';
@@ -54,6 +55,7 @@ const GUARDS = [
  * {@link AttendanceStaffController}. One service serves both.
  */
 @ApiTags('Attendance')
+@PaidWorkspaceTill()
 @Controller('pos/v1/attendance')
 @UseGuards(...GUARDS)
 @Roles(

@@ -18,6 +18,7 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../auth/roles.enum';
 import { AuthenticatedRequest } from '../common/interfaces/authenticated-request.interface';
 import { RequireRetailModules } from '../retail/decorators/require-retail-modules.decorator';
+import { PaidWorkspaceTill } from '../retail/decorators/paid-workspace-till.decorator';
 import { RetailBranchContext } from '../retail/decorators/retail-branch-context.decorator';
 import { RetailModule as RetailOsModule } from '../retail/entities/tenant-module-entitlement.entity';
 import { RetailModulesGuard } from '../retail/retail-modules.guard';
@@ -40,6 +41,7 @@ import { PatchKitchenProductAvailabilityDto } from './dto/kitchen-product-availa
 import { HospitalityWorkflowsService } from './hospitality-workflows.service';
 
 @ApiTags('POS Hospitality Workflows')
+@PaidWorkspaceTill()
 @Controller('pos/v1/branches/:branchId')
 @UseGuards(JwtAuthGuard, RolesGuard, RetailModulesGuard, PosBranchAccessGuard)
 @Roles(

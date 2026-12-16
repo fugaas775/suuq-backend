@@ -210,19 +210,36 @@ describe('EffectiveUserRoleService', () => {
       expect(roles).toEqual([UserRole.POS_MANAGER]);
     });
 
-    it('gets nothing once the free period has lapsed', async () => {
-      subscriptionRepository.find.mockResolvedValue([
-        {
-          tenantId: 31,
-          status: TenantSubscriptionStatus.TRIAL,
-          planCode: POS_SELF_SERVE_TRIAL_PLAN_CODE,
-          endsAt: new Date(Date.now() - 1000),
-        },
-      ]);
+    describe('once the free period has lapsed', () => {
+      const previous = process.env.POS_LAPSED_READ_ACCESS;
+      afterEach(() => {
+        if (previous === undefined) delete process.env.POS_LAPSED_READ_ACCESS;
+        else process.env.POS_LAPSED_READ_ACCESS = previous;
+      });
+      const lapsedRow = {
+        tenantId: 31,
+        status: TenantSubscriptionStatus.TRIAL,
+        planCode: POS_SELF_SERVE_TRIAL_PLAN_CODE,
+        endsAt: new Date(Date.now() - 1000),
+      };
 
-      const roles = await service.resolveRoles({ id: 902, roles: [] });
+      it('keeps their role — the branch still opens to be read and renewed, only trading is locked', async () => {
+        delete process.env.POS_LAPSED_READ_ACCESS;
+        subscriptionRepository.find.mockResolvedValue([lapsedRow]);
 
-      expect(roles).toEqual([]);
+        const roles = await service.resolveRoles({ id: 902, roles: [] });
+
+        expect(roles).toEqual([UserRole.POS_OPERATOR]);
+      });
+
+      it('gets nothing when lapsed access is switched off', async () => {
+        process.env.POS_LAPSED_READ_ACCESS = 'off';
+        subscriptionRepository.find.mockResolvedValue([lapsedRow]);
+
+        const roles = await service.resolveRoles({ id: 902, roles: [] });
+
+        expect(roles).toEqual([]);
+      });
     });
 
     describe('on a branch that has never been paid for', () => {
@@ -255,7 +272,9 @@ describe('EffectiveUserRoleService', () => {
         expect(roles).toEqual([UserRole.POS_OPERATOR]);
       });
 
-      it('gets nothing once a paid subscription has expired — that is a renewal, not a setup', async () => {
+      it('does not open a LAPSED branch through setup access — that is the other switch', async () => {
+        const previousLapsed = process.env.POS_LAPSED_READ_ACCESS;
+        process.env.POS_LAPSED_READ_ACCESS = 'off';
         subscriptionRepository.find.mockResolvedValue([
           {
             tenantId: 31,
@@ -267,6 +286,11 @@ describe('EffectiveUserRoleService', () => {
 
         const roles = await service.resolveRoles({ id: 905, roles: [] });
 
+        if (previousLapsed === undefined) {
+          delete process.env.POS_LAPSED_READ_ACCESS;
+        } else {
+          process.env.POS_LAPSED_READ_ACCESS = previousLapsed;
+        }
         expect(roles).toEqual([]);
       });
 

@@ -53,7 +53,7 @@ import {
   POS_SELF_SERVE_TRIAL_PLAN_CODE,
 } from './pos-self-serve-trial.policy';
 import { FreeWorkspaceGrantService } from '../free-workspace/free-workspace-grant.service';
-import { isUnpaidSetupWorkspaceStatus } from './pos-unpaid-setup.policy';
+import { isOpenWithTradingLocked } from './pos-unpaid-setup.policy';
 import {
   getPosPaidGraceDays,
   isInPaidGrace,
@@ -608,8 +608,9 @@ export class RetailEntitlementsService {
     branch: Branch;
     tenant: RetailTenant;
     entitlements: TenantModuleEntitlement[];
-    /** True for a never-paid branch: open for setup, till shut. */
+    /** True for a never-paid or lapsed branch: open, trading locked. */
     salesLocked: boolean;
+    workspaceStatus: string;
   }> {
     if (modules.length === 0) {
       throw new BadRequestException('At least one retail module is required');
@@ -645,6 +646,7 @@ export class RetailEntitlementsService {
       tenant: workspace.tenant,
       entitlements,
       salesLocked: workspace.salesLocked === true,
+      workspaceStatus: workspace.workspaceStatus,
     };
   }
 
@@ -671,8 +673,9 @@ export class RetailEntitlementsService {
     branch: Branch;
     tenant: RetailTenant;
     entitlements: TenantModuleEntitlement[];
-    /** True for a never-paid branch: open for setup, till shut. */
+    /** True for a never-paid or lapsed branch: open, trading locked. */
     salesLocked: boolean;
+    workspaceStatus: string;
   }> {
     const workspace = await this.getBranchWorkspaceStatus(branchId);
 
@@ -693,6 +696,7 @@ export class RetailEntitlementsService {
       tenant: workspace.tenant,
       entitlements: workspace.entitlements,
       salesLocked: workspace.salesLocked === true,
+      workspaceStatus: workspace.workspaceStatus,
     };
   }
 
@@ -931,7 +935,7 @@ export class RetailEntitlementsService {
         entitlements,
         hasPosModule,
         workspaceStatus: 'PAYMENT_REQUIRED',
-        salesLocked: isUnpaidSetupWorkspaceStatus('PAYMENT_REQUIRED'),
+        salesLocked: isOpenWithTradingLocked('PAYMENT_REQUIRED'),
       };
     }
 
@@ -968,8 +972,8 @@ export class RetailEntitlementsService {
       entitlements,
       hasPosModule,
       workspaceStatus,
-      // A TRIAL row that is not a live free period has never been paid for.
-      salesLocked: isUnpaidSetupWorkspaceStatus(workspaceStatus),
+      // Never paid for, or lapsed: the branch opens with its trading locked.
+      salesLocked: isOpenWithTradingLocked(workspaceStatus),
     };
   }
 

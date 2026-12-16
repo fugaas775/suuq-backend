@@ -37,6 +37,7 @@ import { UpdateBranchServiceFormatDto } from './dto/update-branch-service-format
 import { UpdateBranchWorkspaceDto } from './dto/update-branch-workspace.dto';
 import { SellerWorkspaceService } from './seller-workspace.service';
 import { InitiateAdditionalBranchCreationDto } from './dto/initiate-additional-branch-creation.dto';
+import { CreateAdditionalBranchForSetupDto } from './dto/create-additional-branch-for-setup.dto';
 import { TransferBranchOwnershipDto } from './dto/transfer-branch-ownership.dto';
 import { PosWorkspaceActivationService } from '../branch-staff/pos-workspace-activation.service';
 
@@ -192,6 +193,21 @@ export class SellerWorkspaceController {
       branchId,
       dto.newOwnerEmail,
       (req.user as any).roles,
+    );
+  }
+
+  /**
+   * Add a branch without paying first: it opens for setup with its trading
+   * locked, and is paid for from Branch billing.
+   */
+  @Post('branch-workspaces/create-for-setup')
+  createAdditionalBranchForSetup(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: CreateAdditionalBranchForSetupDto,
+  ) {
+    return this.posWorkspaceActivationService.createAdditionalBranchForSetup(
+      { id: req.user.id, roles: req.user.roles },
+      dto,
     );
   }
 

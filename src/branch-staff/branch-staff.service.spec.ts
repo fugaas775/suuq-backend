@@ -1002,6 +1002,30 @@ describe('BranchStaffService', () => {
         ]);
       });
 
+      it('lists a LAPSED branch the same way, keeping its real status', async () => {
+        stubTrialBranch({
+          subscription: {
+            status: TenantSubscriptionStatus.EXPIRED,
+            planCode: 'POS_BRANCH_1M',
+            endsAt: new Date(Date.now() - 20 * 86_400_000),
+          },
+          workspaceStatus: 'EXPIRED',
+          salesLocked: true,
+        });
+
+        const [summary] = await service.getPosBranchSummariesForUser({ id: 7 });
+
+        expect(summary).toMatchObject({
+          workspaceStatus: 'EXPIRED',
+          salesLocked: true,
+          canOpenNow: true,
+          canPayNow: true,
+        });
+        expect(
+          await service.getPosWorkspaceActivationCandidatesForUser({ id: 7 }),
+        ).toEqual([]);
+      });
+
       it('marks a paid branch as not locked', async () => {
         stubTrialBranch({
           subscription: {

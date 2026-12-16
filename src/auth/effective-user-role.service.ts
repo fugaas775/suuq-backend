@@ -21,7 +21,10 @@ import {
   isLivePosSelfServeTrial,
   isPosSelfServeTrialPlan,
 } from '../retail/pos-self-serve-trial.policy';
-import { isUnpaidSetupAccessEnabled } from '../retail/pos-unpaid-setup.policy';
+import {
+  isLapsedReadAccessEnabled,
+  isUnpaidSetupAccessEnabled,
+} from '../retail/pos-unpaid-setup.policy';
 import { UserRole } from './roles.enum';
 
 @Injectable()
@@ -196,13 +199,17 @@ export class EffectiveUserRoleService {
         }
       }
 
-      // A tenant nobody has ever paid for is open for setup (its till alone is
-      // shut — pos-unpaid-setup.policy.ts), so its staff are owed their roles
-      // exactly as a paid tenant's are: without them a manager adding products
-      // 403s on every `@Roles`-guarded `/retail/v1/ops` route. "Never paid" is
-      // no subscription row at all, or only TRIAL rows that are not the free
-      // period. Anything that has run and lapsed keeps its paywall.
-      if (isUnpaidSetupAccessEnabled()) {
+      // A tenant nobody has ever paid for is open for setup, and one whose
+      // subscription lapsed stays open to be read and renewed — trading alone
+      // is locked on both (pos-unpaid-setup.policy.ts). Their staff are owed
+      // their roles exactly as a paid tenant's are: without them a manager
+      // adding products, or reading last month's reports, 403s on every
+      // `@Roles`-guarded `/retail/v1/ops` route. "Never paid" is no
+      // subscription row at all, or only TRIAL rows that are not the free
+      // period; anything else that is not live has lapsed.
+      const setupAccess = isUnpaidSetupAccessEnabled();
+      const lapsedAccess = isLapsedReadAccessEnabled();
+      if (setupAccess || lapsedAccess) {
         const tenantsWithHistory = new Set<number>();
         for (const subscription of activeSubscriptions) {
           const neverPaidRow =
@@ -213,7 +220,8 @@ export class EffectiveUserRoleService {
           }
         }
         for (const tenantId of tenantIds) {
-          if (!tenantsWithHistory.has(tenantId)) {
+          const hasHistory = tenantsWithHistory.has(tenantId);
+          if (hasHistory ? lapsedAccess : setupAccess) {
             activeTenantIds.add(tenantId);
           }
         }

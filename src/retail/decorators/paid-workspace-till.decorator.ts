@@ -3,13 +3,14 @@ import { SetMetadata } from '@nestjs/common';
 export const PAID_WORKSPACE_TILL_KEY = 'retail-paid-workspace-till';
 
 /**
- * Marks a controller (or one handler) as THE TILL: the endpoints that register
- * a sale or a service in Suuq POS. A branch that has never been paid for is
- * open for setup everywhere else, but RetailModulesGuard refuses every write
- * here until a payment has been verified (see pos-unpaid-setup.policy.ts).
+ * Marks a controller (or one handler) as TRADING: registering a sale or a
+ * service in Suuq POS, or keeping the records of a working day (attendance,
+ * marks, parent messages, payroll and purchase runs, kitchen tickets).
  *
- * Reads are left alone, so a dashboard that lists today's sessions shows an
- * empty day rather than an error.
+ * A branch that has never been paid for, or whose subscription has lapsed,
+ * still opens — but RetailModulesGuard refuses every WRITE here until a payment
+ * has been verified (see pos-unpaid-setup.policy.ts). Reads are left alone, so
+ * its people can see what they have. Setup endpoints are simply not marked.
  */
 export const PaidWorkspaceTill = () =>
   SetMetadata(PAID_WORKSPACE_TILL_KEY, true);

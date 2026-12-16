@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Repository } from 'typeorm';
+import { isUnpaidSetupAccessEnabled } from '../retail/pos-unpaid-setup.policy';
 import { isLivePosSelfServeTrial } from '../retail/pos-self-serve-trial.policy';
 import {
   BranchStaffService,
@@ -816,6 +817,141 @@ export class PosWorkspaceActivationService {
       checkoutUrl: null,
       receiveCode: null,
       providerMessage: `Payment submitted. "${branchName}" will be created as soon as the payment is verified — you will be notified.`,
+    };
+  }
+
+  /**
+   * Add a branch without paying for it first.
+   *
+   * The paid route above creates nothing until an admin has verified a
+   * transfer, so an owner could not so much as name a second branch without
+   * buying it. This creates the branch at once, with no subscription row: it
+   * reports PAYMENT_REQUIRED, which opens it for setup with its trading locked
+   * (pos-unpaid-setup.policy.ts), and it is paid for from Branch billing like
+   * a first branch — 14-day trial included, since it has never subscribed.
+   *
+   * Three refusals, each closing a way this could give a branch away:
+   *  - setup access switched off: there would be no way into the branch;
+   *  - a tenant still on a legacy WORKSPACE-WIDE subscription row: a branch
+   *    with no row of its own rides that row, so it would open fully paid;
+   *  - a branch already waiting on its first payment: one at a time, or an
+   *    owner could collect unpaid branches without end.
+   */
+  async createAdditionalBranchForSetup(
+    user: { id: number; roles?: string[] },
+    dto: {
+      branchName: string;
+      serviceFormat: string;
+      city?: string;
+      country?: string;
+      address?: string;
+      phone?: string;
+      tinNumber?: string;
+    },
+  ) {
+    if (!isUnpaidSetupAccessEnabled()) {
+      throw new ForbiddenException(
+        'A new branch is created once its payment has been verified.',
+      );
+    }
+
+    const assignments = await this.branchStaffAssignmentsRepository.find({
+      where: { userId: user.id, isActive: true },
+    });
+    const managed = assignments.filter(
+      (assignment) => assignment.role === BranchStaffRole.MANAGER,
+    );
+    if (!managed.length) {
+      throw new ForbiddenException(
+        'Only a branch owner or manager can add a branch to this workspace.',
+      );
+    }
+    const existingBranches = await this.branchesRepository.find({
+      where: { id: In(managed.map((assignment) => assignment.branchId)) },
+      select: ['id', 'retailTenantId'],
+    });
+    const tenantId = existingBranches.find(
+      (branch) => branch.retailTenantId,
+    )?.retailTenantId;
+    if (!tenantId) {
+      throw new ForbiddenException(
+        'No retail tenant found. Create a first branch before adding more.',
+      );
+    }
+
+    const legacyTenantWideRow =
+      await this.tenantSubscriptionsRepository.findOne({
+        where: { tenantId, branchId: IsNull() },
+      });
+    if (legacyTenantWideRow) {
+      throw new ConflictException(
+        'This workspace adds a branch by paying for it first. Choose a period and submit the payment.',
+      );
+    }
+
+    const tenantBranches = await this.branchesRepository.find({
+      where: { retailTenantId: tenantId },
+      select: ['id', 'name'],
+    });
+    const statusByBranchId =
+      await this.retailEntitlementsService.getBranchWorkspaceStatusMany(
+        tenantBranches.map((branch) => branch.id),
+      );
+    const waiting = tenantBranches.find(
+      (branch) =>
+        statusByBranchId.get(branch.id)?.workspaceStatus === 'PAYMENT_REQUIRED',
+    );
+    if (waiting) {
+      throw new ConflictException(
+        `"${waiting.name}" is still waiting for its first payment. Pay for it from Branch billing before adding another branch.`,
+      );
+    }
+
+    const branchName = dto.branchName.trim();
+    const code = await this.generateBranchCode(
+      this.branchesRepository,
+      branchName,
+    );
+    const savedBranch = await this.branchesRepository.save(
+      this.branchesRepository.create({
+        name: branchName,
+        code,
+        serviceFormat: dto.serviceFormat ?? 'RETAIL',
+        ownerId: user.id,
+        retailTenantId: tenantId,
+        address: dto.address?.trim() || null,
+        city: dto.city?.trim() || null,
+        country: dto.country?.trim() || null,
+        phone: dto.phone?.trim() || null,
+        tinNumber: dto.tinNumber?.trim() || null,
+        // Every new branch starts untaxed; the owner turns it on in Seller HQ.
+        taxEnabled: false,
+        isActive: true,
+      }),
+    );
+
+    await this.branchStaffAssignmentsRepository.save(
+      this.branchStaffAssignmentsRepository.create({
+        branchId: savedBranch.id,
+        userId: user.id,
+        role: BranchStaffRole.MANAGER,
+        permissions: [],
+        isActive: true,
+      }),
+    );
+
+    this.logger.log(
+      `Branch ${savedBranch.id} "${savedBranch.name}" created for setup (unpaid) by user ${user.id}`,
+    );
+
+    return {
+      status: 'CREATED' as const,
+      branchId: savedBranch.id,
+      branchName: savedBranch.name,
+      branchCode: savedBranch.code ?? null,
+      workspaceStatus: 'PAYMENT_REQUIRED' as const,
+      salesLocked: true,
+      providerMessage: `"${savedBranch.name}" is created. Set it up now — pay from Branch billing when it is ready to sell.`,
     };
   }
 

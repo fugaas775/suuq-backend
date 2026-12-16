@@ -19,6 +19,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../auth/roles.enum';
 import { RequireRetailModules } from '../retail/decorators/require-retail-modules.decorator';
+import { PaidWorkspaceTill } from '../retail/decorators/paid-workspace-till.decorator';
 import { RetailBranchContext } from '../retail/decorators/retail-branch-context.decorator';
 import { RetailModule as RetailOsModule } from '../retail/entities/tenant-module-entitlement.entity';
 import { RetailModulesGuard } from '../retail/retail-modules.guard';
@@ -57,6 +58,7 @@ const TEACHER_PERMISSIONS = [
  * the decision.
  */
 @ApiTags('School Leave')
+@PaidWorkspaceTill()
 @Controller('pos/v1/school/leave')
 @UseGuards(...GUARDS)
 @Roles(...ROLES)

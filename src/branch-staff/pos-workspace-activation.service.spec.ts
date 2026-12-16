@@ -412,6 +412,115 @@ describe('PosWorkspaceActivationService', () => {
     ).resolves.toBeNull();
   });
 
+  describe('adding a branch without paying first', () => {
+    const previous = process.env.POS_UNPAID_SETUP_ACCESS;
+    const repos = {
+      branches: branchesRepository as any,
+      assignments: branchStaffAssignmentsRepository as any,
+      entitlements: retailEntitlementsServiceMock as any,
+    };
+
+    beforeEach(() => {
+      delete process.env.POS_UNPAID_SETUP_ACCESS;
+      repos.branches.create = jest.fn((value) => value);
+      repos.branches.save = jest.fn(async (value) => ({ id: 77, ...value }));
+      repos.branches.findOne.mockResolvedValue(null);
+      repos.assignments.create = jest.fn((value) => value);
+      repos.assignments.save = jest.fn(async (value) => value);
+      repos.assignments.find.mockResolvedValue([
+        { branchId: 21, userId: 9, isActive: true, role: 'MANAGER' },
+      ]);
+      repos.branches.find.mockResolvedValue([
+        { id: 21, retailTenantId: 31, name: 'Bole' },
+      ]);
+      // No legacy workspace-wide row.
+      tenantSubscriptionsRepository.findOne.mockResolvedValue(null);
+      repos.entitlements.getBranchWorkspaceStatusMany = jest
+        .fn()
+        .mockResolvedValue(new Map([[21, { workspaceStatus: 'ACTIVE' }]]));
+    });
+
+    afterEach(() => {
+      if (previous === undefined) delete process.env.POS_UNPAID_SETUP_ACCESS;
+      else process.env.POS_UNPAID_SETUP_ACCESS = previous;
+    });
+
+    const request = { branchName: ' Piassa ', serviceFormat: 'RETAIL' };
+
+    it('creates the branch at once, with no payment claim and no subscription row', async () => {
+      const result = await service.createAdditionalBranchForSetup(
+        { id: 9, roles: ['POS_MANAGER'] },
+        request,
+      );
+
+      expect(result).toMatchObject({
+        status: 'CREATED',
+        branchId: 77,
+        branchName: 'Piassa',
+        workspaceStatus: 'PAYMENT_REQUIRED',
+        salesLocked: true,
+      });
+      expect(repos.branches.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Piassa',
+          retailTenantId: 31,
+          ownerId: 9,
+          serviceFormat: 'RETAIL',
+        }),
+      );
+      expect(repos.assignments.save).toHaveBeenCalledWith(
+        expect.objectContaining({ branchId: 77, userId: 9, role: 'MANAGER' }),
+      );
+      // Nothing paid, nothing granted: a row here would end its trial offer.
+      expect(paymentClaimsMock.submit).not.toHaveBeenCalled();
+      expect(tenantSubscriptionsRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('refuses while another branch is still waiting for its first payment', async () => {
+      repos.entitlements.getBranchWorkspaceStatusMany.mockResolvedValue(
+        new Map([[21, { workspaceStatus: 'PAYMENT_REQUIRED' }]]),
+      );
+
+      await expect(
+        service.createAdditionalBranchForSetup({ id: 9 }, request),
+      ).rejects.toThrow(/still waiting for its first payment/);
+      expect(repos.branches.save).not.toHaveBeenCalled();
+    });
+
+    it('refuses on a workspace-wide subscription row, which would open the branch fully paid', async () => {
+      tenantSubscriptionsRepository.findOne.mockResolvedValue({
+        id: 4,
+        tenantId: 31,
+        branchId: null,
+        status: TenantSubscriptionStatus.ACTIVE,
+      });
+
+      await expect(
+        service.createAdditionalBranchForSetup({ id: 9 }, request),
+      ).rejects.toThrow(/paying for it first/);
+      expect(repos.branches.save).not.toHaveBeenCalled();
+    });
+
+    it('refuses an operator', async () => {
+      repos.assignments.find.mockResolvedValue([
+        { branchId: 21, userId: 9, isActive: true, role: 'OPERATOR' },
+      ]);
+
+      await expect(
+        service.createAdditionalBranchForSetup({ id: 9 }, request),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('refuses when setup access is switched off', async () => {
+      process.env.POS_UNPAID_SETUP_ACCESS = 'off';
+
+      await expect(
+        service.createAdditionalBranchForSetup({ id: 9 }, request),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(repos.branches.save).not.toHaveBeenCalled();
+    });
+  });
+
   it('holds a new branch until its payment is verified', async () => {
     branchStaffAssignmentsRepository.find.mockResolvedValue([
       { branchId: 21, userId: 9, isActive: true },

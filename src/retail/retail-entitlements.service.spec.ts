@@ -900,29 +900,60 @@ describe('RetailEntitlementsService', () => {
         ).rejects.toThrow(ForbiddenException);
       });
 
-      it('does not open a branch whose subscription EXPIRED — that one renews', async () => {
-        stubTenantAndBranch(8);
-        tenantSubscriptionsRepository.findOne.mockImplementation(
-          async ({ where }: any) =>
-            where.branchId === 8
-              ? {
-                  id: 72,
-                  tenantId: 5,
-                  branchId: 8,
-                  status: TenantSubscriptionStatus.EXPIRED,
-                  planCode: 'POS_BRANCH_1M',
-                  endsAt: new Date(Date.now() - 40 * 86_400_000),
-                }
-              : null,
-        );
+      describe('and a branch whose subscription has EXPIRED', () => {
+        const previousLapsed = process.env.POS_LAPSED_READ_ACCESS;
+        afterEach(() => {
+          if (previousLapsed === undefined) {
+            delete process.env.POS_LAPSED_READ_ACCESS;
+          } else {
+            process.env.POS_LAPSED_READ_ACCESS = previousLapsed;
+          }
+        });
 
-        const result = await service.getBranchWorkspaceStatus(8);
+        function stubExpired() {
+          stubTenantAndBranch(8);
+          tenantSubscriptionsRepository.findOne.mockImplementation(
+            async ({ where }: any) =>
+              where.branchId === 8
+                ? {
+                    id: 72,
+                    tenantId: 5,
+                    branchId: 8,
+                    status: TenantSubscriptionStatus.EXPIRED,
+                    planCode: 'POS_BRANCH_1M',
+                    endsAt: new Date(Date.now() - 40 * 86_400_000),
+                  }
+                : null,
+          );
+        }
 
-        expect(result.workspaceStatus).toBe('EXPIRED');
-        expect(result.salesLocked).toBe(false);
-        await expect(
-          service.assertBranchHasModules(8, [RetailModule.POS_CORE]),
-        ).rejects.toThrow(ForbiddenException);
+        it('still opens, to be read and renewed, with its trading locked', async () => {
+          delete process.env.POS_LAPSED_READ_ACCESS;
+          stubExpired();
+
+          const result = await service.getBranchWorkspaceStatus(8);
+
+          expect(result.workspaceStatus).toBe('EXPIRED');
+          expect(result.salesLocked).toBe(true);
+          await expect(
+            service.assertBranchHasModules(8, [RetailModule.POS_CORE]),
+          ).resolves.toMatchObject({
+            salesLocked: true,
+            workspaceStatus: 'EXPIRED',
+          });
+        });
+
+        it('is shut out when lapsed access is switched off', async () => {
+          process.env.POS_LAPSED_READ_ACCESS = 'off';
+          stubExpired();
+
+          const result = await service.getBranchWorkspaceStatus(8);
+
+          expect(result.salesLocked).toBe(false);
+          await expect(
+            service.assertBranchHasModules(8, [RetailModule.POS_CORE]),
+          ).rejects.toThrow(ForbiddenException);
+        });
       });
 
       it('reports a paid branch as not locked', async () => {

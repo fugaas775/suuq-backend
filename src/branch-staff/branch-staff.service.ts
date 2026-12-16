@@ -76,7 +76,12 @@ export interface PosBranchSummary {
    * ACTIVE, or PAYMENT_REQUIRED for a branch that has never been paid for and
    * is open for setup with its till shut — see `salesLocked`.
    */
-  workspaceStatus: 'ACTIVE' | 'PAYMENT_REQUIRED';
+  workspaceStatus:
+    | 'ACTIVE'
+    | 'PAYMENT_REQUIRED'
+    | 'EXPIRED'
+    | 'PAST_DUE'
+    | 'CANCELLED';
   /**
    * The branch opens, but nothing can be registered in Suuq POS until it is
    * paid for (pos-unpaid-setup.policy.ts). The web app hides the till on it.
@@ -727,9 +732,11 @@ export class BranchStaffService {
         retailTenantId: workspace.tenant?.id ?? summary.retailTenantId,
         retailTenantName: workspace.tenant?.name ?? summary.retailTenantName,
         modules,
-        workspaceStatus: salesLocked
-          ? ('PAYMENT_REQUIRED' as const)
-          : ('ACTIVE' as const),
+        // The truth about the money is kept: PAYMENT_REQUIRED for a branch
+        // never paid for, EXPIRED / PAST_DUE / CANCELLED for a lapsed one.
+        workspaceStatus: (salesLocked
+          ? workspace.workspaceStatus
+          : 'ACTIVE') as PosBranchSummary['workspaceStatus'],
         salesLocked,
         subscriptionStatus: workspace.subscription?.status ?? null,
         planCode: workspace.subscription?.planCode ?? null,

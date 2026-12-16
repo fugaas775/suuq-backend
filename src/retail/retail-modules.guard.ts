@@ -10,9 +10,9 @@ import { RETAIL_BRANCH_CONTEXT_KEY } from './decorators/retail-branch-context.de
 import { RETAIL_MODULES_KEY } from './decorators/require-retail-modules.decorator';
 import { PAID_WORKSPACE_TILL_KEY } from './decorators/paid-workspace-till.decorator';
 import {
+  describeTradingLock,
   isReadOnlyHttpMethod,
   POS_TILL_PAYMENT_REQUIRED_CODE,
-  POS_TILL_PAYMENT_REQUIRED_MESSAGE,
 } from './pos-unpaid-setup.policy';
 import { RetailModule } from './entities/tenant-module-entitlement.entity';
 import { RetailEntitlementsService } from './retail-entitlements.service';
@@ -53,9 +53,10 @@ export class RetailModulesGuard implements CanActivate {
         requiredModules,
       );
 
-    // A never-paid branch is open for setup, and the till is the one thing its
-    // payment unlocks: every write to an endpoint marked @PaidWorkspaceTill is
-    // refused until then. Reads pass, so a dashboard shows an empty day.
+    // A never-paid or lapsed branch is open, with its trading locked: every
+    // write to an endpoint marked @PaidWorkspaceTill (the till, and the records
+    // of a working day) is refused until it is paid for. Reads pass, so its
+    // people can still see what they have.
     if (resolved.salesLocked && !isReadOnlyHttpMethod(req.method)) {
       const isTill = this.reflector.getAllAndOverride<boolean>(
         PAID_WORKSPACE_TILL_KEY,
@@ -64,7 +65,8 @@ export class RetailModulesGuard implements CanActivate {
       if (isTill) {
         throw new ForbiddenException({
           code: POS_TILL_PAYMENT_REQUIRED_CODE,
-          message: POS_TILL_PAYMENT_REQUIRED_MESSAGE,
+          message: describeTradingLock(resolved.workspaceStatus),
+          workspaceStatus: resolved.workspaceStatus,
           branchId,
         });
       }
