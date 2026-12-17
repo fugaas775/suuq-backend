@@ -37,6 +37,22 @@ export class LessonPlanStatsService {
     );
   }
 
+  /**
+   * The totals anyone may see — shown on the maker's own page. Numbers only,
+   * and remembered for a minute so a busy morning costs one query, not one
+   * per visitor.
+   */
+  private publicCache: { at: number; value: PlanCounts } | null = null;
+
+  async publicTotals(now = Date.now()): Promise<PlanCounts> {
+    if (this.publicCache && now - this.publicCache.at < 60_000) {
+      return this.publicCache.value;
+    }
+    const value = await this.sum('TRUE');
+    this.publicCache = { at: now, value };
+    return value;
+  }
+
   private assertOwner(key: string) {
     const expected =
       process.env.LESSON_PLAN_STATS_KEY ||

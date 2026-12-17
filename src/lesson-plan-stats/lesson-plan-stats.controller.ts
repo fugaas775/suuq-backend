@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
@@ -49,6 +49,13 @@ export class LessonPlanStatsController {
   @ApiOperation({ summary: 'A weekly plan PDF was made (anonymous counter)' })
   async download(@Body() dto: PlanDownloadDto): Promise<void> {
     await this.service.recordDownload(dto.first === true, dto.lessons ?? 0);
+  }
+
+  @Get('public')
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Total downloads, for the maker’s own page' })
+  publicTotals() {
+    return this.service.publicTotals();
   }
 
   @Post('summary')

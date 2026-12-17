@@ -55,6 +55,23 @@ describe('LessonPlanStatsService', () => {
     });
   });
 
+  it('gives anyone the totals, asking the database at most once a minute', async () => {
+    const fresh = new LessonPlanStatsService({ query } as any);
+    query.mockResolvedValue([
+      { teachers: '7', downloads: '441', lessons: '3608' },
+    ]);
+    const t0 = 1_000_000;
+    await expect(fresh.publicTotals(t0)).resolves.toEqual({
+      teachers: 7,
+      downloads: 441,
+      lessons: 3608,
+    });
+    await fresh.publicTotals(t0 + 30_000);
+    expect(query).toHaveBeenCalledTimes(1);
+    await fresh.publicTotals(t0 + 61_000);
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
   it('accepts the key under its older name', async () => {
     process.env.SHARED_LESSON_PLANS_MOD_KEY = 'the-owners-long-key-123';
     query.mockResolvedValue([]);
