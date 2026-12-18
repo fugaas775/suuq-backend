@@ -36,6 +36,7 @@ import {
   PosCheckoutResponseDto,
 } from './dto/pos-checkout-response.dto';
 import { TaxSummaryQueryDto } from './dto/tax-summary-query.dto';
+import { FolioPaymentDaysQueryDto } from './dto/folio-payment-days.dto';
 import {
   SalesSummaryQueryDto,
   SalesSummaryResponseDto,
@@ -153,6 +154,25 @@ export class PosCheckoutController {
   @ApiOkResponse({ type: SalesSummaryResponseDto })
   getSalesSummary(@Query() query: SalesSummaryQueryDto) {
     return this.posCheckoutService.getSalesSummary(query);
+  }
+
+  /**
+   * Folio payments (a school's fees) by East Africa day — see
+   * PosCheckoutService.getFolioPaymentDays. Same permissions as the other
+   * report reads on this controller.
+   */
+  @Get('reports/folio-payment-days')
+  @UseGuards(JwtAuthGuard, RolesGuard, RetailModulesGuard, PosBranchAccessGuard)
+  @Roles(
+    UserRole.SUPER_ADMIN,
+    UserRole.ADMIN,
+    UserRole.POS_MANAGER,
+    UserRole.POS_OPERATOR,
+  )
+  @RequireRetailModules(RetailOsModule.POS_CORE)
+  @RetailBranchContext('query.branchId')
+  getFolioPaymentDays(@Query() query: FolioPaymentDaysQueryDto) {
+    return this.posCheckoutService.getFolioPaymentDays(query);
   }
 
   @Get('reports/stylist-summary')

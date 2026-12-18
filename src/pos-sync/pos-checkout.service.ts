@@ -53,6 +53,14 @@ import {
   SalesSummaryQueryDto,
   SalesSummaryResponseDto,
 } from './dto/sales-summary.dto';
+import { FolioPaymentDaysQueryDto } from './dto/folio-payment-days.dto';
+import {
+  eatRange,
+  folioPaymentsByDay,
+  FolioPaymentRow,
+  isReturn as isFolioReturn,
+  sourceReceiptOf,
+} from './folio-payment-days.policy';
 import {
   TaxSummaryResponseDto,
   TaxSummaryRateBucketDto,
@@ -3046,6 +3054,83 @@ export class PosCheckoutService {
    *    chair — not the cashier who tapped Settle. Mirrors
    *    getCheckoutPrimaryActorLabel on the client.
    */
+  /**
+   * Folio payments — a school's fees — summed by East Africa day over a
+   * window, with no page cap. The school Dashboard charts a whole school year
+   * from this in one request; paging a year of receipts to the device to add
+   * them up there is what it replaces. The reading itself is
+   * `folioPaymentsByDay` (folio-payment-days.policy.ts).
+   */
+  async getFolioPaymentDays(query: FolioPaymentDaysQueryDto) {
+    const { from, to } = query;
+    if (from > to)
+      throw new BadRequestException('"from" must not be after "to".');
+    const { fromAt, toAt } = eatRange(from, to);
+    if (toAt.getTime() - fromAt.getTime() > 400 * 86_400_000)
+      throw new BadRequestException('Ask for 400 days at most.');
+    /* Widened by the EAT offset, then re-read on the effective instant by the
+       policy — the same two-step getSalesSummary takes, and for its reason. */
+    const WIDEN_MS = 3 * 60 * 60 * 1000;
+    const columns = [
+      'checkout.id',
+      'checkout.receiptNumber',
+      'checkout.transactionType',
+      'checkout.total',
+      'checkout.currency',
+      'checkout.occurredAt',
+      'checkout.processedAt',
+      'checkout.metadata',
+      'checkout.tenders',
+    ];
+    const statuses = [PosCheckoutStatus.PROCESSED, PosCheckoutStatus.RECEIVED];
+    const rows = await this.posCheckoutsRepository
+      .createQueryBuilder('checkout')
+      .select(columns)
+      .where('checkout.branchId = :branchId', { branchId: query.branchId })
+      .andWhere('checkout.status IN (:...statuses)', { statuses })
+      .andWhere('checkout.occurredAt >= :fromAt', {
+        fromAt: new Date(fromAt.getTime() - WIDEN_MS),
+      })
+      .andWhere('checkout.occurredAt <= :toAt', {
+        toAt: new Date(toAt.getTime() + WIDEN_MS),
+      })
+      .getMany();
+
+    // A refund that carries no folio stamp names the sale it reverses; that
+    // sale may be from before the window, so it is looked up by its number.
+    const sources = new Map<string, FolioPaymentRow>();
+    for (const row of rows)
+      if (row.receiptNumber) sources.set(row.receiptNumber, row);
+    const missing = [
+      ...new Set(
+        rows
+          .filter((r) => isFolioReturn(r))
+          .map((r) => sourceReceiptOf(r))
+          .filter((no) => no && !sources.has(no)),
+      ),
+    ];
+    for (let i = 0; i < missing.length; i += 500) {
+      const found = await this.posCheckoutsRepository
+        .createQueryBuilder('checkout')
+        .select(columns)
+        .where('checkout.branchId = :branchId', { branchId: query.branchId })
+        .andWhere('checkout.receiptNumber IN (:...numbers)', {
+          numbers: missing.slice(i, i + 500),
+        })
+        .getMany();
+      for (const row of found)
+        if (row.receiptNumber) sources.set(row.receiptNumber, row);
+    }
+
+    return {
+      branchId: query.branchId,
+      from,
+      to,
+      currency: rows.find((r) => r.currency)?.currency || 'ETB',
+      ...folioPaymentsByDay(rows, { from, to }, sources),
+    };
+  }
+
   async getSalesSummary(
     query: SalesSummaryQueryDto,
   ): Promise<SalesSummaryResponseDto> {
