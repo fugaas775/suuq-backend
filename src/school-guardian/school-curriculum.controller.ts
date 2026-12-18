@@ -30,6 +30,7 @@ import {
   UpdateSchoolCurriculumResourceDto,
 } from './dto/school-curriculum.dto';
 import { SchoolCurriculumService } from './school-curriculum.service';
+import { SchoolQuizBankService } from './school-quiz-bank.service';
 
 const GUARDS = [
   JwtAuthGuard,
@@ -93,7 +94,32 @@ export class SchoolCurriculumController {
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
 export class AdminSchoolCurriculumController {
-  constructor(private readonly svc: SchoolCurriculumService) {}
+  constructor(
+    private readonly svc: SchoolCurriculumService,
+    private readonly quizBank: SchoolQuizBankService,
+  ) {}
+
+  /* ── The item banks' questions, held in Suuq POS ─────────────────────── */
+
+  @Get('quiz-bank')
+  quizBankStatus() {
+    return this.quizBank.status();
+  }
+
+  /** Read the questions from the Google Forms. `ids` narrows it to some. */
+  @Post('quiz-bank/import')
+  quizBankImport(@Body() body: { ids?: unknown }) {
+    const ids = Array.isArray(body?.ids)
+      ? body.ids.map(Number).filter((n) => Number.isInteger(n) && n > 0)
+      : undefined;
+    return this.quizBank.importFromForms(ids);
+  }
+
+  /** Load the answers from the exported answer-key file. */
+  @Post('quiz-bank/answer-key')
+  quizBankAnswerKey(@Body() body: Record<string, unknown>) {
+    return this.quizBank.applyAnswerKey(body);
+  }
 
   @Get()
   list() {
