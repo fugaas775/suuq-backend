@@ -9,6 +9,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, MoreThanOrEqual, Repository } from 'typeorm';
 import { PosSuspendedCart } from '../pos-sync/entities/pos-suspended-cart.entity';
 import { ScopeActor } from '../school/school-class-scope.service';
+import { SchoolMarksService } from '../school/school-marks.service';
 import { SchoolQuizAttempt } from './entities/school-quiz-attempt.entity';
 import {
   SchoolQuizExam,
@@ -65,6 +66,7 @@ export class SchoolQuizExamService {
     private readonly curriculum: SchoolCurriculumService,
     private readonly guardians: SchoolGuardianService,
     private readonly reachSvc: SchoolStaffReachService,
+    private readonly marks: SchoolMarksService,
   ) {}
 
   // ── the class lists ──────────────────────────────────────────────────────
@@ -362,6 +364,75 @@ export class SchoolQuizExamService {
       pupils: pupils.map(({ best: _best, ...p }) => p),
       questions: done.length ? perQuestion : [],
     };
+  }
+
+  /**
+   * Hand an exam's marks to the Marks sheet, as one paper of the term the
+   * teacher names. It goes through the Marks sheet's own door as the person
+   * asking — the same rules on who may mark which class, and a draft the
+   * office still approves. Each pupil's best paper counts; a pupil who did
+   * not hand one in is left without a mark, not given a zero.
+   */
+  async toMarks(
+    id: number,
+    branchId: number,
+    actor: ScopeActor,
+    body: Record<string, unknown>,
+  ) {
+    const row = await this.exams.findOne({ where: { id, branchId } });
+    if (!row) throw new NotFoundException('That exam is not on this school.');
+    const reach = await this.reachSvc.resolve(branchId, actor);
+    this.assertReaches(reach, row.classCode);
+    const term = text(body?.term);
+    const assessment = text(body?.assessment);
+    if (!term) throw new BadRequestException('Choose the term.');
+    if (!assessment)
+      throw new BadRequestException('Name the paper, for example "Quiz 1".');
+    const sat = await this.attempts.find({ where: { examId: id } });
+    const best = new Map<number, SchoolQuizAttempt>();
+    for (const a of sat)
+      best.set(
+        Number(a.folioId),
+        betterSitting(best.get(Number(a.folioId)) ?? null, a),
+      );
+    if (!best.size)
+      throw new BadRequestException(
+        'Nobody has handed this exam in yet, so there are no marks to send.',
+      );
+    const total = [...best.values()][0].total || 1;
+    const outOf =
+      body?.outOf === undefined || body?.outOf === null || body?.outOf === ''
+        ? total
+        : Number(body.outOf);
+    if (!(outOf >= 1 && outOf <= 1000))
+      throw new BadRequestException('"Out of" is a number from 1 to 1000.');
+    const roster = await this.roster(branchId);
+    const live = new Set(
+      (roster.get(row.classCode)?.pupils ?? []).map((p) => p.folioId),
+    );
+    const entries = [...best.entries()]
+      .filter(([folioId]) => live.has(folioId))
+      .map(([folioId, a]) => ({
+        folioId,
+        // Scaled to the paper's "out of", to one decimal place.
+        score: Math.round((a.score / (a.total || 1)) * outOf * 10) / 10,
+      }));
+    if (!entries.length)
+      throw new BadRequestException(
+        'The pupils who sat this exam are no longer in the class.',
+      );
+    const saved = await this.marks.save(
+      {
+        branchId,
+        term,
+        subject: row.subject,
+        assessment,
+        outOf,
+        entries,
+      },
+      actor,
+    );
+    return { ...saved, sent: entries.length };
   }
 
   /** A class's practice on one quiz: who has tried it, how often, and their best. */

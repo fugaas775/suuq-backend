@@ -171,6 +171,12 @@ function setup({ head = false, ready = true } = {}) {
       name: 'Deq',
     }),
   };
+  const marks: any = {
+    save: jest.fn(async (dto: any) => ({
+      saved: dto.entries.length,
+      draft: true,
+    })),
+  };
   const svc = new SchoolQuizExamService(
     exams as any,
     starts as any,
@@ -181,8 +187,9 @@ function setup({ head = false, ready = true } = {}) {
     curriculum,
     guardians,
     reachSvc,
+    marks,
   );
-  return { svc, exams, starts, attempts };
+  return { svc, exams, starts, attempts, marks };
 }
 
 const actor = { id: 44, email: null, roles: null };
@@ -332,5 +339,40 @@ describe('sitting a planned exam', () => {
     expect(review.review[0]).toMatchObject({ right: true, correct: 2 });
     expect(review.review[1]).toMatchObject({ right: false, chosen: null });
     await expect(svc.assertPracticeOpen(ayaan, 7)).resolves.toBeUndefined();
+  });
+
+  it('hands the marks to the Marks sheet as the person asking: best papers only, scaled to the out-of', async () => {
+    const { svc, exam, marks } = await open();
+    await expect(
+      svc.toMarks(exam.id, 128, actor, {
+        term: '2019-S1',
+        assessment: 'Quiz 1',
+      }),
+    ).rejects.toThrow('Nobody has handed this exam in');
+    const paper = await svc.start(ayaan, exam.id);
+    await svc.submit(ayaan, exam.id, {
+      answers: { 1: shownOrder(paper.seed, 1, 4).indexOf(2) },
+    });
+    await expect(
+      svc.toMarks(exam.id, 128, actor, { assessment: 'Quiz 1' }),
+    ).rejects.toThrow('Choose the term');
+    const out = await svc.toMarks(exam.id, 128, actor, {
+      term: '2019-S1',
+      assessment: 'Quiz 1',
+      outOf: 10,
+    });
+    expect(out).toMatchObject({ sent: 1, draft: true });
+    expect(marks.save).toHaveBeenCalledWith(
+      {
+        branchId: 128,
+        term: '2019-S1',
+        subject: 'Mathematics',
+        assessment: 'Quiz 1',
+        outOf: 10,
+        // 1 of 2 right, out of 10. Bile did not sit it: no mark, not a zero.
+        entries: [{ folioId: 5, score: 5 }],
+      },
+      actor,
+    );
   });
 });

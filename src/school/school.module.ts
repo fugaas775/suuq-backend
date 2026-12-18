@@ -119,6 +119,8 @@ import { SchoolStaffNoticeController } from './school-staff-notice.controller';
     SchoolTimetableService,
     SchoolExamTimetableService,
     SchoolClassScopeService,
+    // Planned quiz exams hand their marks to the Marks sheet as a draft.
+    SchoolMarksService,
   ],
 })
 export class SchoolModule {}

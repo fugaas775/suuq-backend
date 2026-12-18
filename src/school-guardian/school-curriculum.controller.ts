@@ -129,6 +129,22 @@ export class SchoolCurriculumController {
     return this.exams.results(id, branchId, scopeActor(req));
   }
 
+  @Post('quiz-exams/:id/to-marks')
+  @RetailBranchContext('body.branchId')
+  @RequirePosPermissions(...TEACHER_OR_OFFICE)
+  examToMarks(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: Record<string, unknown>,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.exams.toMarks(
+      id,
+      Number(body?.branchId),
+      scopeActor(req),
+      body,
+    );
+  }
+
   @Get('quiz-results')
   @RetailBranchContext('query.branchId')
   @RequirePosPermissions(...TEACHER_OR_OFFICE)

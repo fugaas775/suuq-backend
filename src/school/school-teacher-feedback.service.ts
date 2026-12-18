@@ -152,6 +152,7 @@ export class SchoolTeacherFeedbackService {
             excused: string[];
           };
           homework: { set: number };
+          quizExams: { set: number };
         }
       >,
     };
@@ -175,6 +176,7 @@ export class SchoolTeacherFeedbackService {
       dayRows,
       lessonRows,
       homeworkRows,
+      quizExamRows,
     ] = await Promise.all([
       this.employees.find({ where: { branchId } }),
       this.classes.find({ where: { branchId } }),
@@ -243,6 +245,15 @@ export class SchoolTeacherFeedbackService {
             GROUP BY h."employeeId"`,
         [branchId, from, to],
       ).catch(() => [] as Array<{ employeeId: number; n: string }>),
+      // Quiz exams they set for a class in the window — a good point too.
+      q<{ employeeId: number; n: string }>(
+        `SELECT e."employeeId", COUNT(*) AS n
+             FROM pos_school_quiz_exams e
+            WHERE e."branchId" = $1 AND e."isActive" = true AND e."employeeId" IS NOT NULL
+              AND e."createdAt" >= $2::date AND e."createdAt" < ($3::date + 1)
+            GROUP BY e."employeeId"`,
+        [branchId, from, to],
+      ).catch(() => [] as Array<{ employeeId: number; n: string }>),
     ]);
 
     // A class with nobody in it has no register to take and no lesson to plan.
@@ -281,6 +292,9 @@ export class SchoolTeacherFeedbackService {
 
     const homeworkBy = new Map<number, number>(
       homeworkRows.map((r) => [Number(r.employeeId), Number(r.n) || 0]),
+    );
+    const quizExamsBy = new Map<number, number>(
+      quizExamRows.map((r) => [Number(r.employeeId), Number(r.n) || 0]),
     );
     /* WHICH RECORDS ARE MISSING — for the office. A report read off registers
        is only as good as the registers: a school day on which nobody marked
@@ -321,6 +335,7 @@ export class SchoolTeacherFeedbackService {
             excused: daysOf(dayRows, id, 'EXCUSED'),
           },
           homework: { set: homeworkBy.get(id) || 0 },
+          quizExams: { set: quizExamsBy.get(id) || 0 },
           ...teacherFacts({
             employee: {
               id,
