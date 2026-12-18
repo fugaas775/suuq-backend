@@ -226,7 +226,7 @@ export class SchoolQuizExamService {
     this.assertReaches(reach, classCode);
     if (!roster.get(classCode)?.pupils.length)
       throw new BadRequestException(
-        `${text(body?.classCode)} has no pupils to sit an exam.`,
+        `${text(body?.classCode)} has no students to sit an exam.`,
       );
     const quiz = quizzes.find((q) => q.resourceId === resourceId);
     if (!quiz)
@@ -419,7 +419,7 @@ export class SchoolQuizExamService {
       }));
     if (!entries.length)
       throw new BadRequestException(
-        'The pupils who sat this exam are no longer in the class.',
+        'The students who sat this exam are no longer in the class.',
       );
     const saved = await this.marks.save(
       {

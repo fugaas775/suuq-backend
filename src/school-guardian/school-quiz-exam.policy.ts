@@ -83,7 +83,7 @@ export function cleanExamPlan(
   if (b.maxAttempts !== undefined && b.maxAttempts !== null) {
     const n = Number(b.maxAttempts);
     if (!Number.isInteger(n) || n < 1 || n > 5)
-      return { error: 'A pupil may be given 1 to 5 tries.' };
+      return { error: 'A student may be given 1 to 5 tries.' };
     maxAttempts = n;
   }
   return { plan: { opensAt, closesAt, minutes, maxAttempts } };
