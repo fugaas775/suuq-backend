@@ -35,6 +35,8 @@ import {
 import { SchoolCurriculumService } from './school-curriculum.service';
 import { SchoolQuizBankService } from './school-quiz-bank.service';
 import { SchoolQuizQuestion } from './entities/school-quiz-question.entity';
+import { SchoolQuizAttempt } from './entities/school-quiz-attempt.entity';
+import { SchoolQuizService } from './school-quiz.service';
 import { SchoolStudentAccountController } from './school-student-account.controller';
 import { SchoolStudentAccountService } from './school-student-account.service';
 import { SchoolStudentPortalController } from './school-student-portal.controller';
@@ -75,6 +77,7 @@ import { SchoolLoginScopeService } from './school-login-scope';
       // The platform's curriculum shelf — textbooks, slides, item banks.
       SchoolCurriculumResource,
       SchoolQuizQuestion,
+      SchoolQuizAttempt,
       // Read-only: the pupils' records, the receipts settled against them,
       // the class registry (for the class teacher), the books out.
       PosSuspendedCart,
@@ -110,6 +113,7 @@ import { SchoolLoginScopeService } from './school-login-scope';
     SchoolStatementCodeService,
     SchoolStudentAccountService,
     SchoolQuizBankService,
+    SchoolQuizService,
     SchoolCurriculumService,
     SchoolLoginScopeService,
     SchoolDefaultLoginsService,

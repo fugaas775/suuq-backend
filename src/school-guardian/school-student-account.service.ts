@@ -875,6 +875,13 @@ export class SchoolStudentAccountService {
     );
   }
 
+  /** The branch of a record this login may read — 404 for any other. */
+  async pupilBranchId(userId: number, folioId: number): Promise<number> {
+    const held = await this.accountFor(userId, folioId);
+    if (!held) throw new NotFoundException('No such record on this login.');
+    return Number(held.branch.id);
+  }
+
   /** The pupil's own record in full — only the one their login names. */
   async pupil(userId: number, folioId: number) {
     const held = await this.accountFor(userId, folioId);

@@ -20,6 +20,7 @@ import {
 } from './dto/school-guardian.dto';
 import { GuardianPortalSendMessageDto } from './dto/school-message.dto';
 import { SchoolGuardianService } from './school-guardian.service';
+import { SchoolQuizService } from './school-quiz.service';
 
 // Same budget as the POS portal's sign-in: ten tries a minute per caller.
 const LOGIN_THROTTLE = { default: { ttl: 60_000, limit: 10 } };
@@ -39,7 +40,10 @@ const MESSAGE_THROTTLE = { default: { ttl: 60_000, limit: 20 } };
 @ApiTags('School Guardian Portal')
 @Controller('pos/v1/school/guardian-portal')
 export class SchoolGuardianPortalController {
-  constructor(private readonly svc: SchoolGuardianService) {}
+  constructor(
+    private readonly svc: SchoolGuardianService,
+    private readonly quizzes: SchoolQuizService,
+  ) {}
 
   private userId(req: AuthenticatedRequest): number {
     return Number((req.user as { id?: number })?.id) || 0;
@@ -87,6 +91,47 @@ export class SchoolGuardianPortalController {
     @Req() req: AuthenticatedRequest,
   ) {
     return this.svc.sendPupilMessage(this.userId(req), folioId, dto.body);
+  }
+
+  /* ── Quizzes, sat inside Suuq POS. Every route first proves the login
+     may read THIS pupil; the sitting is then recorded against them. ── */
+
+  @Get('pupils/:folioId/quizzes')
+  @UseGuards(JwtAuthGuard)
+  async quizList(
+    @Param('folioId', ParseIntPipe) folioId: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    await this.svc.pupilBranchId(this.userId(req), folioId);
+    return this.quizzes.summaryForPupil(folioId);
+  }
+
+  @Get('pupils/:folioId/quizzes/:resourceId')
+  @UseGuards(JwtAuthGuard)
+  async quizPaper(
+    @Param('folioId', ParseIntPipe) folioId: number,
+    @Param('resourceId', ParseIntPipe) resourceId: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    await this.svc.pupilBranchId(this.userId(req), folioId);
+    return this.quizzes.paper(resourceId);
+  }
+
+  @Post('pupils/:folioId/quizzes/:resourceId/submit')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  async quizSubmit(
+    @Param('folioId', ParseIntPipe) folioId: number,
+    @Param('resourceId', ParseIntPipe) resourceId: number,
+    @Body() body: { seed?: unknown; answers?: Record<string, unknown> },
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const branchId = await this.svc.pupilBranchId(this.userId(req), folioId);
+    return this.quizzes.submit(
+      resourceId,
+      { branchId, folioId, takenBy: 'GUARDIAN' },
+      body,
+    );
   }
 
   @Post('change-password')

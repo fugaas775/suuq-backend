@@ -1332,6 +1332,13 @@ export class SchoolGuardianService {
     return owner ? { ...owner, link } : null;
   }
 
+  /** The branch of a pupil this login is a guardian of — 404 for any other. */
+  async pupilBranchId(userId: number, folioId: number): Promise<number> {
+    const held = await this.linkFor(userId, folioId);
+    if (!held) throw new NotFoundException('No such pupil on this login.');
+    return Number(held.branch.id);
+  }
+
   /**
    * One child, everything the school holds about them that a parent may see:
    * the record itself (the FE's statement and money helpers read it as the

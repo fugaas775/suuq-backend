@@ -399,7 +399,10 @@ export class SchoolCurriculumService {
       series: row.series ?? null,
       title: row.title,
       grades: [...(row.grades ?? [])].map(Number).sort((a, b) => a - b),
-      studentUrl: row.studentUrl,
+      // A quiz is sat inside Suuq POS (owner 2026-12-18: no outside links).
+      // Its old Google Form link leaves the server for the platform's admins
+      // only, as a record of where the questions first came from.
+      studentUrl: row.kind === 'ITEM_BANK' && !opts.admin ? '' : row.studentUrl,
       questions: row.questions ?? null,
       note: row.note ?? null,
       sortOrder: Number(row.sortOrder) || 0,
