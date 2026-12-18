@@ -50,6 +50,12 @@ const TEACHER_OR_OFFICE = [
   PosSchoolPermission.ENROL_STUDENT,
 ];
 
+/** Who is checking or writing, as the record will name them. */
+function quizActor(req: AuthenticatedRequest): { name: string | null } {
+  const u = (req?.user ?? {}) as { displayName?: string; email?: string };
+  return { name: u.displayName || u.email || null };
+}
+
 /**
  * The curriculum shelf as a school's staff read it: every live resource
  * with the teachers' links, and the grades the signed-in teacher's own
@@ -62,7 +68,50 @@ const TEACHER_OR_OFFICE = [
 @Roles(...ROLES)
 @RequireRetailModules(RetailOsModule.POS_CORE)
 export class SchoolCurriculumController {
-  constructor(private readonly svc: SchoolCurriculumService) {}
+  constructor(
+    private readonly svc: SchoolCurriculumService,
+    private readonly quizBank: SchoolQuizBankService,
+  ) {}
+
+  /* ── Checking the item banks' answers: a school's teachers and office ──
+     They read a bank's questions WITH the answers and say which choice is
+     right. The wording itself stays the platform admins' to change. Pupils
+     and families have no door here. */
+
+  @Get('quiz-bank')
+  @RetailBranchContext('query.branchId')
+  @RequirePosPermissions(...TEACHER_OR_OFFICE)
+  quizBankStatus() {
+    return this.quizBank.status();
+  }
+
+  @Get('quiz-bank/:resourceId/questions')
+  @RetailBranchContext('query.branchId')
+  @RequirePosPermissions(...TEACHER_OR_OFFICE)
+  quizBankQuestions(@Param('resourceId', ParseIntPipe) resourceId: number) {
+    return this.quizBank.listForStaff(resourceId);
+  }
+
+  @Patch('quiz-bank/questions/:id/answer')
+  @RetailBranchContext('body.branchId')
+  @RequirePosPermissions(...TEACHER_OR_OFFICE)
+  quizBankAnswer(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { branchId?: number; correctIndex?: unknown },
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.quizBank.setAnswer(id, body?.correctIndex, quizActor(req));
+  }
+
+  @Post('quiz-bank/:resourceId/confirm')
+  @RetailBranchContext('body.branchId')
+  @RequirePosPermissions(...TEACHER_OR_OFFICE)
+  quizBankConfirm(
+    @Param('resourceId', ParseIntPipe) resourceId: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.quizBank.confirmBank(resourceId, quizActor(req));
+  }
 
   @Get()
   @RetailBranchContext('query.branchId')
@@ -99,26 +148,56 @@ export class AdminSchoolCurriculumController {
     private readonly quizBank: SchoolQuizBankService,
   ) {}
 
-  /* ── The item banks' questions, held in Suuq POS ─────────────────────── */
+  /* ── The item banks' questions, written and kept in Suuq POS ─────────── */
 
   @Get('quiz-bank')
   quizBankStatus() {
     return this.quizBank.status();
   }
 
-  /** Read the questions from the Google Forms. `ids` narrows it to some. */
-  @Post('quiz-bank/import')
-  quizBankImport(@Body() body: { ids?: unknown }) {
-    const ids = Array.isArray(body?.ids)
-      ? body.ids.map(Number).filter((n) => Number.isInteger(n) && n > 0)
-      : undefined;
-    return this.quizBank.importFromForms(ids);
+  @Get('quiz-bank/:resourceId/questions')
+  quizBankQuestions(@Param('resourceId', ParseIntPipe) resourceId: number) {
+    return this.quizBank.listForStaff(resourceId);
   }
 
-  /** Load the answers from the exported answer-key file. */
-  @Post('quiz-bank/answer-key')
-  quizBankAnswerKey(@Body() body: Record<string, unknown>) {
-    return this.quizBank.applyAnswerKey(body);
+  @Post('quiz-bank/:resourceId/questions')
+  quizBankCreate(
+    @Param('resourceId', ParseIntPipe) resourceId: number,
+    @Body() body: Record<string, unknown>,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.quizBank.createQuestion(resourceId, body, quizActor(req));
+  }
+
+  @Post('quiz-bank/:resourceId/confirm')
+  quizBankConfirm(
+    @Param('resourceId', ParseIntPipe) resourceId: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.quizBank.confirmBank(resourceId, quizActor(req));
+  }
+
+  @Patch('quiz-bank/questions/:id')
+  quizBankUpdate(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: Record<string, unknown>,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.quizBank.updateQuestion(id, body, quizActor(req));
+  }
+
+  @Patch('quiz-bank/questions/:id/answer')
+  quizBankAnswer(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { correctIndex?: unknown },
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.quizBank.setAnswer(id, body?.correctIndex, quizActor(req));
+  }
+
+  @Delete('quiz-bank/questions/:id')
+  quizBankDelete(@Param('id', ParseIntPipe) id: number) {
+    return this.quizBank.deleteQuestion(id);
   }
 
   @Get()
