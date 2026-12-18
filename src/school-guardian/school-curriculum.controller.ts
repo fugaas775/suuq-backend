@@ -31,6 +31,7 @@ import {
 } from './dto/school-curriculum.dto';
 import { SchoolCurriculumService } from './school-curriculum.service';
 import { SchoolQuizBankService } from './school-quiz-bank.service';
+import { SchoolQuizExamService } from './school-quiz-exam.service';
 
 const GUARDS = [
   JwtAuthGuard,
@@ -56,6 +57,15 @@ function quizActor(req: AuthenticatedRequest): { name: string | null } {
   return { name: u.displayName || u.email || null };
 }
 
+function scopeActor(req: AuthenticatedRequest) {
+  const u = (req.user ?? {}) as {
+    id?: number;
+    email?: string;
+    roles?: string[];
+  };
+  return { id: u.id ?? null, email: u.email ?? null, roles: u.roles ?? null };
+}
+
 /**
  * The curriculum shelf as a school's staff read it: every live resource
  * with the teachers' links, and the grades the signed-in teacher's own
@@ -71,7 +81,70 @@ export class SchoolCurriculumController {
   constructor(
     private readonly svc: SchoolCurriculumService,
     private readonly quizBank: SchoolQuizBankService,
+    private readonly exams: SchoolQuizExamService,
   ) {}
+
+  /* ── Planned exams and the classes' quiz results. The service holds each
+     teacher to the classes they reach and the quizzes on their own shelf. */
+
+  @Get('quiz-exams')
+  @RetailBranchContext('query.branchId')
+  @RequirePosPermissions(...TEACHER_OR_OFFICE)
+  examDesk(
+    @Query('branchId', ParseIntPipe) branchId: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.exams.desk(branchId, scopeActor(req));
+  }
+
+  @Post('quiz-exams')
+  @RetailBranchContext('body.branchId')
+  @RequirePosPermissions(...TEACHER_OR_OFFICE)
+  examPlan(
+    @Body() body: Record<string, unknown>,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.exams.plan(Number(body?.branchId), scopeActor(req), body);
+  }
+
+  @Patch('quiz-exams/:id')
+  @RetailBranchContext('body.branchId')
+  @RequirePosPermissions(...TEACHER_OR_OFFICE)
+  examUpdate(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: Record<string, unknown>,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.exams.update(id, Number(body?.branchId), scopeActor(req), body);
+  }
+
+  @Get('quiz-exams/:id/results')
+  @RetailBranchContext('query.branchId')
+  @RequirePosPermissions(...TEACHER_OR_OFFICE)
+  examResults(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('branchId', ParseIntPipe) branchId: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.exams.results(id, branchId, scopeActor(req));
+  }
+
+  @Get('quiz-results')
+  @RetailBranchContext('query.branchId')
+  @RequirePosPermissions(...TEACHER_OR_OFFICE)
+  practiceResults(
+    @Query('branchId', ParseIntPipe) branchId: number,
+    @Query('resourceId', ParseIntPipe) resourceId: number,
+    @Query('classCode') classCode: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.exams.practiceResults(
+      branchId,
+      scopeActor(req),
+      resourceId,
+      classCode,
+    );
+  }
 
   /* ── Checking the item banks' answers: a school's teachers and office ──
      They read a bank's questions WITH the answers and say which choice is

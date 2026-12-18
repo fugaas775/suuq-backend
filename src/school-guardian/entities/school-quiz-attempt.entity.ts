@@ -42,6 +42,10 @@ export class SchoolQuizAttempt {
   @Column({ type: 'int' })
   total!: number;
 
+  /** The planned exam this sitting belongs to; null = practice. */
+  @Column({ type: 'bigint', nullable: true })
+  examId!: number | null;
+
   @Column({ type: 'varchar', length: 12 })
   takenBy!: 'STUDENT' | 'GUARDIAN';
 

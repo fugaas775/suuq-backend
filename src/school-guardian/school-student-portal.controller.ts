@@ -20,6 +20,7 @@ import {
 } from './dto/school-student-account.dto';
 import { SchoolStudentAccountService } from './school-student-account.service';
 import { SchoolQuizService } from './school-quiz.service';
+import { SchoolQuizExamService } from './school-quiz-exam.service';
 
 // Same budget as the parents' and the POS portal's sign-in: ten a minute.
 const LOGIN_THROTTLE = { default: { ttl: 60_000, limit: 10 } };
@@ -40,6 +41,7 @@ export class SchoolStudentPortalController {
   constructor(
     private readonly svc: SchoolStudentAccountService,
     private readonly quizzes: SchoolQuizService,
+    private readonly exams: SchoolQuizExamService,
   ) {}
 
   private userId(req: AuthenticatedRequest): number {
@@ -77,8 +79,17 @@ export class SchoolStudentPortalController {
     @Param('folioId', ParseIntPipe) folioId: number,
     @Req() req: AuthenticatedRequest,
   ) {
-    await this.svc.pupilBranchId(this.userId(req), folioId);
-    return this.quizzes.summaryForPupil(folioId);
+    const branchId = await this.svc.pupilBranchId(this.userId(req), folioId);
+    const [summary, locked] = await Promise.all([
+      this.quizzes.summaryForPupil(folioId),
+      this.exams.lockedForPractice({ branchId, folioId }),
+    ]);
+    return {
+      items: summary.items.map((i) => ({
+        ...i,
+        setAsExam: locked.has(i.resourceId),
+      })),
+    };
   }
 
   @Get('pupils/:folioId/quizzes/:resourceId')
@@ -88,7 +99,8 @@ export class SchoolStudentPortalController {
     @Param('resourceId', ParseIntPipe) resourceId: number,
     @Req() req: AuthenticatedRequest,
   ) {
-    await this.svc.pupilBranchId(this.userId(req), folioId);
+    const branchId = await this.svc.pupilBranchId(this.userId(req), folioId);
+    await this.exams.assertPracticeOpen({ branchId, folioId }, resourceId);
     return this.quizzes.paper(resourceId);
   }
 
@@ -102,11 +114,65 @@ export class SchoolStudentPortalController {
     @Req() req: AuthenticatedRequest,
   ) {
     const branchId = await this.svc.pupilBranchId(this.userId(req), folioId);
+    await this.exams.assertPracticeOpen({ branchId, folioId }, resourceId);
     return this.quizzes.submit(
       resourceId,
       { branchId, folioId, takenBy: 'STUDENT' },
       body,
     );
+  }
+
+  /* ── Planned exams: set by a teacher for the pupil's class, timed on the
+     server, the answers shown only once the exam has closed. ── */
+
+  @Get('pupils/:folioId/exams')
+  @UseGuards(JwtAuthGuard)
+  async examList(
+    @Param('folioId', ParseIntPipe) folioId: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const branchId = await this.svc.pupilBranchId(this.userId(req), folioId);
+    return this.exams.listForPupil({ branchId, folioId });
+  }
+
+  @Post('pupils/:folioId/exams/:examId/start')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  async examStart(
+    @Param('folioId', ParseIntPipe) folioId: number,
+    @Param('examId', ParseIntPipe) examId: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const branchId = await this.svc.pupilBranchId(this.userId(req), folioId);
+    return this.exams.start({ branchId, folioId, takenBy: 'STUDENT' }, examId);
+  }
+
+  @Post('pupils/:folioId/exams/:examId/submit')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  async examSubmit(
+    @Param('folioId', ParseIntPipe) folioId: number,
+    @Param('examId', ParseIntPipe) examId: number,
+    @Body() body: { answers?: Record<string, unknown> },
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const branchId = await this.svc.pupilBranchId(this.userId(req), folioId);
+    return this.exams.submit(
+      { branchId, folioId, takenBy: 'STUDENT' },
+      examId,
+      body,
+    );
+  }
+
+  @Get('pupils/:folioId/exams/:examId/review')
+  @UseGuards(JwtAuthGuard)
+  async examReview(
+    @Param('folioId', ParseIntPipe) folioId: number,
+    @Param('examId', ParseIntPipe) examId: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const branchId = await this.svc.pupilBranchId(this.userId(req), folioId);
+    return this.exams.review({ branchId, folioId }, examId);
   }
 
   @Post('change-password')

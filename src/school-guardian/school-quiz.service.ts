@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { In, IsNull, Repository } from 'typeorm';
 import { SchoolCurriculumResource } from './entities/school-curriculum-resource.entity';
 import { SchoolQuizAttempt } from './entities/school-quiz-attempt.entity';
 import { SchoolQuizQuestion } from './entities/school-quiz-question.entity';
@@ -59,7 +59,8 @@ export class SchoolQuizService {
         .groupBy('q.resourceId')
         .getRawMany<Record<string, string>>(),
       this.attempts.find({
-        where: { folioId, resourceId: In(ids) },
+        // Practice only — a planned exam's sittings are read with the exam.
+        where: { folioId, resourceId: In(ids), examId: IsNull() },
         order: { submittedAt: 'ASC' },
       }),
     ]);
@@ -89,7 +90,7 @@ export class SchoolQuizService {
     };
   }
 
-  private async readyBank(resourceId: number) {
+  async readyBank(resourceId: number) {
     const bank = await this.resources.findOne({
       where: { id: resourceId, kind: 'ITEM_BANK', isActive: true },
     });
