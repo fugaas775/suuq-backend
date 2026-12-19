@@ -118,6 +118,7 @@ export interface PosBranchSummary {
   homeConfig: BranchHomeConfig | null;
   qsrCustomerCopyOnSend: boolean;
   schoolFeeFree: boolean;
+  schoolMedium: string;
   posExperienceProfileCode: string | null;
 }
 
@@ -145,6 +146,7 @@ export interface PosWorkspaceActivationCandidate {
   homeConfig: BranchHomeConfig | null;
   qsrCustomerCopyOnSend: boolean;
   schoolFeeFree: boolean;
+  schoolMedium: string;
   role: BranchStaffRole;
   permissions: string[];
   assignedSurfaces: string[] | null;
@@ -835,6 +837,7 @@ export class BranchStaffService {
           homeConfig: summary.homeConfig ?? null,
           qsrCustomerCopyOnSend: Boolean(summary.qsrCustomerCopyOnSend),
           schoolFeeFree: Boolean(summary.schoolFeeFree),
+          schoolMedium: summary.schoolMedium === 'en' ? 'en' : 'so',
           role: summary.role,
           isOwner: summary.isOwner,
           isTenantOwner: summary.isTenantOwner,
@@ -1253,6 +1256,7 @@ export class BranchStaffService {
         homeConfig: branch.homeConfig ?? null,
         qsrCustomerCopyOnSend: Boolean(branch.qsrCustomerCopyOnSend),
         schoolFeeFree: Boolean(branch.schoolFeeFree),
+        schoolMedium: branch.schoolMedium === 'en' ? 'en' : 'so',
         role: BranchStaffRole.MANAGER,
         permissions: [],
         assignedSurfaces: null,
@@ -1316,6 +1320,7 @@ export class BranchStaffService {
           homeConfig: branch.homeConfig ?? null,
           qsrCustomerCopyOnSend: Boolean(branch.qsrCustomerCopyOnSend),
           schoolFeeFree: Boolean(branch.schoolFeeFree),
+          schoolMedium: branch.schoolMedium === 'en' ? 'en' : 'so',
           role: BranchStaffRole.MANAGER,
           permissions: [],
           assignedSurfaces: null,
@@ -1406,6 +1411,10 @@ export class BranchStaffService {
         schoolFeeFree: Boolean(
           existing?.schoolFeeFree ?? assignment.branch.schoolFeeFree ?? false,
         ),
+        schoolMedium:
+          (existing?.schoolMedium ?? assignment.branch.schoolMedium) === 'en'
+            ? 'en'
+            : 'so',
         role: assignment.role ?? existing?.role ?? BranchStaffRole.OPERATOR,
         permissions: mergedPermissions,
         assignedSurfaces:

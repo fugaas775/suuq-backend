@@ -439,6 +439,11 @@ export class SellerWorkspaceBranchWorkspaceDto {
   schoolFeeFree?: boolean;
 
   @ApiPropertyOptional({
+    description: "SCHOOL: medium of instruction, 'so' or 'en'.",
+  })
+  schoolMedium?: string;
+
+  @ApiPropertyOptional({
     nullable: true,
     description: 'Consumer store ID linked to this branch, if any.',
   })

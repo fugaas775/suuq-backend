@@ -490,6 +490,7 @@ export class SellerWorkspaceService {
           homeConfig: branch.homeConfig ?? null,
           qsrCustomerCopyOnSend: Boolean(branch.qsrCustomerCopyOnSend),
           schoolFeeFree: Boolean(branch.schoolFeeFree),
+          schoolMedium: branch.schoolMedium === 'en' ? 'en' : 'so',
           vendorStoreId:
             vendorStoresByBranchId.get(branch.branchId)?.id ?? null,
           consumerStoreName:
@@ -569,6 +570,7 @@ export class SellerWorkspaceService {
           homeConfig: candidate.homeConfig ?? null,
           qsrCustomerCopyOnSend: Boolean(candidate.qsrCustomerCopyOnSend),
           schoolFeeFree: Boolean(candidate.schoolFeeFree),
+          schoolMedium: candidate.schoolMedium === 'en' ? 'en' : 'so',
           vendorStoreId:
             vendorStoresByBranchId.get(candidate.branchId)?.id ?? null,
           consumerStoreName:
@@ -2518,6 +2520,8 @@ export class SellerWorkspaceService {
       updates.qsrCustomerCopyOnSend = dto.qsrCustomerCopyOnSend;
     if (dto.schoolFeeFree !== undefined)
       updates.schoolFeeFree = dto.schoolFeeFree;
+    if (dto.schoolMedium !== undefined)
+      updates.schoolMedium = dto.schoolMedium === 'en' ? 'en' : 'so';
     if (dto.homeConfig !== undefined) {
       // firstRun is server-owned, and the client's Home normalizer only carries
       // the layout — so a layout save must not erase the milestones.

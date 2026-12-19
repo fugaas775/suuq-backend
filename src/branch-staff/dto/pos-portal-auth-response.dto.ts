@@ -167,6 +167,12 @@ export class PosPortalBranchSummaryDto {
       'SCHOOL: a public school that collects no fees from its pupils.',
   })
   schoolFeeFree!: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      "SCHOOL: medium of instruction, 'so' (Af-Soomaali) or 'en' (English).",
+  })
+  schoolMedium!: string;
 }
 
 export class PosPortalSessionResponseDto {

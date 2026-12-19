@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
+  IsIn,
   IsInt,
   IsNumber,
   IsOptional,
@@ -368,4 +369,14 @@ export class UpdateBranchWorkspaceDto {
   @IsOptional()
   @IsBoolean()
   schoolFeeFree?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      "SCHOOL: the medium of instruction — 'so' (Af-Soomaali) or 'en' " +
+      '(English). The textbook lesson plans follow it.',
+    example: 'en',
+  })
+  @IsOptional()
+  @IsIn(['so', 'en'])
+  schoolMedium?: string;
 }

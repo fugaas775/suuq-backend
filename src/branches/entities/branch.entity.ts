@@ -265,6 +265,17 @@ export class Branch {
   schoolFeeFree!: boolean;
 
   /**
+   * SCHOOL: the language the school teaches in — 'so' (Af-Soomaali) or 'en'
+   * (English). Public schools teach KG–4 and Grade 6 in Somali; most private
+   * schools teach the same curriculum in English (owner, 2026-12-19). The
+   * textbook lesson plans follow it: an English-medium school gets the
+   * English books where they exist. Somali by default, as every school
+   * before this column was planned that way.
+   */
+  @Column({ type: 'varchar', length: 4, default: 'so' })
+  schoolMedium!: string;
+
+  /**
    * Per-branch layout for the branch-customizable Home page (POS `/home`) — which
    * widgets show and in what order, custom quick-links, a welcome note and
    * branding. Null = never customized; the client renders a per-format default.
