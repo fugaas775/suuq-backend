@@ -21,6 +21,10 @@ export class LessonPlanDownloadDay {
   @Column({ type: 'int', default: 0 })
   newTeachers!: number;
 
+  /** Of the downloads, those planned in English where public schools teach in Somali. */
+  @Column({ type: 'int', default: 0 })
+  english!: number;
+
   /** Lessons in those PDFs. */
   @Column({ type: 'int', default: 0 })
   lessons!: number;

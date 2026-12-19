@@ -15,13 +15,15 @@ describe('LessonPlanStatsService', () => {
     await service.recordDownload(false, 9999);
     await service.recordDownload(false, Number.NaN);
     expect(query).toHaveBeenCalledTimes(3);
+    await service.recordDownload(false, 5, true);
+    expect(query.mock.calls[3][1]).toEqual([0, 5, 1]);
     const [sql, first] = query.mock.calls[0];
     expect(sql).toContain('ON CONFLICT ("day") DO UPDATE');
     expect(sql).toContain('Africa/Addis_Ababa');
-    expect(first).toEqual([1, 5]);
+    expect(first).toEqual([1, 5, 0]);
     // Capped, and never anything but two numbers.
-    expect(query.mock.calls[1][1]).toEqual([0, 200]);
-    expect(query.mock.calls[2][1]).toEqual([0, 0]);
+    expect(query.mock.calls[1][1]).toEqual([0, 200, 0]);
+    expect(query.mock.calls[2][1]).toEqual([0, 0, 0]);
   });
 
   it('shows the numbers to the owner’s key only', async () => {
@@ -36,10 +38,16 @@ describe('LessonPlanStatsService', () => {
 
     query
       .mockResolvedValueOnce([
-        { day: '2026-12-17', teachers: '12', downloads: '40', lessons: '210' },
+        {
+          day: '2026-12-17',
+          teachers: '12',
+          downloads: '40',
+          lessons: '210',
+          english: '6',
+        },
       ])
       .mockResolvedValueOnce([
-        { teachers: '300', downloads: '900', lessons: '4500' },
+        { teachers: '300', downloads: '900', lessons: '4500', english: '70' },
       ])
       .mockResolvedValueOnce([
         { teachers: '12', downloads: '40', lessons: '210' },
@@ -48,10 +56,18 @@ describe('LessonPlanStatsService', () => {
         { teachers: '80', downloads: '500', lessons: '2600' },
       ]);
     await expect(service.summary('the-owners-long-key-123')).resolves.toEqual({
-      totals: { teachers: 300, downloads: 900, lessons: 4500 },
-      today: { teachers: 12, downloads: 40, lessons: 210 },
-      week: { teachers: 80, downloads: 500, lessons: 2600 },
-      days: [{ day: '2026-12-17', teachers: 12, downloads: 40, lessons: 210 }],
+      totals: { teachers: 300, downloads: 900, lessons: 4500, english: 70 },
+      today: { teachers: 12, downloads: 40, lessons: 210, english: 0 },
+      week: { teachers: 80, downloads: 500, lessons: 2600, english: 0 },
+      days: [
+        {
+          day: '2026-12-17',
+          teachers: 12,
+          downloads: 40,
+          lessons: 210,
+          english: 6,
+        },
+      ],
     });
   });
 
@@ -65,6 +81,7 @@ describe('LessonPlanStatsService', () => {
       teachers: 7,
       downloads: 441,
       lessons: 3608,
+      english: 0,
     });
     await fresh.publicTotals(t0 + 30_000);
     expect(query).toHaveBeenCalledTimes(1);
@@ -78,7 +95,7 @@ describe('LessonPlanStatsService', () => {
     await expect(
       service.summary('the-owners-long-key-123'),
     ).resolves.toMatchObject({
-      totals: { teachers: 0, downloads: 0, lessons: 0 },
+      totals: { teachers: 0, downloads: 0, lessons: 0, english: 0 },
       days: [],
     });
   });

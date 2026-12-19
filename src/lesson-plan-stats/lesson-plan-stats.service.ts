@@ -11,6 +11,8 @@ export interface PlanCounts {
   teachers: number;
   downloads: number;
   lessons: number;
+  /** Downloads in the English medium (an English-medium private school). */
+  english: number;
 }
 
 @Injectable()
@@ -21,19 +23,24 @@ export class LessonPlanStatsService {
   ) {}
 
   /** A PDF was made: today's numbers go up. Nothing else is written. */
-  async recordDownload(first: boolean, lessons: number): Promise<void> {
+  async recordDownload(
+    first: boolean,
+    lessons: number,
+    english = false,
+  ): Promise<void> {
     const n = Number.isFinite(lessons)
       ? Math.max(0, Math.min(200, Math.trunc(lessons)))
       : 0;
     await this.days.query(
-      `INSERT INTO "lesson_plan_download_days" ("day", "downloads", "newTeachers", "lessons")
-       VALUES (${TODAY}, 1, $1, $2)
+      `INSERT INTO "lesson_plan_download_days" ("day", "downloads", "newTeachers", "lessons", "english")
+       VALUES (${TODAY}, 1, $1, $2, $3)
        ON CONFLICT ("day") DO UPDATE SET
          "downloads" = "lesson_plan_download_days"."downloads" + 1,
          "newTeachers" = "lesson_plan_download_days"."newTeachers" + EXCLUDED."newTeachers",
          "lessons" = "lesson_plan_download_days"."lessons" + EXCLUDED."lessons",
+         "english" = "lesson_plan_download_days"."english" + EXCLUDED."english",
          "updatedAt" = now()`,
-      [first ? 1 : 0, n],
+      [first ? 1 : 0, n, english ? 1 : 0],
     );
   }
 
@@ -70,7 +77,8 @@ export class LessonPlanStatsService {
     const rows: Array<Record<string, string | null>> = await this.days.query(
       `SELECT COALESCE(SUM("newTeachers"), 0) AS teachers,
               COALESCE(SUM("downloads"), 0) AS downloads,
-              COALESCE(SUM("lessons"), 0) AS lessons
+              COALESCE(SUM("lessons"), 0) AS lessons,
+              COALESCE(SUM("english"), 0) AS english
          FROM "lesson_plan_download_days" WHERE ${where}`,
     );
     const row = rows[0] || {};
@@ -78,6 +86,7 @@ export class LessonPlanStatsService {
       teachers: Number(row.teachers || 0),
       downloads: Number(row.downloads || 0),
       lessons: Number(row.lessons || 0),
+      english: Number(row.english || 0),
     };
   }
 
@@ -85,7 +94,7 @@ export class LessonPlanStatsService {
   async summary(key: string) {
     this.assertOwner(key);
     const days: Array<Record<string, string>> = await this.days.query(
-      `SELECT to_char("day", 'YYYY-MM-DD') AS day, "newTeachers" AS teachers, "downloads", "lessons"
+      `SELECT to_char("day", 'YYYY-MM-DD') AS day, "newTeachers" AS teachers, "downloads", "lessons", "english"
          FROM "lesson_plan_download_days" ORDER BY "day" DESC LIMIT 90`,
     );
     return {
@@ -97,6 +106,7 @@ export class LessonPlanStatsService {
         teachers: Number(d.teachers),
         downloads: Number(d.downloads),
         lessons: Number(d.lessons),
+        english: Number(d.english || 0),
       })),
     };
   }

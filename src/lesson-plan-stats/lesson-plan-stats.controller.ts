@@ -22,6 +22,11 @@ export class PlanDownloadDto {
   @Min(0)
   @Max(200)
   lessons?: number;
+
+  /** The plan was made in the English medium for a Somali-medium grade. */
+  @IsOptional()
+  @IsBoolean()
+  english?: boolean;
 }
 
 export class PlanStatsKeyDto {
@@ -48,7 +53,11 @@ export class LessonPlanStatsController {
   @Throttle({ default: { limit: 300, ttl: 3_600_000 } })
   @ApiOperation({ summary: 'A weekly plan PDF was made (anonymous counter)' })
   async download(@Body() dto: PlanDownloadDto): Promise<void> {
-    await this.service.recordDownload(dto.first === true, dto.lessons ?? 0);
+    await this.service.recordDownload(
+      dto.first === true,
+      dto.lessons ?? 0,
+      dto.english === true,
+    );
   }
 
   @Get('public')
